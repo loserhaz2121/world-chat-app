@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#410093" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>عالم الدردشة - WorldChat</title>
+  <style>
+    :root {
+      --primary: #410093;
+      --primary-light: #6001d2;
+      --gold: #ffb703;
+      --bg: #f3f0f8;
+      --card: #ffffff;
+      --text: #1f192e;
+      --muted: #6c657d;
+      --danger: #e63946;
+      --success: #2a9d8f;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); height: 100dvh; overflow: hidden; }
+    .hidden { display: none !important; }
+
+    @keyframes buzzShake {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-8px, 4px); }
+      50% { transform: translate(8px, -4px); }
+      75% { transform: translate(-6px, -4px); }
+    }
+    .shake { animation: buzzShake 0.45s ease-in-out; }
+
+    #authScreen, #bannedScreen {
+      height: 100dvh; display: flex; flex-direction: column; justify-content: center; align-items: center;
+      background: linear-gradient(155deg, var(--primary), #1d004a); padding: 20px; overflow-y: auto;
+    }
+    #bannedScreen { background: linear-gradient(155deg, #7f1d1d, #2b0707); }
+    .auth-card {
+      background: #fff; width: 100%; max-width: 390px; border-radius: 18px; padding: 22px 18px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.3); text-align: center;
+    }
+    .logo-badge {
+      background: var(--gold); color: #2b0066; display: inline-block; padding: 5px 14px;
+      border-radius: 20px; font-weight: 800; font-size: 12px; margin-bottom: 8px;
+    }
+    .auth-card h1 { margin: 6px 0 4px; color: var(--primary); font-size: 22px; }
+    .auth-card p { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+    .input {
+      width: 100%; padding: 11px 13px; margin-bottom: 9px; border: 1.5px solid #ddd6ea;
+      border-radius: 11px; font-size: 14px; outline: none; background: #faf9fc;
+    }
+    .input:focus { border-color: var(--primary-light); background: #fff; }
+    .btn {
+      width: 100%; padding: 11px; border: none; border-radius: 11px; font-size: 14px;
+      font-weight: 700; cursor: pointer;
+    }
+    .btn-primary { background: linear-gradient(90deg, var(--primary), var(--primary-light)); color: #fff; }
+    .btn-gold { background: var(--gold); color: #2b0066; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); margin-top: 8px; }
+    .error-msg { color: var(--danger); font-size: 13px; margin: 6px 0; min-height: 18px; font-weight: 600; }
+
+    #mainApp { height: 100dvh; display: flex; flex-direction: column; }
+    .topbar {
+      background: linear-gradient(90deg, var(--primary), var(--primary-light)); color: #fff;
+      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+    .topbar-title { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 6px; }
+    .topbar-sub { font-size: 11px; opacity: 0.88; }
+    .icon-btn {
+      background: rgba(255,255,255,0.18); border: none; color: #fff; padding: 6px 10px;
+      border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .lang-select {
+      background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 8px; padding: 5px 6px; font-size: 12px; font-weight: 700; outline: none;
+    }
+    .lang-select option { color: #000; }
+
+    .ad-banner {
+      background: linear-gradient(90deg, #fff4d2, #ffe599); border-bottom: 2px solid var(--gold);
+      padding: 7px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 13px; color: #3a2600; cursor: pointer;
+    }
+    .ad-tag {
+      background: #d97706; color: #fff; font-size: 10px; font-weight: 800;
+      padding: 2px 6px; border-radius: 6px; white-space: nowrap;
+    }
+    .ad-banner-text { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+
+    .content { flex: 1; overflow-y: auto; padding: 12px; }
+
+    .cat-bar {
+      display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .cat-bar::-webkit-scrollbar { display: none; }
+    .cat-btn {
+      padding: 9px 14px; border-radius: 10px; border: 1.5px solid #d9cef0; white-space: nowrap;
+      background: #fff; color: var(--primary); font-weight: 700; font-size: 13px; cursor: pointer; flex-shrink: 0;
+    }
+    .cat-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .room-card {
+      background: var(--card); border-radius: 13px; padding: 12px; margin-bottom: 9px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      box-shadow: 0 2px 8px rgba(65,0,147,0.06); cursor: pointer; border-inline-start: 4px solid var(--primary-light);
+    }
+    .room-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .room-icon { font-size: 24px; width: 40px; height: 40px; background: #f2ebff; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; }
+    .room-name { font-weight: 800; font-size: 14px; }
+    .room-desc { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+    .online-pill {
+      background: #e6f9f2; color: #0f7a5c; padding: 4px 9px; border-radius: 20px;
+      font-size: 12px; font-weight: 800; white-space: nowrap;
+    }
+
+    .ad-card, .custom-page-card {
+      background: #fff; border-radius: 14px; overflow: hidden; margin-bottom: 12px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.08); border: 1.5px solid #ffe49c;
+    }
+    .custom-page-card { border-color: #ddd6ea; padding: 16px; }
+    .ad-card img, .custom-page-card img { width: 100%; max-height: 200px; object-fit: cover; display: block; border-radius: 10px; }
+    .ad-card-body { padding: 13px; }
+    .ad-card-title { font-weight: 800; font-size: 16px; color: var(--primary); margin: 4px 0; }
+    .ad-card-desc { font-size: 13px; color: #444; margin: 0 0 10px; line-height: 1.6; white-space: pre-wrap; }
+
+    .bottom-nav {
+      background: #fff; border-top: 1px solid #e3dcef; display: flex; padding: 5px 4px;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .bottom-nav::-webkit-scrollbar { display: none; }
+    .nav-item {
+      flex: 1 0 68px; background: none; border: none; display: flex; flex-direction: column;
+      align-items: center; gap: 2px; font-size: 11px; font-weight: 700; color: var(--muted);
+      cursor: pointer; padding: 4px 6px; white-space: nowrap;
+    }
+    .nav-item.active { color: var(--primary); }
+    .nav-item span { font-size: 19px; }
+
+    .chat-overlay {
+      position: fixed; inset: 0; background: var(--bg); z-index: 50; display: flex; flex-direction: column;
+    }
+    .messages-area { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .msg-bubble {
+      max-width: 85%; padding: 9px 12px; border-radius: 14px; background: #fff;
+      align-self: flex-start; box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    }
+    .msg-bubble.me { background: #e8ddff; align-self: flex-end; }
+    .msg-bubble.buzz {
+      background: #fff3cd; border: 2px solid #f59e0b; align-self: center;
+      text-align: center; font-weight: 800; color: #92400e; max-width: 92%;
+    }
+    .msg-sender {
+      font-size: 12px; font-weight: 800; color: var(--primary); margin-bottom: 3px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer;
+    }
+    .msg-text { font-size: 14px; line-height: 1.45; word-break: break-word; white-space: pre-wrap; }
+    .msg-translated {
+      margin-top: 5px; padding: 5px 8px; background: #f3ecff; border-radius: 8px;
+      font-size: 13px; color: #2b0066; border-inline-start: 3px solid var(--primary-light);
+    }
+    .msg-footer {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px;
+    }
+    .msg-time { font-size: 10px; color: var(--muted); }
+    .trans-btn {
+      background: none; border: none; color: var(--primary-light); font-size: 11px;
+      font-weight: 700; cursor: pointer; padding: 0;
+    }
+    .msg-audio { width: 220px; max-width: 100%; height: 36px; margin-top: 4px; }
+
+    .rec-bar {
+      background: #ffe3e6; color: #b91c1c; padding: 8px 12px; display: flex;
+      align-items: center; justify-content: space-between; font-weight: 800; font-size: 13px;
+    }
+    .chat-input-bar {
+      background: #fff; padding: 8px; display: flex; align-items: center; gap: 6px; border-top: 1px solid #dfd8ee;
+    }
+    .chat-input-bar input {
+      flex: 1; padding: 10px 13px; border: 1.5px solid #dcd4eb; border-radius: 22px; font-size: 14px; outline: none;
+    }
+    .circle-btn {
+      width: 40px; height: 40px; border-radius: 50%; border: none; display: grid; place-items: center;
+      font-size: 17px; cursor: pointer; flex-shrink: 0;
+    }
+    .mic-btn { background: #f3e8ff; color: var(--primary); }
+    .mic-btn.recording { background: var(--danger); color: #fff; }
+    .send-btn { background: var(--primary); color: #fff; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 90;
+      display: flex; justify-content: center; align-items: center; padding: 16px;
+    }
+    .modal-box {
+      background: #fff; width: 100%; max-width: 360px; max-height: 75dvh; border-radius: 16px;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-header {
+      background: var(--primary); color: #fff; padding: 12px 15px; font-weight: 800;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-header.danger { background: var(--danger); }
+    .modal-body { padding: 14px; overflow-y: auto; line-height: 1.6; }
+    .user-row {
+      display: flex; justify-content: space-between; align-items: center; padding: 9px 4px;
+      border-bottom: 1px solid #f0ebf8;
+    }
+    .warn-pill {
+      display: inline-block; background: #fee2e2; color: #b91c1c; padding: 4px 12px;
+      border-radius: 20px; font-weight: 800; font-size: 13px; margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- 1. شاشة تسجيل الدخول -->
+<div id="authScreen">
+  <div class="auth-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <span class="logo-badge" id="authBadge">✨ WorldChat</span>
+      <select id="langSelectAuth" class="lang-select" style="background:#f2ebff; color:#410093; border-color:#d8c8f5;"></select>
+    </div>
+    <h1 id="authTitle">تسجيل الدخول</h1>
+    <p id="authSub">تواصل مع أصدقاء من جميع أنحاء العالم</p>
+
+    <div id="regFields" class="hidden">
+      <input id="authName" class="input" type="text" />
+      <select id="authCountry" class="input">
+        <option value="🇯🇴">🇯🇴 Jordan / الأردن</option>
+        <option value="🇸🇦">🇸🇦 Saudi Arabia / السعودية</option>
+        <option value="🇪🇬">🇪🇬 Egypt / مصر</option>
+        <option value="🇵🇸">🇵🇸 Palestine / فلسطين</option>
+        <option value="🇮🇶">🇮🇶 Iraq / العراق</option>
+        <option value="🇸🇾">🇸🇾 Syria / سوريا</option>
+        <option value="🇱🇧">🇱🇧 Lebanon / لبنان</option>
+        <option value="🇦🇪">🇦🇪 UAE / الإمارات</option>
+        <option value="🇲🇦">🇲🇦 Morocco / المغرب</option>
+        <option value="🇹🇷">🇹🇷 Turkey / تركيا</option>
+        <option value="🇺🇸">🇺🇸 USA / أمريكا</option>
+        <option value="🇬🇧">🇬🇧 UK / بريطانيا</option>
+        <option value="🇫🇷">🇫🇷 France / فرنسا</option>
+        <option value="🇩🇪">🇩🇪 Germany / ألمانيا</option>
+        <option value="🇪🇸">🇪🇸 Spain / إسبانيا</option>
+        <option value="🇧🇷">🇧🇷 Brazil / البرازيل</option>
+        <option value="🇮🇳">🇮🇳 India / الهند</option>
+        <option value="🌍">🌍 World / أخرى</option>
+      </select>
+    </div>
+
+    <input id="authEmail" class="input" type="email" />
+    <input id="authPass" class="input" type="password" />
+    <div id="authError" class="error-msg"></div>
+
+    <button id="authBtn" class="btn btn-primary"></button>
+    <button id="toggleAuthBtn" class="btn btn-outline"></button>
+  </div>
+</div>
+
+<!-- 2. شاشة الحظر النهائي -->
+<div id="bannedScreen" class="hidden">
+  <div class="auth-card">
+    <div style="font-size:52px; margin-bottom:6px;">🚫</div>
+    <h1 id="bannedTitle" style="color:var(--danger);">تم حظر حسابك نهائياً</h1>
+    <p id="bannedReason" style="color:#333; font-weight:600;"></p>
+    <button id="bannedLogoutBtn" class="btn btn-danger">خروج</button>
+  </div>
+</div>
+
+<!-- 3. الواجهة الرئيسية للمستخدمين -->
+<div id="mainApp" class="hidden">
+  <div class="topbar">
+    <div style="min-width:0;">
+      <div class="topbar-title" id="appNameTitle">🌐 عالم الدردشة</div>
+      <div id="headerUser" class="topbar-sub"></div>
+    </div>
+    <div style="display:flex; align-items:center; gap:5px;">
+      <select id="langSelectMain" class="lang-select"></select>
+      <button id="logoutBtn" class="icon-btn"></button>
+    </div>
+  </div>
+
+  <div id="topBannerSlot"></div>
+
+  <div class="content">
+    <div id="tabRooms">
+      <div id="catBar" class="cat-bar"></div>
+      <div id="roomsList"></div>
+    </div>
+
+    <div id="tabPrivate" class="hidden">
+      <h3 id="pmHeading" style="margin:0 0 10px; color:var(--primary);"></h3>
+      <div id="privateList"></div>
+    </div>
+
+    <div id="tabAds" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 id="adsHeading" style="margin:0; color:var(--primary);"></h3>
+        <button id="advertiseWithUsBtn" class="btn btn-gold" style="width:auto; padding:7px 12px; font-size:12px;"></button>
+      </div>
+      <div id="adsPlazaList"></div>
+    </div>
+
+    <div id="tabCustomMenu" class="hidden"></div>
+  </div>
+
+  <div id="bottomNav" class="bottom-nav"></div>
+</div>
+
+<!-- 4. شاشة غرفة الدردشة -->
+<div id="roomScreen" class="chat-overlay hidden">
+  <div class="topbar">
+    <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+      <button id="leaveRoomBtn" class="icon-btn">↩</button>
+      <div style="min-width:0;">
+        <div id="roomTitle" class="topbar-title"></div>
+        <div id="roomHint" style="font-size:10px; opacity:0.85;"></div>
+      </div>
+    </div>
+    <div style="display:flex; gap:5px;">
+      <button id="roomBuzzBtn" class="icon-btn" style="background:var(--gold); color:#2b0066;">🔔 BUZZ</button>
+      <button id="roomOnlineBtn" class="icon-btn">👥 0</button>
+    </div>
+  </div>
+
+  <div id="roomBannerSlot"></div>
+  <div id="roomMessages" class="messages-area"></div>
+
+  <div id="roomRecBar" class="rec-bar hidden">
+    <span>🔴 <span id="roomRecTimer">0:00</span></span>
+    <div style="display:flex; gap:6px;">
+      <button id="roomCancelRec" class="icon-btn" style="background:#666;">✕</button>
+      <button id="roomStopRec" class="icon-btn" style="background:var(--success);">✓</button>
+    </div>
+  </div>
+
+  <div class="chat-input-bar">
+    <button id="roomMicBtn" class="circle-btn mic-btn">🎤</button>
+    <input id="roomInput" type="text" />
+    <button id="roomSendBtn" class="circle-btn send-btn">➤</button>
+  </div>
+</div>
+
+<!-- 5. شاشة المحادثة الخاصة -->
+<div id="pmScreen" class="chat-overlay hidden">
+  <div class="topbar">
+    <div style="display:flex; align-items:center; gap:8px;">
+      <button id="closePmBtn" class="icon-btn">↩</button>
+      <div id="pmTitle" class="topbar-title"></div>
+    </div>
+    <button id="pmBuzzBtn" class="icon-btn" style="background:var(--gold); color:#2b0066;">🔔 BUZZ</button>
+  </div>
+
+  <div id="pmMessages" class="messages-area"></div>
+
+  <div id="pmRecBar" class="rec-bar hidden">
+    <span>🔴 <span id="pmRecTimer">0:00</span></span>
+    <div style="display:flex; gap:6px;">
+      <button id="pmCancelRec" class="icon-btn" style="background:#666;">✕</button>
+      <button id="pmStopRec" class="icon-btn" style="background:var(--success);">✓</button>
+    </div>
+  </div>
+
+  <div class="chat-input-bar">
+    <button id="pmMicBtn" class="circle-btn mic-btn">🎤</button>
+    <input id="pmInput" type="text" />
+    <button id="pmSendBtn" class="circle-btn send-btn">➤</button>
+  </div>
+</div>
+
+<!-- 6. نافذة المتصلين -->
+<div id="onlineModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span id="onlineModalTitle">👥</span>
+      <button id="closeOnlineModal" class="icon-btn">✕</button>
+    </div>
+    <div id="onlineUsersList" class="modal-body"></div>
+  </div>
+</div>
+
+<!-- 7. نافذة التنبيه الأمني (الـ 3 تنبيهات) -->
+<div id="warnModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div class="modal-header danger">
+      <span id="warnModalTitle">⚠️ تنبيه أمني</span>
+      <button id="closeWarnModal" class="icon-btn">✕</button>
+    </div>
+    <div class="modal-body" style="text-align:center;">
+      <div id="warnCountPill" class="warn-pill"></div>
+      <p id="warnModalText" style="margin:6px 0 14px; font-weight:700; color:#222;"></p>
+      <button id="okWarnBtn" class="btn btn-danger">فهمت / OK</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getDatabase, ref, set, push, onValue, remove, onDisconnect, query, limitToLast, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const ADMIN_EMAIL = "loserhaz@gmail.com";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAy5JXByESDQ-CftjUqiNSvWh8Zy0fNMDM",
+    authDomain: "worldchat-36bfc.firebaseapp.com",
+    databaseURL: "https://worldchat-36bfc-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "worldchat-36bfc",
+    storageBucket: "worldchat-36bfc.firebasestorage.app",
+    messagingSenderId: "929273712718",
+    appId: "1:929273712718:web:a61cdb81e68c2dfa9a731f"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+
+  // ==================== دعم جميع لغات العالم ====================
+  const WORLD_LANGS = [
+    { code: "ar", label: "🇸🇦 العربية", rtl: true },
+    { code: "en", label: "🇺🇸 English", rtl: false },
+    { code: "fr", label: "🇫🇷 Français", rtl: false },
+    { code: "es", label: "🇪🇸 Español", rtl: false },
+    { code: "tr", label: "🇹🇷 Türkçe", rtl: false },
+    { code: "de", label: "🇩🇪 Deutsch", rtl: false },
+    { code: "ru", label: "🇷🇺 Русский", rtl: false },
+    { code: "ur", label: "🇵🇰 اردو", rtl: true },
+    { code: "fa", label: "🇮🇷 فارسی", rtl: true },
+    { code: "hi", label: "🇮🇳 हिन्दी", rtl: false },
+    { code: "zh-CN", label: "🇨🇳 中文", rtl: false },
+    { code: "pt", label: "🇧🇷 Português", rtl: false },
+    { code: "id", label: "🇮🇩 Indonesia", rtl: false },
+    { code: "ja", label: "🇯🇵 日本語", rtl: false },
+    { code: "ko", label: "🇰🇷 한국어", rtl: false },
+    { code: "it", label: "🇮🇹 Italiano", rtl: false }
+  ];
+
+  const I18N = {
+    ar: {
+      login: "تسجيل الدخول", register: "إنشاء حساب جديد", sub: "تواصل مع أصدقاء من جميع أنحاء العالم",
+      namePh: "الاسم المستعار", emailPh: "البريد الإلكتروني", passPh: "كلمة المرور (6 أحرف فأكثر)",
+      enterBtn: "دخول", createBtn: "إنشاء الحساب والدخول",
+      toReg: "ليس لديك حساب؟ أنشئ حساباً جديداً", toLogin: "لديك حساب؟ سجّل الدخول",
+      logout: "خروج", rooms: "الغرف", priv: "الخاص", ads: "الإعلانات",
+      pmHeading: "💬 محادثاتك الخاصة", adsHeading: "📢 ساحة الدعاية والإعلان", advWithUs: "+ أعلن معنا",
+      noPm: "لا توجد محادثات خاصة بعد. ادخل أي غرفة واضغط على اسم أي شخص لمراسلته!",
+      noAds: "لا توجد إعلانات حالياً. اضغط (+ أعلن معنا) لنشر إعلانك الممول!",
+      roomHint: "اضغط على أي اسم لمراسلته خاص • يمنع نشر الأرقام والإيميلات",
+      typeMsg: "اكتب رسالتك هنا...", typePm: "اكتب رسالة خاصة...",
+      onlineTitle: "👥 المتصلون في الغرفة", pmBtn: "خاص 💬", you: "(أنت)",
+      translate: "🌐 ترجمة", translating: "جاري الترجمة...",
+      adTag: "إعلان ممول", visitAd: "تواصل / زيارة الإعلان 🔗",
+      warnTitle: "⚠️ تنبيه أمني هام",
+      warnContact: "يمنع منعاً باتاً كتابة البريد الإلكتروني أو رقم الهاتف في العام أو الخاص! عند الوصول لـ 3 تنبيهات سيتم حظر حسابك نهائياً.",
+      warnBadWord: "يمنع استخدام الكلمات المسيئة أو البذيئة! التزم بالاحترام لتجنب الحظر النهائي.",
+      warnCount: (n, max) => `التنبيه رقم ${n} من ${max}`,
+      bannedTitle: "تم حظر حسابك نهائياً",
+      bannedDefault: "تم حظر حسابك تلقائياً لتجاوز الحد الأقصى من التنبيهات (نشر أرقام/إيميلات أو كلمات محظورة).",
+      buzzText: (name) => `🔔 BUZZ!! قام ${name} بإرسال رنّة تنبيه!`,
+      micErr: "يرجى السماح بصلاحية المايكروفون 🎤"
+    },
+    en: {
+      login: "Sign In", register: "Create Account", sub: "Chat with friends from all around the world",
+      namePh: "Nickname", emailPh: "Email Address", passPh: "Password (6+ chars)",
+      enterBtn: "Login", createBtn: "Register & Enter",
+      toReg: "No account? Create a new one", toLogin: "Already have an account? Sign In",
+      logout: "Logout", rooms: "Rooms", priv: "Private", ads: "Ads Plaza",
+      pmHeading: "💬 Private Chats", adsHeading: "📢 Sponsored Ads Plaza", advWithUs: "+ Advertise",
+      noPm: "No private chats yet. Enter a room and tap any user to chat!",
+      noAds: "No ads right now. Tap (+ Advertise) to promote here!",
+      roomHint: "Tap any name for private chat • No emails or phone numbers allowed",
+      typeMsg: "Type a message...", typePm: "Type a private message...",
+      onlineTitle: "👥 Online Users", pmBtn: "PM 💬", you: "(You)",
+      translate: "🌐 Translate", translating: "Translating...",
+      adTag: "Sponsored", visitAd: "Visit / Contact 🔗",
+      warnTitle: "⚠️ Security Warning",
+      warnContact: "Sharing email addresses or phone numbers in public or private chat is strictly forbidden! 3 warnings will permanently ban your account.",
+      warnBadWord: "Offensive or prohibited words are not allowed! Please be respectful to avoid a permanent ban.",
+      warnCount: (n, max) => `Warning ${n} of ${max}`,
+      bannedTitle: "Account Permanently Banned",
+      bannedDefault: "Your account has been permanently banned due to repeated policy violations.",
+      buzzText: (name) => `🔔 BUZZ!! ${name} sent a Buzz alert!`,
+      micErr: "Please allow microphone access 🎤"
+    },
+    fr: {
+      login: "Connexion", register: "Créer un compte", sub: "Discutez avec le monde entier",
+      namePh: "Pseudo", emailPh: "E-mail", passPh: "Mot de passe (6+)", enterBtn: "Entrer", createBtn: "S'inscrire",
+      toReg: "Pas de compte ? S'inscrire", toLogin: "Déjà inscrit ? Connexion",
+      logout: "Sortir", rooms: "Salons", priv: "Privé", ads: "Annonces",
+      pmHeading: "💬 Messages privés", adsHeading: "📢 Espace Publicitaire", advWithUs: "+ Annoncer",
+      noPm: "Aucun message privé.", noAds: "Aucune annonce.", roomHint: "Interdit de publier e-mails ou téléphones",
+      typeMsg: "Votre message...", typePm: "Message privé...", onlineTitle: "👥 En ligne", pmBtn: "Privé 💬", you: "(Vous)",
+      translate: "🌐 Traduire", translating: "Traduction...", adTag: "Sponsorisé", visitAd: "Ouvrir 🔗",
+      warnTitle: "⚠️ Avertissement", warnContact: "Il est strictement interdit d'écrire votre e-mail ou téléphone ! 3 avertissements = bannissement définitif.",
+      warnBadWord: "Mots offensants interdits !", warnCount: (n, max) => `Avertissement ${n} / ${max}`,
+      bannedTitle: "Compte banni définitivement", bannedDefault: "Votre compte a été banni définitivement.",
+      buzzText: (name) => `🔔 BUZZ!! ${name} a envoyé un Buzz !`, micErr: "Autorisez le microphone 🎤"
+    },
+    es: {
+      login: "Iniciar sesión", register: "Crear cuenta", sub: "Chatea con todo el mundo",
+      namePh: "Apodo", emailPh: "Correo electrónico", passPh: "Contraseña (6+)", enterBtn: "Entrar", createBtn: "Registrarse",
+      toReg: "¿Sin cuenta? Regístrate", toLogin: "¿Ya tienes cuenta? Entrar",
+      logout: "Salir", rooms: "Salas", priv: "Privado", ads: "Anuncios",
+      pmHeading: "💬 Chats privados", adsHeading: "📢 Plaza de Anuncios", advWithUs: "+ Anunciar",
+      noPm: "Sin chats privados.", noAds: "Sin anuncios.", roomHint: "Prohibido escribir correos o teléfonos",
+      typeMsg: "Escribe un mensaje...", typePm: "Mensaje privado...", onlineTitle: "👥 En línea", pmBtn: "Privado 💬", you: "(Tú)",
+      translate: "🌐 Traducir", translating: "Traduciendo...", adTag: "Patrocinado", visitAd: "Visitar 🔗",
+      warnTitle: "⚠️ Advertencia", warnContact: "¡Prohibido compartir correo o teléfono en público o privado! 3 avisos = bloqueo permanente.",
+      warnBadWord: "¡Palabras ofensivas prohibidas!", warnCount: (n, max) => `Aviso ${n} de ${max}`,
+      bannedTitle: "Cuenta bloqueada permanentemente", bannedDefault: "Tu cuenta ha sido bloqueada permanentemente.",
+      buzzText: (name) => `🔔 BUZZ!! ¡${name} envió un zumbido!`, micErr: "Permite el micrófono 🎤"
+    },
+    tr: {
+      login: "Giriş Yap", register: "Hesap Oluştur", sub: "Tüm dünyayla sohbet et",
+      namePh: "Takma ad", emailPh: "E-posta", passPh: "Şifre (6+)", enterBtn: "Giriş", createBtn: "Kayıt Ol",
+      toReg: "Hesabın yok mu? Kayıt ol", toLogin: "Hesabın var mı? Giriş yap",
+      logout: "Çıkış", rooms: "Odalar", priv: "Özel", ads: "Reklamlar",
+      pmHeading: "💬 Özel Sohbetler", adsHeading: "📢 Reklam Alanı", advWithUs: "+ Reklam Ver",
+      noPm: "Özel sohbet yok.", noAds: "Reklam yok.", roomHint: "E-posta veya telefon yazmak yasaktır",
+      typeMsg: "Mesaj yaz...", typePm: "Özel mesaj...", onlineTitle: "👥 Çevrimiçi", pmBtn: "Özel 💬", you: "(Sen)",
+      translate: "🌐 Çevir", translating: "Çevriliyor...", adTag: "Sponsorlu", visitAd: "Aç 🔗",
+      warnTitle: "⚠️ Uyarı", warnContact: "E-posta veya telefon numarası paylaşmak yasaktır! 3 uyarıda kalıcı ban uygulanır.",
+      warnBadWord: "Yasaklı veya argo kelime kullanılamaz!", warnCount: (n, max) => `Uyarı ${n} / ${max}`,
+      bannedTitle: "Hesabınız Kalıcı Olarak Engellendi", bannedDefault: "Kuralları ihlal ettiğiniz için kalıcı olarak engellendiniz.",
+      buzzText: (name) => `🔔 BUZZ!! ${name} titreşim gönderdi!`, micErr: "Mikrofon izni verin 🎤"
+    }
+  };
+
+  let currentLang = localStorage.getItem("worldchat_lang") || "ar";
+  const T = () => I18N[currentLang] || I18N.en;
+
+  const $ = (id) => document.getElementById(id);
+
+  function populateLangSelectors() {
+    [$("langSelectAuth"), $("langSelectMain")].forEach((sel) => {
+      sel.innerHTML = "";
+      WORLD_LANGS.forEach((l) => {
+        const opt = document.createElement("option");
+        opt.value = l.code; opt.textContent = l.label;
+        if (l.code === currentLang) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.onchange = (e) => setLanguage(e.target.value);
+    });
+  }
+
+  function setLanguage(code) {
+    currentLang = code;
+    localStorage.setItem("worldchat_lang", code);
+    const meta = WORLD_LANGS.find((l) => l.code === code) || WORLD_LANGS[1];
+    document.documentElement.lang = code;
+    document.documentElement.dir = meta.rtl ? "rtl" : "ltr";
+    [$("langSelectAuth"), $("langSelectMain")].forEach((s) => { s.value = code; });
+    applyTranslations();
+    renderBottomNav();
+    renderAdsPlaza();
+  }
+
+  function applyTranslations() {
+    const t = T();
+    $("authTitle").textContent = isRegisterMode ? t.register : t.login;
+    $("authSub").textContent = t.sub;
+    $("authName").placeholder = t.namePh;
+    $("authEmail").placeholder = t.emailPh;
+    $("authPass").placeholder = t.passPh;
+    $("authBtn").textContent = isRegisterMode ? t.createBtn : t.enterBtn;
+    $("toggleAuthBtn").textContent = isRegisterMode ? t.toLogin : t.toReg;
+    $("logoutBtn").textContent = t.logout;
+    $("bannedLogoutBtn").textContent = t.logout;
+    $("pmHeading").textContent = t.pmHeading;
+    $("adsHeading").textContent = t.adsHeading;
+    $("advertiseWithUsBtn").textContent = t.advWithUs;
+    $("roomHint").textContent = t.roomHint;
+    $("roomInput").placeholder = t.typeMsg;
+    $("pmInput").placeholder = t.typePm;
+    $("onlineModalTitle").textContent = t.onlineTitle;
+    $("bannedTitle").textContent = t.bannedTitle;
+  }
+
+  async function translateMessage(text, targetEl) {
+    const t = T();
+    targetEl.textContent = t.translating;
+    targetEl.classList.remove("hidden");
+    try {
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(currentLang)}&dt=t&q=${encodeURIComponent(text)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      const translated = (data[0] || []).map((seg) => seg[0]).join("");
+      targetEl.textContent = translated || text;
+    } catch {
+      targetEl.textContent = "⚠️ تعذرت الترجمة حالياً";
+    }
+  }
+
+  // ==================== الحماية: كشف الإيميلات والأرقام والكلمات البذيئة ====================
+  function normalizeText(str) {
+    return (str || "")
+      .toLowerCase()
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+      .replace(/[أإآ]/g, "ا")
+      .replace(/ة/g, "ه")
+      .replace(/ى/g, "ي");
+  }
+
+  function toWesternDigits(str) {
+    return (str || "")
+      .replace(/[٠-٩]/g, (d) => "0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(d)])
+      .replace(/[۰-۹]/g, (d) => "0123456789"["۰۱۲۳۴۵۶۷۸۹".indexOf(d)]);
+  }
+
+  function detectContactInfo(rawText) {
+    const text = toWesternDigits(rawText);
+    const emailRegex = /[a-z0-9._%+-]+\s*(@|\(at\)|\[at\]|\s+at\s+)\s*[a-z0-9.-]+/i;
+    const emailDomains = /\b(gmail|hotmail|yahoo|outlook|icloud|protonmail)\b/i;
+    if (emailRegex.test(text) || emailDomains.test(text)) return "email";
+
+    const phoneMatches = text.match(/(?:\+?\d[\s\-._()]*){7,}/g);
+    if (phoneMatches) {
+      for (const m of phoneMatches) {
+        if (m.replace(/\D/g, "").length >= 7) return "phone";
+      }
+    }
+    return null;
+  }
+
+  function detectBadWord(rawText) {
+    const norm = normalizeText(rawText);
+    for (const item of blockedWords) {
+      const w = normalizeText(item.word || "");
+      if (w.length >= 2 && norm.includes(w)) return item.word;
+    }
+    return null;
+  }
+
+  function showWarningPopup(count, max, message) {
+    const t = T();
+    $("warnModalTitle").textContent = t.warnTitle;
+    $("warnCountPill").textContent = t.warnCount(count, max);
+    $("warnModalText").textContent = message;
+    $("warnModal").classList.remove("hidden");
+  }
+  $("closeWarnModal").onclick = () => $("warnModal").classList.add("hidden");
+  $("okWarnBtn").onclick = () => $("warnModal").classList.add("hidden");
+
+  async function checkMessageSafety(text, whereLabel) {
+    const t = T();
+    const maxW = Number(appSettings.maxWarnings) || 3;
+    const contactType = detectContactInfo(text);
+    const badWord = detectBadWord(text);
+
+    if (!contactType && !badWord) return true; // رسالة سليمة
+
+    const isAdminAccount = currentUser.email.toLowerCase().trim() === ADMIN_EMAIL.toLowerCase().trim();
+    const reasonMsg = contactType ? t.warnContact : t.warnBadWord;
+    const shouldCountStrike = contactType ? true : (appSettings.banOnBadWords !== false);
+
+    // تسجيل المخالفة في سجل الإدارة
+    const nextWarnings = shouldCountStrike ? ((currentProfile.warnings || 0) + 1) : (currentProfile.warnings || 0);
+    await push(ref(db, "violations"), {
+      uid: currentUser.uid,
+      userName: currentProfile.name,
+      email: currentUser.email,
+      type: contactType ? ("contact_" + contactType) : "bad_word",
+      where: whereLabel,
+      content: text.slice(0, 200),
+      warningNumber: nextWarnings,
+      time: Date.now()
+    });
+
+    if (isAdminAccount) {
+      showWarningPopup(nextWarnings, maxW, "👑 (تنبيه للمدير فقط - لا يتم حظرك): " + reasonMsg);
+      return false;
+    }
+
+    if (shouldCountStrike) {
+      const updates = { warnings: nextWarnings };
+      if (nextWarnings >= maxW) {
+        updates.banned = true;
+        updates.banReason = contactType
+          ? "حظر نهائي تلقائي بعد 3 تنبيهات لمحاولة نشر رقم هاتف أو إيميل"
+          : "حظر نهائي تلقائي بعد 3 تنبيهات لاستخدام كلمات محظورة";
+      }
+      await update(ref(db, "users/" + currentUser.uid), updates);
+
+      if (nextWarnings >= maxW) {
+        await leaveRoom();
+        closePrivateChat();
+        return false;
+      }
+    }
+
+    showWarningPopup(nextWarnings, maxW, reasonMsg);
+    return false;
+  }
+
+  // ==================== الحالة العامة والبيانات ====================
+  const FALLBACK_CATS = [
+    { id: "cat_countries", name: "🌍 غرف الدول", icon: "🌍", order: 1, visible: true },
+    { id: "cat_interests", name: "🎯 غرف الاهتمامات", icon: "🎯", order: 2, visible: true }
+  ];
+  const FALLBACK_ROOMS = [
+    { id: "jo", name: "غرفة الأردن", icon: "🇯🇴", catId: "cat_countries", desc: "أهلاً بنشامى الأردن والجميع", visible: true },
+    { id: "sa", name: "غرفة السعودية والخليج", icon: "🇸🇦", catId: "cat_countries", desc: "ديوانية الخليج العربي", visible: true },
+    { id: "eg", name: "غرفة مصر", icon: "🇪🇬", catId: "cat_countries", desc: "دردشة وتعارف من قلب مصر", visible: true },
+    { id: "world", name: "الغرفة العالمية", icon: "🌍", catId: "cat_countries", desc: "دردشة لكل دول العالم", visible: true },
+    { id: "friends", name: "تعارف وصداقة ياهوو", icon: "💬", catId: "cat_interests", desc: "ذكريات غرف ياهوو الجميلة", visible: true }
+  ];
+
+  let isRegisterMode = false;
+  let currentUser = null;
+  let currentProfile = { name: "User", country: "🌍", email: "", warnings: 0, banned: false };
+  let appSettings = { appName: "عالم الدردشة", whatsapp: "962799033446", banOnBadWords: true, maxWarnings: 3 };
+  let uiCategories = [...FALLBACK_CATS];
+  let allRooms = [...FALLBACK_ROOMS];
+  let uiCustomMenus = [];
+  let blockedWords = [];
+  let activeCatId = "cat_countries";
+  let activeTab = "Rooms";
+  let activeCustomMenuId = null;
+
+  let onlineCounts = {};
+  let allAds = [];
+  let bannerIndex = 0;
+
+  let unsubUserProfile = null;
+  let unsubInbox = null;
+  let currentRoomId = null;
+  let unsubRoomMsgs = null;
+  let unsubRoomOnline = null;
+  let currentOnlineRef = null;
+  let currentPmChatId = null;
+  let currentPmTarget = null;
+  let unsubPmMsgs = null;
+
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let recTimerId = null;
+  let recSeconds = 0;
+  let recCancelled = false;
+
+  function safeUrl(url) {
+    if (!url) return "";
+    const u = url.trim();
+    if (/^https?:\/\//i.test(u)) return u;
+    if (!u.includes(":") && u.includes(".")) return "https://" + u;
+    return "";
+  }
+
+  function formatTime(ts) {
+    return ts ? new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+  }
+
+  function playBuzzEffect() {
+    document.body.classList.remove("shake");
+    void document.body.offsetWidth;
+    document.body.classList.add("shake");
+    try { if (navigator.vibrate) navigator.vibrate([160, 80, 160]); } catch {}
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.18].forEach((offset) => {
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(170, ctx.currentTime + offset);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime + offset);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.14);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + offset); osc.stop(ctx.currentTime + offset + 0.15);
+      });
+    } catch {}
+  }
+
+  // ==================== المصادقة ====================
+  $("toggleAuthBtn").onclick = () => {
+    isRegisterMode = !isRegisterMode;
+    $("regFields").classList.toggle("hidden", !isRegisterMode);
+    $("authError").textContent = "";
+    applyTranslations();
+  };
+
+  $("authBtn").onclick = async () => {
+    const email = $("authEmail").value.trim();
+    const pass = $("authPass").value;
+    $("authError").textContent = "";
+    if (!email || !pass) { $("authError").textContent = "يرجى إدخال الإيميل وكلمة المرور / Enter email & password"; return; }
+    try {
+      if (isRegisterMode) {
+        const name = $("authName").value.trim();
+        const country = $("authCountry").value;
+        if (name.length < 2) { $("authError").textContent = "يرجى كتابة الاسم / Enter nickname"; return; }
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        await set(ref(db, "users/" + cred.user.uid), {
+          uid: cred.user.uid, name, country, email, warnings: 0, banned: false, banReason: "", createdAt: Date.now()
+        });
+      } else {
+        await signInWithEmailAndPassword(auth, email, pass);
+      }
+    } catch (err) {
+      $("authError").textContent = err.message;
+    }
+  };
+
+  async function doLogout() {
+    await leaveRoom();
+    closePrivateChat();
+    await signOut(auth);
+  }
+  $("logoutBtn").onclick = doLogout;
+  $("bannedLogoutBtn").onclick = doLogout;
+
+  onAuthStateChanged(auth, (user) => {
+    currentUser = user;
+    if (unsubUserProfile) { unsubUserProfile(); unsubUserProfile = null; }
+    if (unsubInbox) { unsubInbox(); unsubInbox = null; }
+
+    if (!user) {
+      $("authScreen").classList.remove("hidden");
+      $("mainApp").classList.add("hidden");
+      $("bannedScreen").classList.add("hidden");
+      $("roomScreen").classList.add("hidden");
+      $("pmScreen").classList.add("hidden");
+      return;
+    }
+
+    initGlobalListeners();
+
+    // مراقبة حالة المستخدم وحظره لحظياً
+    unsubUserProfile = onValue(ref(db, "users/" + user.uid), async (snap) => {
+      if (!snap.exists()) {
+        const prof = { uid: user.uid, name: user.email.split("@")[0], country: "🌍", email: user.email, warnings: 0, banned: false, createdAt: Date.now() };
+        await set(ref(db, "users/" + user.uid), prof);
+        return;
+      }
+      currentProfile = snap.val();
+
+      if (currentProfile.banned) {
+        await leaveRoom();
+        closePrivateChat();
+        $("authScreen").classList.add("hidden");
+        $("mainApp").classList.add("hidden");
+        $("bannedScreen").classList.remove("hidden");
+        $("bannedReason").textContent = currentProfile.banReason || T().bannedDefault;
+        return;
+      }
+
+      $("bannedScreen").classList.add("hidden");
+      $("authScreen").classList.add("hidden");
+      $("mainApp").classList.remove("hidden");
+      $("headerUser").textContent = `${currentProfile.country || ""} ${currentProfile.name}`;
+    });
+
+    startInboxListener(user.uid);
+  });
+
+  // ==================== الاستماع المباشر للقوائم والإعدادات من تطبيق الإدارة ====================
+  let globalStarted = false;
+  function initGlobalListeners() {
+    if (globalStarted) return;
+    globalStarted = true;
+
+    onValue(ref(db, "app_settings"), (snap) => {
+      if (snap.exists()) {
+        appSettings = { ...appSettings, ...snap.val() };
+        $("appNameTitle").textContent = "🌐 " + (appSettings.appName || "WorldChat");
+        $("authBadge").textContent = "✨ " + (appSettings.appName || "WorldChat");
+      }
+    });
+
+    onValue(ref(db, "ui_categories"), (snap) => {
+      const data = snap.val();
+      if (data) {
+        uiCategories = Object.entries(data)
+          .map(([id, v]) => ({ id, ...v }))
+          .filter((c) => c.visible !== false)
+          .sort((a, b) => (a.order || 99) - (b.order || 99));
+      } else {
+        uiCategories = [...FALLBACK_CATS];
+      }
+      if (!uiCategories.find((c) => c.id === activeCatId) && uiCategories.length > 0) {
+        activeCatId = uiCategories[0].id;
+      }
+      renderCategories();
+      renderRooms();
+    });
+
+    onValue(ref(db, "rooms"), (snap) => {
+      const data = snap.val();
+      if (data) {
+        allRooms = Object.entries(data).map(([id, v]) => ({ id, ...v })).filter((r) => r.visible !== false);
+      } else {
+        allRooms = [...FALLBACK_ROOMS];
+      }
+      renderRooms();
+    });
+
+    onValue(ref(db, "ui_custom_menus"), (snap) => {
+      const data = snap.val() || {};
+      uiCustomMenus = Object.entries(data)
+        .map(([id, v]) => ({ id, ...v }))
+        .filter((m) => m.visible !== false)
+        .sort((a, b) => (a.order || 99) - (b.order || 99));
+      renderBottomNav();
+      if (activeTab === "CustomMenu") renderCustomMenuContent();
+    });
+
+    onValue(ref(db, "blocked_words"), (snap) => {
+      const data = snap.val() || {};
+      blockedWords = Object.entries(data).map(([id, v]) => ({ id, ...v }));
+    });
+
+    onValue(ref(db, "rooms_online"), (snap) => {
+      const data = snap.val() || {};
+      onlineCounts = {};
+      Object.keys(data).forEach((rId) => { onlineCounts[rId] = Object.keys(data[rId] || {}).length; });
+      renderRooms();
+    });
+
+    onValue(ref(db, "sponsored_ads"), (snap) => {
+      const data = snap.val() || {};
+      allAds = Object.entries(data).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.time || 0) - (a.time || 0));
+      renderAdsPlaza();
+      renderBanners();
+    });
+
+    setInterval(() => { bannerIndex++; renderBanners(); }, 7000);
+  }
+
+  function renderBottomNav() {
+    const t = T();
+    const nav = $("bottomNav");
+    nav.innerHTML = "";
+    const core = [
+      { key: "Rooms", icon: "🌐", label: t.rooms },
+      { key: "Private", icon: "💬", label: t.priv },
+      { key: "Ads", icon: "📢", label: t.ads }
+    ];
+    core.forEach((item) => {
+      const b = document.createElement("button");
+      b.className = "nav-item" + (activeTab === item.key ? " active" : "");
+      b.innerHTML = `<span>${item.icon}</span>`;
+      b.append(document.createTextNode(item.label));
+      b.onclick = () => switchTab(item.key);
+      nav.appendChild(b);
+    });
+    // قوائم إضافية أضافها المدير
+    uiCustomMenus.forEach((m) => {
+      const b = document.createElement("button");
+      b.className = "nav-item" + (activeTab === "CustomMenu" && activeCustomMenuId === m.id ? " active" : "");
+      const sp = document.createElement("span"); sp.textContent = m.icon || "📌";
+      b.append(sp, document.createTextNode(m.title));
+      b.onclick = () => { activeCustomMenuId = m.id; switchTab("CustomMenu"); };
+      nav.appendChild(b);
+    });
+  }
+
+  function switchTab(tabKey) {
+    activeTab = tabKey;
+    ["Rooms", "Private", "Ads", "CustomMenu"].forEach((k) => $("tab" + k).classList.toggle("hidden", k !== tabKey));
+    if (tabKey === "CustomMenu") renderCustomMenuContent();
+    renderBottomNav();
+  }
+
+  function renderCustomMenuContent() {
+    const box = $("tabCustomMenu");
+    box.innerHTML = "";
+    const m = uiCustomMenus.find((x) => x.id === activeCustomMenuId);
+    if (!m) { switchTab("Rooms"); return; }
+    const card = document.createElement("div");
+    card.className = "custom-page-card";
+    const imgUrl = safeUrl(m.img);
+    const linkUrl = safeUrl(m.link);
+    card.innerHTML = `
+      ${imgUrl ? `<img src="${imgUrl}" style="margin-bottom:10px;" />` : ""}
+      <h3 class="ad-card-title" style="font-size:18px;"></h3>
+      <div class="ad-card-desc"></div>
+      ${linkUrl ? `<button class="btn btn-primary" style="margin-top:8px;">🔗 Open / فتح الرابط</button>` : ""}
+    `;
+    card.querySelector("h3").textContent = `${m.icon || "📌"} ${m.title}`;
+    card.querySelector(".ad-card-desc").textContent = m.content || "";
+    if (linkUrl) card.querySelector("button").onclick = () => window.open(linkUrl, "_blank");
+    box.appendChild(card);
+  }
+
+  function renderCategories() {
+    const bar = $("catBar");
+    bar.innerHTML = "";
+    uiCategories.forEach((cat) => {
+      const btn = document.createElement("button");
+      btn.className = "cat-btn" + (cat.id === activeCatId ? " active" : "");
+      btn.textContent = `${cat.icon || ""} ${cat.name}`;
+      btn.onclick = () => { activeCatId = cat.id; renderCategories(); renderRooms(); };
+      bar.appendChild(btn);
+    });
+  }
+
+  function renderRooms() {
+    const list = $("roomsList");
+    list.innerHTML = "";
+    const filtered = allRooms.filter((r) => r.catId === activeCatId);
+    if (filtered.length === 0) {
+      list.innerHTML = '<p style="text-align:center; color:var(--muted); margin-top:25px;">لا توجد غرف في هذا القسم حالياً</p>';
+      return;
+    }
+    filtered.forEach((room) => {
+      const card = document.createElement("div");
+      card.className = "room-card";
+      card.innerHTML = `<div class="room-left"><div class="room-icon"></div><div><div class="room-name"></div><div class="room-desc"></div></div></div><div class="online-pill">🟢 ${onlineCounts[room.id] || 0}</div>`;
+      card.querySelector(".room-icon").textContent = room.icon || "💬";
+      card.querySelector(".room-name").textContent = room.name;
+      card.querySelector(".room-desc").textContent = room.desc || "";
+      card.onclick = () => enterRoom(room);
+      list.appendChild(card);
+    });
+  }
+
+  $("advertiseWithUsBtn").onclick = () => {
+    const wa = (appSettings.whatsapp || "962799033446").replace(/\D/g, "");
+    window.open(`https://wa.me/${wa}?text=${encodeURIComponent("مرحباً، أرغب بحجز إعلان ممول")}`, "_blank");
+  };
+
+  function renderBanners() {
+    const banners = allAds.filter((a) => a.place === "banner" || a.place === "both");
+    ["topBannerSlot", "roomBannerSlot"].forEach((slotId) => {
+      const slot = $(slotId);
+      slot.innerHTML = "";
+      if (!banners.length) return;
+      const ad = banners[bannerIndex % banners.length];
+      const div = document.createElement("div");
+      div.className = "ad-banner";
+      div.innerHTML = `<span class="ad-tag">${T().adTag}</span><span class="ad-banner-text"></span><span>⬅️</span>`;
+      div.querySelector(".ad-banner-text").textContent = `${ad.title} — ${ad.desc}`;
+      div.onclick = () => { const l = safeUrl(ad.link); if (l) window.open(l, "_blank"); else switchTab("Ads"); };
+      slot.appendChild(div);
+    });
+  }
+
+  function renderAdsPlaza() {
+    const t = T();
+    const box = $("adsPlazaList");
+    box.innerHTML = "";
+    const plazaAds = allAds.filter((a) => a.place === "plaza" || a.place === "both");
+    if (!plazaAds.length) {
+      box.innerHTML = `<p style="text-align:center; color:var(--muted); margin-top:30px;">${t.noAds}</p>`;
+      return;
+    }
+    plazaAds.forEach((ad) => {
+      const card = document.createElement("div");
+      card.className = "ad-card";
+      const imgUrl = safeUrl(ad.img), linkUrl = safeUrl(ad.link);
+      card.innerHTML = `${imgUrl ? `<img src="${imgUrl}" />` : ""}<div class="ad-card-body"><span class="ad-tag">${t.adTag} ✨</span><div class="ad-card-title"></div><div class="ad-card-desc"></div>${linkUrl ? `<button class="btn btn-primary" style="padding:9px; font-size:13px;">${t.visitAd}</button>` : ""}</div>`;
+      card.querySelector(".ad-card-title").textContent = ad.title;
+      card.querySelector(".ad-card-desc").textContent = ad.desc;
+      if (linkUrl) card.querySelector("button").onclick = () => window.open(linkUrl, "_blank");
+      box.appendChild(card);
+    });
+  }
+
+  function startInboxListener(uid) {
+    unsubInbox = onValue(ref(db, "user_inboxes/" + uid), (snap) => {
+      const list = $("privateList");
+      list.innerHTML = "";
+      const data = snap.val();
+      if (!data) { list.innerHTML = `<p style="text-align:center; color:var(--muted); margin-top:30px;">${T().noPm}</p>`; return; }
+      Object.values(data).sort((a, b) => (b.time || 0) - (a.time || 0)).forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "room-card";
+        card.innerHTML = `<div class="room-left"><div class="room-icon">💬</div><div><div class="room-name"></div><div class="room-desc"></div></div></div><div style="font-size:11px; color:var(--muted);">${formatTime(item.time)}</div>`;
+        card.querySelector(".room-name").textContent = item.withName;
+        card.querySelector(".room-desc").textContent = item.lastMsg;
+        card.onclick = () => openPrivateChat(item.withUid, item.withName);
+        list.appendChild(card);
+      });
+    });
+  }
+
+  // ==================== الغرف والرسائل ====================
+  function enterRoom(room) {
+    currentRoomId = room.id;
+    $("roomTitle").textContent = `${room.icon || "💬"} ${room.name}`;
+    $("roomScreen").classList.remove("hidden");
+    $("roomMessages").innerHTML = "";
+
+    currentOnlineRef = ref(db, `rooms_online/${room.id}/${currentUser.uid}`);
+    set(currentOnlineRef, { uid: currentUser.uid, name: currentProfile.name, country: currentProfile.country || "🌍" });
+    onDisconnect(currentOnlineRef).remove();
+
+    unsubRoomOnline = onValue(ref(db, `rooms_online/${room.id}`), (snap) => {
+      const users = Object.values(snap.val() || {});
+      $("roomOnlineBtn").textContent = `👥 ${users.length}`;
+      const uList = $("onlineUsersList");
+      uList.innerHTML = "";
+      users.forEach((u) => {
+        const row = document.createElement("div");
+        row.className = "user-row";
+        const left = document.createElement("span");
+        left.style.fontWeight = "700";
+        left.textContent = `${u.country || ""} ${u.name}${u.uid === currentUser.uid ? " " + T().you : ""}`;
+        row.appendChild(left);
+        if (u.uid !== currentUser.uid) {
+          const b = document.createElement("button");
+          b.className = "icon-btn"; b.style.background = "var(--primary)"; b.textContent = T().pmBtn;
+          b.onclick = () => { $("onlineModal").classList.add("hidden"); openPrivateChat(u.uid, `${u.country || ""} ${u.name}`); };
+          row.appendChild(b);
+        }
+        uList.appendChild(row);
+      });
+    });
+
+    let lastBuzz = Date.now();
+    unsubRoomMsgs = onValue(query(ref(db, `room_messages/${room.id}`), limitToLast(60)), (snap) => {
+      const area = $("roomMessages");
+      area.innerHTML = "";
+      Object.values(snap.val() || {}).forEach((msg) => {
+        if (msg.type === "buzz" && msg.time > lastBuzz) { lastBuzz = msg.time; playBuzzEffect(); }
+        area.appendChild(buildMessageEl(msg, true));
+      });
+      area.scrollTop = area.scrollHeight;
+    });
+  }
+
+  function buildMessageEl(msg, allowPm) {
+    const div = document.createElement("div");
+    const isMe = msg.uid === currentUser.uid;
+    if (msg.type === "buzz") {
+      div.className = "msg-bubble buzz";
+      div.textContent = T().buzzText(msg.senderName);
+      return div;
+    }
+
+    div.className = "msg-bubble" + (isMe ? " me" : "");
+    const sender = document.createElement("div");
+    sender.className = "msg-sender";
+    sender.textContent = `${msg.country || ""} ${msg.senderName}`;
+    if (allowPm && !isMe) sender.onclick = () => openPrivateChat(msg.uid, `${msg.country || ""} ${msg.senderName}`);
+    div.appendChild(sender);
+
+    const transBox = document.createElement("div");
+    transBox.className = "msg-translated hidden";
+
+    if (msg.type === "audio" && msg.audio) {
+      const audio = document.createElement("audio");
+      audio.className = "msg-audio"; audio.controls = true; audio.src = msg.audio;
+      div.appendChild(audio);
+    } else {
+      const txt = document.createElement("div");
+      txt.className = "msg-text"; txt.textContent = msg.text || "";
+      div.append(txt, transBox);
+    }
+
+    const foot = document.createElement("div");
+    foot.className = "msg-footer";
+    const time = document.createElement("span");
+    time.className = "msg-time"; time.textContent = formatTime(msg.time);
+    foot.appendChild(time);
+
+    if (msg.type === "text" && msg.text) {
+      const tBtn = document.createElement("button");
+      tBtn.className = "trans-btn"; tBtn.textContent = T().translate;
+      tBtn.onclick = () => translateMessage(msg.text, transBox);
+      foot.appendChild(tBtn);
+    }
+    div.appendChild(foot);
+    return div;
+  }
+
+  async function leaveRoom() {
+    if (mediaRecorder && mediaRecorder.state === "recording") { recCancelled = true; mediaRecorder.stop(); }
+    if (unsubRoomMsgs) { unsubRoomMsgs(); unsubRoomMsgs = null; }
+    if (unsubRoomOnline) { unsubRoomOnline(); unsubRoomOnline = null; }
+    if (currentOnlineRef) { await remove(currentOnlineRef); currentOnlineRef = null; }
+    currentRoomId = null;
+    $("roomScreen").classList.add("hidden");
+  }
+  $("leaveRoomBtn").onclick = leaveRoom;
+  $("roomOnlineBtn").onclick = () => $("onlineModal").classList.remove("hidden");
+  $("closeOnlineModal").onclick = () => $("onlineModal").classList.add("hidden");
+
+  async function sendRoomMessage(payload) {
+    if (!currentRoomId) return;
+    await push(ref(db, `room_messages/${currentRoomId}`), {
+      uid: currentUser.uid, senderName: currentProfile.name, country: currentProfile.country || "🌍", time: Date.now(), ...payload
+    });
+  }
+
+  $("roomSendBtn").onclick = async () => {
+    const text = $("roomInput").value.trim();
+    if (!text) return;
+    $("roomInput").value = "";
+    if (!(await checkMessageSafety(text, "room:" + currentRoomId))) return;
+    await sendRoomMessage({ type: "text", text });
+  };
+  $("roomInput").onkeydown = (e) => { if (e.key === "Enter") $("roomSendBtn").click(); };
+  $("roomBuzzBtn").onclick = () => sendRoomMessage({ type: "buzz" });
+
+  // ==================== المحادثة الخاصة ====================
+  function openPrivateChat(otherUid, otherName) {
+    currentPmTarget = { uid: otherUid, name: otherName };
+    currentPmChatId = [currentUser.uid, otherUid].sort().join("_");
+    $("pmTitle").textContent = "💬 " + otherName;
+    $("pmScreen").classList.remove("hidden");
+    $("pmMessages").innerHTML = "";
+
+    let lastPmBuzz = Date.now();
+    if (unsubPmMsgs) unsubPmMsgs();
+    unsubPmMsgs = onValue(query(ref(db, `private_chats/${currentPmChatId}`), limitToLast(60)), (snap) => {
+      const area = $("pmMessages");
+      area.innerHTML = "";
+      Object.values(snap.val() || {}).forEach((msg) => {
+        if (msg.type === "buzz" && msg.time > lastPmBuzz) { lastPmBuzz = msg.time; playBuzzEffect(); }
+        area.appendChild(buildMessageEl(msg, false));
+      });
+      area.scrollTop = area.scrollHeight;
+    });
+  }
+
+  function closePrivateChat() {
+    if (mediaRecorder && mediaRecorder.state === "recording") { recCancelled = true; mediaRecorder.stop(); }
+    if (unsubPmMsgs) { unsubPmMsgs(); unsubPmMsgs = null; }
+    currentPmChatId = null;
+    $("pmScreen").classList.add("hidden");
+  }
+  $("closePmBtn").onclick = closePrivateChat;
+
+  async function sendPmMessage(payload) {
+    if (!currentPmChatId || !currentPmTarget) return;
+    const now = Date.now();
+    await push(ref(db, `private_chats/${currentPmChatId}`), {
+      uid: currentUser.uid, senderName: currentProfile.name, country: currentProfile.country || "🌍", time: now, ...payload
+    });
+    const preview = payload.type === "audio" ? "🎤 Voice" : (payload.type === "buzz" ? "🔔 BUZZ!!" : payload.text);
+    await set(ref(db, `user_inboxes/${currentUser.uid}/${currentPmChatId}`), { withUid: currentPmTarget.uid, withName: currentPmTarget.name, lastMsg: preview, time: now });
+    await set(ref(db, `user_inboxes/${currentPmTarget.uid}/${currentPmChatId}`), { withUid: currentUser.uid, withName: `${currentProfile.country || ""} ${currentProfile.name}`, lastMsg: preview, time: now });
+  }
+
+  $("pmSendBtn").onclick = async () => {
+    const text = $("pmInput").value.trim();
+    if (!text) return;
+    $("pmInput").value = "";
+    if (!(await checkMessageSafety(text, "private"))) return;
+    await sendPmMessage({ type: "text", text });
+  };
+  $("pmInput").onkeydown = (e) => { if (e.key === "Enter") $("pmSendBtn").click(); };
+  $("pmBuzzBtn").onclick = () => sendPmMessage({ type: "buzz" });
+
+  // ==================== المايك والرسائل الصوتية ====================
+  async function startRecording(mode) {
+    if (mediaRecorder && mediaRecorder.state === "recording") return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recCancelled = false; audioChunks = [];
+      const opts = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+        ? { mimeType: "audio/webm;codecs=opus", audioBitsPerSecond: 16000 } : { audioBitsPerSecond: 16000 };
+      try { mediaRecorder = new MediaRecorder(stream, opts); } catch { mediaRecorder = new MediaRecorder(stream); }
+
+      mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
+      mediaRecorder.onstop = () => {
+        stream.getTracks().forEach((tr) => tr.stop());
+        clearInterval(recTimerId);
+        $(mode + "RecBar").classList.add("hidden");
+        $(mode + "MicBtn").classList.remove("recording");
+        if (recCancelled || !audioChunks.length) return;
+        const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          if (reader.result.length > 450000) return;
+          if (mode === "room") sendRoomMessage({ type: "audio", audio: reader.result });
+          else sendPmMessage({ type: "audio", audio: reader.result });
+        };
+        reader.readAsDataURL(blob);
+      };
+
+      mediaRecorder.start();
+      recSeconds = 0;
+      $(mode + "RecTimer").textContent = "0:00";
+      $(mode + "RecBar").classList.remove("hidden");
+      $(mode + "MicBtn").classList.add("recording");
+      recTimerId = setInterval(() => {
+        recSeconds++;
+        $(mode + "RecTimer").textContent = `0:${recSeconds < 10 ? "0" : ""}${recSeconds}`;
+        if (recSeconds >= 15) mediaRecorder.stop();
+      }, 1000);
+    } catch { alert(T().micErr); }
+  }
+
+  $("roomMicBtn").onclick = () => startRecording("room");
+  $("roomStopRec").onclick = () => mediaRecorder && mediaRecorder.stop();
+  $("roomCancelRec").onclick = () => { recCancelled = true; if (mediaRecorder) mediaRecorder.stop(); };
+  $("pmMicBtn").onclick = () => startRecording("pm");
+  $("pmStopRec").onclick = () => mediaRecorder && mediaRecorder.stop();
+  $("pmCancelRec").onclick = () => { recCancelled = true; if (mediaRecorder) mediaRecorder.stop(); };
+
+  populateLangSelectors();
+  setLanguage(currentLang);
+</script>
+</body>
+</html>
