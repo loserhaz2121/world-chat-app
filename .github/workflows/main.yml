@@ -28,13 +28,12 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Prepare output folder
+      - name: Prepare Android SDK & Output
         run: |
           mkdir -p dist-apks
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          if [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          fi
 
       - name: Build Users APK (WorldChat-Users.apk)
         run: |
@@ -45,10 +44,11 @@ jobs:
           npm install @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8
           node -e 'require("fs").writeFileSync("capacitor.config.json", JSON.stringify({appId:"com.worldchat.users",appName:"عالم الدردشة",webDir:"www",server:{androidScheme:"https"}},null,2))'
           npx cap add android
-          node -e 'const fs=require("fs"),p="android/app/src/main/AndroidManifest.xml";let x=fs.readFileSync(p,"utf8");const perms="\n    <uses-permission android:name=\"android.permission.RECORD_AUDIO\" />\n    <uses-permission android:name=\"android.permission.MODIFY_AUDIO_SETTINGS\" />\n    <uses-permission android:name=\"android.permission.VIBRATE\" />";x=x.replace("<uses-permission android:name=\"android.permission.INTERNET\" />","<uses-permission android:name=\"android.permission.INTERNET\" />"+perms);if(!x.includes("android:supportsRtl"))x=x.replace("<application","<application android:supportsRtl=\"true\"");fs.writeFileSync(p,x);'
+          npx cap sync android
+          node -e 'const fs=require("fs"),p="android/app/src/main/AndroidManifest.xml";let x=fs.readFileSync(p,"utf8");const perms="\n    <uses-permission android:name=\"android.permission.RECORD_AUDIO\" />\n    <uses-permission android:name=\"android.permission.MODIFY_AUDIO_SETTINGS\" />\n    <uses-permission android:name=\"android.permission.VIBRATE\" />";x=x.replace(/<uses-permission[^>]*INTERNET[^>]*>/,m=>m+perms);if(!x.includes("android:supportsRtl"))x=x.replace("<application","<application android:supportsRtl=\"true\"");fs.writeFileSync(p,x);'
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk ../../dist-apks/WorldChat-Users.apk
 
       - name: Build Admin APK (WorldChat-Admin.apk)
@@ -60,10 +60,11 @@ jobs:
           npm install @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8
           node -e 'require("fs").writeFileSync("capacitor.config.json", JSON.stringify({appId:"com.worldchat.admin",appName:"إدارة الدردشة",webDir:"www",server:{androidScheme:"https"}},null,2))'
           npx cap add android
+          npx cap sync android
           node -e 'const fs=require("fs"),p="android/app/src/main/AndroidManifest.xml";let x=fs.readFileSync(p,"utf8");if(!x.includes("android:supportsRtl"))x=x.replace("<application","<application android:supportsRtl=\"true\"");fs.writeFileSync(p,x);'
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk ../../dist-apks/WorldChat-Admin.apk
 
       - name: Upload APKs Artifact
