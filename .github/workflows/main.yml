@@ -1,0 +1,84 @@
+name: Build Android APKs
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apks:
+    runs-on: ubuntu-24.04
+    env:
+      CI: true
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Prepare output folder
+        run: |
+          mkdir -p dist-apks
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+
+      - name: Build Users APK (WorldChat-Users.apk)
+        run: |
+          mkdir -p build-user/www
+          cp index.html build-user/www/index.html
+          cd build-user
+          npm init -y
+          npm install @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8
+          node -e 'require("fs").writeFileSync("capacitor.config.json", JSON.stringify({appId:"com.worldchat.users",appName:"عالم الدردشة",webDir:"www",server:{androidScheme:"https"}},null,2))'
+          npx cap add android
+          node -e 'const fs=require("fs"),p="android/app/src/main/AndroidManifest.xml";let x=fs.readFileSync(p,"utf8");const perms="\n    <uses-permission android:name=\"android.permission.RECORD_AUDIO\" />\n    <uses-permission android:name=\"android.permission.MODIFY_AUDIO_SETTINGS\" />\n    <uses-permission android:name=\"android.permission.VIBRATE\" />";x=x.replace("<uses-permission android:name=\"android.permission.INTERNET\" />","<uses-permission android:name=\"android.permission.INTERNET\" />"+perms);if(!x.includes("android:supportsRtl"))x=x.replace("<application","<application android:supportsRtl=\"true\"");fs.writeFileSync(p,x);'
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../../dist-apks/WorldChat-Users.apk
+
+      - name: Build Admin APK (WorldChat-Admin.apk)
+        run: |
+          mkdir -p build-admin/www
+          cp admin.html build-admin/www/index.html
+          cd build-admin
+          npm init -y
+          npm install @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8
+          node -e 'require("fs").writeFileSync("capacitor.config.json", JSON.stringify({appId:"com.worldchat.admin",appName:"إدارة الدردشة",webDir:"www",server:{androidScheme:"https"}},null,2))'
+          npx cap add android
+          node -e 'const fs=require("fs"),p="android/app/src/main/AndroidManifest.xml";let x=fs.readFileSync(p,"utf8");if(!x.includes("android:supportsRtl"))x=x.replace("<application","<application android:supportsRtl=\"true\"");fs.writeFileSync(p,x);'
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../../dist-apks/WorldChat-Admin.apk
+
+      - name: Upload APKs Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WorldChat-Android-APKs
+          path: dist-apks/*.apk
+
+      - name: Publish Direct APK Downloads in Releases
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view latest-apks >/dev/null 2>&1; then
+            gh release upload latest-apks dist-apks/WorldChat-Users.apk dist-apks/WorldChat-Admin.apk --clobber
+          else
+            gh release create latest-apks dist-apks/WorldChat-Users.apk dist-apks/WorldChat-Admin.apk --title "تطبيقات عالم الدردشة (APK)" --notes "اضغط على أي ملف APK بالأسفل لتحميله وتثبيته مباشرة على هاتفك!"
+          fi
