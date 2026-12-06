@@ -8,25 +8,17 @@
   <title>عالم الدردشة - WorldChat</title>
   <style>
     :root {
-      --primary: #410093;
-      --primary-light: #6001d2;
-      --gold: #ffb703;
-      --bg: #f3f0f8;
-      --card: #ffffff;
-      --text: #1f192e;
-      --muted: #6c657d;
-      --danger: #e63946;
-      --success: #2a9d8f;
+      --primary: #410093; --primary-light: #6001d2; --gold: #ffb703;
+      --bg: #f3f0f8; --card: #ffffff; --text: #1f192e; --muted: #6c657d;
+      --danger: #e63946; --success: #2a9d8f;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); height: 100dvh; overflow: hidden; }
     .hidden { display: none !important; }
 
     @keyframes buzzShake {
-      0%, 100% { transform: translate(0, 0); }
-      25% { transform: translate(-8px, 4px); }
-      50% { transform: translate(8px, -4px); }
-      75% { transform: translate(-6px, -4px); }
+      0%,100% { transform: translate(0,0); } 25% { transform: translate(-8px,4px); }
+      50% { transform: translate(8px,-4px); } 75% { transform: translate(-6px,-4px); }
     }
     .shake { animation: buzzShake 0.45s ease-in-out; }
 
@@ -35,25 +27,12 @@
       background: linear-gradient(155deg, var(--primary), #1d004a); padding: 20px; overflow-y: auto;
     }
     #bannedScreen { background: linear-gradient(155deg, #7f1d1d, #2b0707); }
-    .auth-card {
-      background: #fff; width: 100%; max-width: 390px; border-radius: 18px; padding: 22px 18px;
-      box-shadow: 0 12px 35px rgba(0,0,0,0.3); text-align: center;
-    }
-    .logo-badge {
-      background: var(--gold); color: #2b0066; display: inline-block; padding: 5px 14px;
-      border-radius: 20px; font-weight: 800; font-size: 12px; margin-bottom: 8px;
-    }
+    .auth-card { background: #fff; width: 100%; max-width: 390px; border-radius: 18px; padding: 22px 18px; box-shadow: 0 12px 35px rgba(0,0,0,0.3); text-align: center; }
+    .logo-badge { background: var(--gold); color: #2b0066; display: inline-block; padding: 5px 14px; border-radius: 20px; font-weight: 800; font-size: 12px; }
     .auth-card h1 { margin: 6px 0 4px; color: var(--primary); font-size: 22px; }
     .auth-card p { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
-    .input {
-      width: 100%; padding: 11px 13px; margin-bottom: 9px; border: 1.5px solid #ddd6ea;
-      border-radius: 11px; font-size: 14px; outline: none; background: #faf9fc;
-    }
-    .input:focus { border-color: var(--primary-light); background: #fff; }
-    .btn {
-      width: 100%; padding: 11px; border: none; border-radius: 11px; font-size: 14px;
-      font-weight: 700; cursor: pointer;
-    }
+    .input { width: 100%; padding: 11px 13px; margin-bottom: 9px; border: 1.5px solid #ddd6ea; border-radius: 11px; font-size: 14px; outline: none; background: #faf9fc; }
+    .btn { width: 100%; padding: 11px; border: none; border-radius: 11px; font-size: 14px; font-weight: 700; cursor: pointer; }
     .btn-primary { background: linear-gradient(90deg, var(--primary), var(--primary-light)); color: #fff; }
     .btn-gold { background: var(--gold); color: #2b0066; }
     .btn-danger { background: var(--danger); color: #fff; }
@@ -61,161 +40,78 @@
     .error-msg { color: var(--danger); font-size: 13px; margin: 6px 0; min-height: 18px; font-weight: 600; }
 
     #mainApp { height: 100dvh; display: flex; flex-direction: column; }
-    .topbar {
-      background: linear-gradient(90deg, var(--primary), var(--primary-light)); color: #fff;
-      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 6px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
-    }
+    .topbar { background: linear-gradient(90deg, var(--primary), var(--primary-light)); color: #fff; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 6px; box-shadow: 0 2px 10px rgba(0,0,0,0.15); }
     .topbar-title { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 6px; }
-    .topbar-sub { font-size: 11px; opacity: 0.88; }
-    .icon-btn {
-      background: rgba(255,255,255,0.18); border: none; color: #fff; padding: 6px 10px;
-      border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
-    }
-    .lang-select {
-      background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.35);
-      border-radius: 8px; padding: 5px 6px; font-size: 12px; font-weight: 700; outline: none;
-    }
+    .topbar-sub { font-size: 11px; opacity: 0.9; }
+    .icon-btn { background: rgba(255,255,255,0.18); border: none; color: #fff; padding: 6px 10px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .lang-select { background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.35); border-radius: 8px; padding: 5px 6px; font-size: 12px; font-weight: 700; outline: none; }
     .lang-select option { color: #000; }
 
-    .ad-banner {
-      background: linear-gradient(90deg, #fff4d2, #ffe599); border-bottom: 2px solid var(--gold);
-      padding: 7px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 13px; color: #3a2600; cursor: pointer;
-    }
-    .ad-tag {
-      background: #d97706; color: #fff; font-size: 10px; font-weight: 800;
-      padding: 2px 6px; border-radius: 6px; white-space: nowrap;
-    }
+    .ad-banner { background: linear-gradient(90deg, #fff4d2, #ffe599); border-bottom: 2px solid var(--gold); padding: 7px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: #3a2600; cursor: pointer; }
+    .ad-tag { background: #d97706; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; white-space: nowrap; }
     .ad-banner-text { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
 
     .content { flex: 1; overflow-y: auto; padding: 12px; }
-
-    .cat-bar {
-      display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 4px;
-      scrollbar-width: none;
-    }
+    .cat-bar { display: flex; gap: 8px; margin-bottom: 10px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
     .cat-bar::-webkit-scrollbar { display: none; }
-    .cat-btn {
-      padding: 9px 14px; border-radius: 10px; border: 1.5px solid #d9cef0; white-space: nowrap;
-      background: #fff; color: var(--primary); font-weight: 700; font-size: 13px; cursor: pointer; flex-shrink: 0;
-    }
+    .cat-btn { padding: 9px 14px; border-radius: 10px; border: 1.5px solid #d9cef0; white-space: nowrap; background: #fff; color: var(--primary); font-weight: 700; font-size: 13px; cursor: pointer; flex-shrink: 0; }
     .cat-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    .room-card {
-      background: var(--card); border-radius: 13px; padding: 12px; margin-bottom: 9px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      box-shadow: 0 2px 8px rgba(65,0,147,0.06); cursor: pointer; border-inline-start: 4px solid var(--primary-light);
-    }
+    .back-sub-bar { background: #ede6fa; color: var(--primary); padding: 9px 12px; border-radius: 10px; margin-bottom: 10px; font-weight: 800; font-size: 13px; cursor: pointer; }
+    .room-card { background: var(--card); border-radius: 13px; padding: 12px; margin-bottom: 9px; display: flex; align-items: center; justify-content: space-between; gap: 8px; box-shadow: 0 2px 8px rgba(65,0,147,0.06); cursor: pointer; border-inline-start: 4px solid var(--primary-light); }
+    .country-card { border-inline-start-color: var(--gold); }
     .room-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .room-icon { font-size: 24px; width: 40px; height: 40px; background: #f2ebff; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; }
     .room-name { font-weight: 800; font-size: 14px; }
     .room-desc { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
-    .online-pill {
-      background: #e6f9f2; color: #0f7a5c; padding: 4px 9px; border-radius: 20px;
-      font-size: 12px; font-weight: 800; white-space: nowrap;
-    }
+    .online-pill { background: #e6f9f2; color: #0f7a5c; padding: 4px 9px; border-radius: 20px; font-size: 12px; font-weight: 800; white-space: nowrap; }
 
-    .ad-card, .custom-page-card {
-      background: #fff; border-radius: 14px; overflow: hidden; margin-bottom: 12px;
-      box-shadow: 0 3px 12px rgba(0,0,0,0.08); border: 1.5px solid #ffe49c;
-    }
+    .ad-card, .custom-page-card { background: #fff; border-radius: 14px; overflow: hidden; margin-bottom: 12px; box-shadow: 0 3px 12px rgba(0,0,0,0.08); border: 1.5px solid #ffe49c; }
     .custom-page-card { border-color: #ddd6ea; padding: 16px; }
     .ad-card img, .custom-page-card img { width: 100%; max-height: 200px; object-fit: cover; display: block; border-radius: 10px; }
     .ad-card-body { padding: 13px; }
     .ad-card-title { font-weight: 800; font-size: 16px; color: var(--primary); margin: 4px 0; }
     .ad-card-desc { font-size: 13px; color: #444; margin: 0 0 10px; line-height: 1.6; white-space: pre-wrap; }
 
-    .bottom-nav {
-      background: #fff; border-top: 1px solid #e3dcef; display: flex; padding: 5px 4px;
-      overflow-x: auto; scrollbar-width: none;
-    }
+    .bottom-nav { background: #fff; border-top: 1px solid #e3dcef; display: flex; padding: 5px 4px; overflow-x: auto; scrollbar-width: none; }
     .bottom-nav::-webkit-scrollbar { display: none; }
-    .nav-item {
-      flex: 1 0 68px; background: none; border: none; display: flex; flex-direction: column;
-      align-items: center; gap: 2px; font-size: 11px; font-weight: 700; color: var(--muted);
-      cursor: pointer; padding: 4px 6px; white-space: nowrap;
-    }
+    .nav-item { flex: 1 0 68px; background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer; padding: 4px 6px; white-space: nowrap; }
     .nav-item.active { color: var(--primary); }
     .nav-item span { font-size: 19px; }
 
-    .chat-overlay {
-      position: fixed; inset: 0; background: var(--bg); z-index: 50; display: flex; flex-direction: column;
-    }
+    .chat-overlay { position: fixed; inset: 0; background: var(--bg); z-index: 50; display: flex; flex-direction: column; }
     .messages-area { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-    .msg-bubble {
-      max-width: 85%; padding: 9px 12px; border-radius: 14px; background: #fff;
-      align-self: flex-start; box-shadow: 0 1px 4px rgba(0,0,0,0.07);
-    }
+    .msg-bubble { max-width: 85%; padding: 9px 12px; border-radius: 14px; background: #fff; align-self: flex-start; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
     .msg-bubble.me { background: #e8ddff; align-self: flex-end; }
-    .msg-bubble.buzz {
-      background: #fff3cd; border: 2px solid #f59e0b; align-self: center;
-      text-align: center; font-weight: 800; color: #92400e; max-width: 92%;
-    }
-    .msg-sender {
-      font-size: 12px; font-weight: 800; color: var(--primary); margin-bottom: 3px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer;
-    }
+    .msg-bubble.buzz { background: #fff3cd; border: 2px solid #f59e0b; align-self: center; text-align: center; font-weight: 800; color: #92400e; max-width: 92%; }
+    .msg-sender { font-size: 12px; font-weight: 800; color: var(--primary); margin-bottom: 3px; cursor: pointer; }
     .msg-text { font-size: 14px; line-height: 1.45; word-break: break-word; white-space: pre-wrap; }
-    .msg-translated {
-      margin-top: 5px; padding: 5px 8px; background: #f3ecff; border-radius: 8px;
-      font-size: 13px; color: #2b0066; border-inline-start: 3px solid var(--primary-light);
-    }
-    .msg-footer {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px;
-    }
+    .msg-translated { margin-top: 5px; padding: 5px 8px; background: #f3ecff; border-radius: 8px; font-size: 13px; color: #2b0066; border-inline-start: 3px solid var(--primary-light); }
+    .msg-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; }
     .msg-time { font-size: 10px; color: var(--muted); }
-    .trans-btn {
-      background: none; border: none; color: var(--primary-light); font-size: 11px;
-      font-weight: 700; cursor: pointer; padding: 0;
-    }
+    .mini-btn { background: none; border: none; color: var(--primary-light); font-size: 11px; font-weight: 700; cursor: pointer; padding: 0 3px; }
     .msg-audio { width: 220px; max-width: 100%; height: 36px; margin-top: 4px; }
 
-    .rec-bar {
-      background: #ffe3e6; color: #b91c1c; padding: 8px 12px; display: flex;
-      align-items: center; justify-content: space-between; font-weight: 800; font-size: 13px;
-    }
-    .chat-input-bar {
-      background: #fff; padding: 8px; display: flex; align-items: center; gap: 6px; border-top: 1px solid #dfd8ee;
-    }
-    .chat-input-bar input {
-      flex: 1; padding: 10px 13px; border: 1.5px solid #dcd4eb; border-radius: 22px; font-size: 14px; outline: none;
-    }
-    .circle-btn {
-      width: 40px; height: 40px; border-radius: 50%; border: none; display: grid; place-items: center;
-      font-size: 17px; cursor: pointer; flex-shrink: 0;
-    }
+    .mute-banner { background: #fee2e2; color: #991b1b; padding: 7px 12px; text-align: center; font-size: 12px; font-weight: 800; }
+    .rec-bar { background: #ffe3e6; color: #b91c1c; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-size: 13px; }
+    .chat-input-bar { background: #fff; padding: 8px; display: flex; align-items: center; gap: 6px; border-top: 1px solid #dfd8ee; }
+    .chat-input-bar input { flex: 1; padding: 10px 13px; border: 1.5px solid #dcd4eb; border-radius: 22px; font-size: 14px; outline: none; }
+    .circle-btn { width: 40px; height: 40px; border-radius: 50%; border: none; display: grid; place-items: center; font-size: 17px; cursor: pointer; flex-shrink: 0; }
     .mic-btn { background: #f3e8ff; color: var(--primary); }
     .mic-btn.recording { background: var(--danger); color: #fff; }
     .send-btn { background: var(--primary); color: #fff; }
 
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 90;
-      display: flex; justify-content: center; align-items: center; padding: 16px;
-    }
-    .modal-box {
-      background: #fff; width: 100%; max-width: 360px; max-height: 75dvh; border-radius: 16px;
-      display: flex; flex-direction: column; overflow: hidden;
-    }
-    .modal-header {
-      background: var(--primary); color: #fff; padding: 12px 15px; font-weight: 800;
-      display: flex; justify-content: space-between; align-items: center;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 90; display: flex; justify-content: center; align-items: center; padding: 16px; }
+    .modal-box { background: #fff; width: 100%; max-width: 360px; max-height: 75dvh; border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; }
+    .modal-header { background: var(--primary); color: #fff; padding: 12px 15px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
     .modal-header.danger { background: var(--danger); }
     .modal-body { padding: 14px; overflow-y: auto; line-height: 1.6; }
-    .user-row {
-      display: flex; justify-content: space-between; align-items: center; padding: 9px 4px;
-      border-bottom: 1px solid #f0ebf8;
-    }
-    .warn-pill {
-      display: inline-block; background: #fee2e2; color: #b91c1c; padding: 4px 12px;
-      border-radius: 20px; font-weight: 800; font-size: 13px; margin-bottom: 10px;
-    }
+    .user-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 4px; border-bottom: 1px solid #f0ebf8; }
+    .warn-pill { display: inline-block; background: #fee2e2; color: #b91c1c; padding: 4px 12px; border-radius: 20px; font-weight: 800; font-size: 13px; margin-bottom: 10px; }
   </style>
 </head>
 <body>
 
-<!-- 1. شاشة تسجيل الدخول -->
 <div id="authScreen">
   <div class="auth-card">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -237,6 +133,7 @@
         <option value="🇱🇧">🇱🇧 Lebanon / لبنان</option>
         <option value="🇦🇪">🇦🇪 UAE / الإمارات</option>
         <option value="🇲🇦">🇲🇦 Morocco / المغرب</option>
+        <option value="🇩🇿">🇩🇿 Algeria / الجزائر</option>
         <option value="🇹🇷">🇹🇷 Turkey / تركيا</option>
         <option value="🇺🇸">🇺🇸 USA / أمريكا</option>
         <option value="🇬🇧">🇬🇧 UK / بريطانيا</option>
@@ -258,7 +155,6 @@
   </div>
 </div>
 
-<!-- 2. شاشة الحظر النهائي -->
 <div id="bannedScreen" class="hidden">
   <div class="auth-card">
     <div style="font-size:52px; margin-bottom:6px;">🚫</div>
@@ -268,7 +164,6 @@
   </div>
 </div>
 
-<!-- 3. الواجهة الرئيسية للمستخدمين -->
 <div id="mainApp" class="hidden">
   <div class="topbar">
     <div style="min-width:0;">
@@ -286,6 +181,7 @@
   <div class="content">
     <div id="tabRooms">
       <div id="catBar" class="cat-bar"></div>
+      <div id="subBackBar" class="back-sub-bar hidden"></div>
       <div id="roomsList"></div>
     </div>
 
@@ -308,7 +204,6 @@
   <div id="bottomNav" class="bottom-nav"></div>
 </div>
 
-<!-- 4. شاشة غرفة الدردشة -->
 <div id="roomScreen" class="chat-overlay hidden">
   <div class="topbar">
     <div style="display:flex; align-items:center; gap:8px; min-width:0;">
@@ -325,6 +220,7 @@
   </div>
 
   <div id="roomBannerSlot"></div>
+  <div id="roomMuteBanner" class="mute-banner hidden"></div>
   <div id="roomMessages" class="messages-area"></div>
 
   <div id="roomRecBar" class="rec-bar hidden">
@@ -342,7 +238,6 @@
   </div>
 </div>
 
-<!-- 5. شاشة المحادثة الخاصة -->
 <div id="pmScreen" class="chat-overlay hidden">
   <div class="topbar">
     <div style="display:flex; align-items:center; gap:8px;">
@@ -352,6 +247,7 @@
     <button id="pmBuzzBtn" class="icon-btn" style="background:var(--gold); color:#2b0066;">🔔 BUZZ</button>
   </div>
 
+  <div id="pmMuteBanner" class="mute-banner hidden"></div>
   <div id="pmMessages" class="messages-area"></div>
 
   <div id="pmRecBar" class="rec-bar hidden">
@@ -369,7 +265,6 @@
   </div>
 </div>
 
-<!-- 6. نافذة المتصلين -->
 <div id="onlineModal" class="modal-backdrop hidden">
   <div class="modal-box">
     <div class="modal-header">
@@ -380,7 +275,6 @@
   </div>
 </div>
 
-<!-- 7. نافذة التنبيه الأمني (الـ 3 تنبيهات) -->
 <div id="warnModal" class="modal-backdrop hidden">
   <div class="modal-box">
     <div class="modal-header danger">
@@ -415,25 +309,156 @@
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db = getDatabase(app);
+  const $ = (id) => document.getElementById(id);
 
-  // ==================== دعم جميع لغات العالم ====================
+  // ==================== فلتر الكلمات البذيئة لجميع لغات العالم -> **** ====================
+  const PROFANITY_LANGS = ["ar","en","fr","es","tr","de","ru","it","pt","hi","fa","zh","ja","ko","nl","pl","sv","th","fil","cs","da","fi","hu","no"];
+  const BUILTIN_BAD_WORDS = [
+    "كلب","حمار","غبي","تافه","حقير","سافل","منحط","وسخ","وقح","زبالة","خرا","خرة","طيز","كس","زب","شرموط","شرموطة","قحبة","منيوك","عرص","خول","مقرف","حيوان","بهيمة","يلعن","لعنة","كسمك","كس امك","ابن الكلب","ابن الحرام",
+    "fuck","fucking","shit","bitch","asshole","bastard","dick","pussy","cunt","whore","slut","motherfucker","bullshit","idiot","stupid",
+    "puta","mierda","cabron","pendejo","joder","gilipollas",
+    "merde","putain","salope","connard","encule","bordel",
+    "scheisse","arschloch","hurensohn","wichser","fotze",
+    "siktir","orospu","amk","sikik","yavsak",
+    "blyat","suka","nahuy","pizdec","ebat",
+    "stronzo","vaffanculo","cazzo","troia",
+    "caralho","porra","filho da puta","merda",
+    "kutta","harami","madarchod","behenchod","chutiya","kooni","koskesh","jendeh"
+  ];
+
+  const globalBadSet = new Set();
+  const globalBadPhrases = new Set();
+  let customBadWords = [];
+
+  function normalizeWord(str) {
+    return (str || "")
+      .toLowerCase()
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+      .replace(/[أإآ]/g, "ا")
+      .replace(/ة/g, "ه")
+      .replace(/ى/g, "ي")
+      .replace(/(.)\1{2,}/g, "$1");
+  }
+
+  function addWordsToFilter(arr) {
+    for (const raw of arr) {
+      const w = normalizeWord((raw || "").trim());
+      if (!w || w.length < 2) continue;
+      if (w.includes(" ") || /[\u4E00-\u9FFF\u3040-\u30FF\uAC00-\uD7AF\u0E00-\u0E7F]/.test(w)) {
+        globalBadPhrases.add(w);
+      } else {
+        globalBadSet.add(w);
+      }
+    }
+  }
+
+  async function loadWorldProfanityLists() {
+    addWordsToFilter(BUILTIN_BAD_WORDS);
+    try {
+      const cached = localStorage.getItem("world_bad_words_v2");
+      if (cached) { addWordsToFilter(JSON.parse(cached)); return; }
+    } catch {}
+    try {
+      const allFetched = [];
+      await Promise.allSettled(
+        PROFANITY_LANGS.map(async (lang) => {
+          const res = await fetch(`https://cdn.jsdelivr.net/npm/naughty-words@1.2.0/${lang}.json`);
+          if (res.ok) {
+            const list = await res.json();
+            if (Array.isArray(list)) allFetched.push(...list);
+          }
+        })
+      );
+      if (allFetched.length > 0) {
+        addWordsToFilter(allFetched);
+        try { localStorage.setItem("world_bad_words_v2", JSON.stringify(allFetched)); } catch {}
+      }
+    } catch {}
+  }
+
+  function isTokenBad(token) {
+    const clean = normalizeWord(token.replace(/[^\p{L}\p{N}]/gu, ""));
+    if (clean.length < 2) return false;
+    if (globalBadSet.has(clean)) return true;
+    for (const cw of customBadWords) {
+      const nc = normalizeWord(cw);
+      if (nc.length >= 2 && (clean === nc || (nc.length >= 3 && clean.includes(nc)))) return true;
+    }
+    const arPrefixes = ["وال", "بال", "كال", "لل", "ال", "و", "ب", "ف", "يا"];
+    for (const pre of arPrefixes) {
+      if (clean.startsWith(pre) && clean.length - pre.length >= 2) {
+        const stripped = clean.slice(pre.length);
+        if (globalBadSet.has(stripped)) return true;
+        for (const cw of customBadWords) {
+          const nc = normalizeWord(cw);
+          if (nc.length >= 2 && stripped === nc) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function censorProfanity(rawText) {
+    if (!rawText) return { text: "", found: false };
+    let found = false;
+
+    const tokens = rawText.split(/(\s+)/);
+    const outTokens = tokens.map((tok) => {
+      if (/^\s+$/.test(tok)) return tok;
+      if (isTokenBad(tok)) { found = true; return "****"; }
+      return tok;
+    });
+    let result = outTokens.join("");
+
+    const phrases = [...globalBadPhrases, ...customBadWords.map(normalizeWord).filter((w) => w.includes(" "))];
+    const normRes = normalizeWord(result);
+    for (const ph of phrases) {
+      if (ph.length >= 2 && normRes.includes(ph)) {
+        found = true;
+        try {
+          const esc = ph.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          result = result.replace(new RegExp(esc, "gi"), "****");
+        } catch {}
+      }
+    }
+    if (found && result === rawText) result = "****";
+    return { text: result, found };
+  }
+
+  // ==================== كشف الأرقام والإيميلات ====================
+  function toWesternDigits(str) {
+    return (str || "").replace(/[٠-٩]/g, (d) => "0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(d)]).replace(/[۰-۹]/g, (d) => "0123456789"["۰۱۲۳۴۵۶۷۸۹".indexOf(d)]);
+  }
+  function detectContactInfo(rawText) {
+    const text = toWesternDigits(rawText);
+    const emailRegex = /[a-z0-9._%+-]+\s*(@|\(at\)|\[at\]|\s+at\s+)\s*[a-z0-9.-]+/i;
+    const emailDomains = /\b(gmail|hotmail|yahoo|outlook|icloud|protonmail)\b/i;
+    if (emailRegex.test(text) || emailDomains.test(text)) return "email";
+    const phoneMatches = text.match(/(?:\+?\d[\s\-._()]*){7,}/g);
+    if (phoneMatches) {
+      for (const m of phoneMatches) if (m.replace(/\D/g, "").length >= 7) return "phone";
+    }
+    return null;
+  }
+
+  // ==================== لغات العالم والترجمة ====================
   const WORLD_LANGS = [
-    { code: "ar", label: "🇸🇦 العربية", rtl: true },
-    { code: "en", label: "🇺🇸 English", rtl: false },
-    { code: "fr", label: "🇫🇷 Français", rtl: false },
-    { code: "es", label: "🇪🇸 Español", rtl: false },
-    { code: "tr", label: "🇹🇷 Türkçe", rtl: false },
-    { code: "de", label: "🇩🇪 Deutsch", rtl: false },
-    { code: "ru", label: "🇷🇺 Русский", rtl: false },
-    { code: "ur", label: "🇵🇰 اردو", rtl: true },
-    { code: "fa", label: "🇮🇷 فارسی", rtl: true },
-    { code: "hi", label: "🇮🇳 हिन्दी", rtl: false },
-    { code: "zh-CN", label: "🇨🇳 中文", rtl: false },
-    { code: "pt", label: "🇧🇷 Português", rtl: false },
-    { code: "id", label: "🇮🇩 Indonesia", rtl: false },
-    { code: "ja", label: "🇯🇵 日本語", rtl: false },
-    { code: "ko", label: "🇰🇷 한국어", rtl: false },
-    { code: "it", label: "🇮🇹 Italiano", rtl: false }
+    { code: "ar", label: "🇸🇦 العربية", rtl: true, speech: "ar-JO" },
+    { code: "en", label: "🇺🇸 English", rtl: false, speech: "en-US" },
+    { code: "fr", label: "🇫🇷 Français", rtl: false, speech: "fr-FR" },
+    { code: "es", label: "🇪🇸 Español", rtl: false, speech: "es-ES" },
+    { code: "tr", label: "🇹🇷 Türkçe", rtl: false, speech: "tr-TR" },
+    { code: "de", label: "🇩🇪 Deutsch", rtl: false, speech: "de-DE" },
+    { code: "ru", label: "🇷🇺 Русский", rtl: false, speech: "ru-RU" },
+    { code: "ur", label: "🇵🇰 اردو", rtl: true, speech: "ur-PK" },
+    { code: "fa", label: "🇮🇷 فارسی", rtl: true, speech: "fa-IR" },
+    { code: "hi", label: "🇮🇳 हिन्दी", rtl: false, speech: "hi-IN" },
+    { code: "zh-CN", label: "🇨🇳 中文", rtl: false, speech: "zh-CN" },
+    { code: "pt", label: "🇧🇷 Português", rtl: false, speech: "pt-BR" },
+    { code: "id", label: "🇮🇩 Indonesia", rtl: false, speech: "id-ID" },
+    { code: "ja", label: "🇯🇵 日本語", rtl: false, speech: "ja-JP" },
+    { code: "ko", label: "🇰🇷 한국어", rtl: false, speech: "ko-KR" },
+    { code: "it", label: "🇮🇹 Italiano", rtl: false, speech: "it-IT" }
   ];
 
   const I18N = {
@@ -446,98 +471,55 @@
       pmHeading: "💬 محادثاتك الخاصة", adsHeading: "📢 ساحة الدعاية والإعلان", advWithUs: "+ أعلن معنا",
       noPm: "لا توجد محادثات خاصة بعد. ادخل أي غرفة واضغط على اسم أي شخص لمراسلته!",
       noAds: "لا توجد إعلانات حالياً. اضغط (+ أعلن معنا) لنشر إعلانك الممول!",
-      roomHint: "اضغط على أي اسم لمراسلته خاص • يمنع نشر الأرقام والإيميلات",
+      roomHint: "يتم استبدال الكلمات البذيئة بـ **** • يمنع نشر الأرقام والإيميلات",
       typeMsg: "اكتب رسالتك هنا...", typePm: "اكتب رسالة خاصة...",
       onlineTitle: "👥 المتصلون في الغرفة", pmBtn: "خاص 💬", you: "(أنت)",
-      translate: "🌐 ترجمة", translating: "جاري الترجمة...",
+      translate: "🌐 ترجمة", translating: "جاري الترجمة...", report: "🚩 إبلاغ", reported: "تم إرسال البلاغ للإدارة والمراقبين ✅",
       adTag: "إعلان ممول", visitAd: "تواصل / زيارة الإعلان 🔗",
       warnTitle: "⚠️ تنبيه أمني هام",
-      warnContact: "يمنع منعاً باتاً كتابة البريد الإلكتروني أو رقم الهاتف في العام أو الخاص! عند الوصول لـ 3 تنبيهات سيتم حظر حسابك نهائياً.",
-      warnBadWord: "يمنع استخدام الكلمات المسيئة أو البذيئة! التزم بالاحترام لتجنب الحظر النهائي.",
+      warnContact: "يمنع منعاً باتاً قول أو كتابة البريد الإلكتروني أو رقم الهاتف في العام أو الخاص! عند 3 تنبيهات يُحظر حسابك نهائياً.",
+      warnBadWord: "تم استبدال الكلمات البذيئة بعلامة ****! يمنع استخدام الألفاظ البذيئة بجميع اللغات، وعند 3 تنبيهات يُحظر حسابك نهائياً.",
       warnCount: (n, max) => `التنبيه رقم ${n} من ${max}`,
       bannedTitle: "تم حظر حسابك نهائياً",
-      bannedDefault: "تم حظر حسابك تلقائياً لتجاوز الحد الأقصى من التنبيهات (نشر أرقام/إيميلات أو كلمات محظورة).",
+      bannedDefault: "تم حظر حسابك لتجاوز الحد الأقصى من التنبيهات أو بقرار من الإدارة.",
       buzzText: (name) => `🔔 BUZZ!! قام ${name} بإرسال رنّة تنبيه!`,
-      micErr: "يرجى السماح بصلاحية المايكروفون 🎤"
+      micErr: "يرجى السماح بصلاحية المايكروفون 🎤",
+      mutedChatMsg: "🔇 تم كتمك عن الكتابة بواسطة الإدارة/المشرفين",
+      mutedMicMsg: "🔇 تم سحب صلاحية المايك منك بواسطة الإدارة/المشرفين",
+      backToCountries: "↩ العودة إلى الدول"
     },
     en: {
-      login: "Sign In", register: "Create Account", sub: "Chat with friends from all around the world",
-      namePh: "Nickname", emailPh: "Email Address", passPh: "Password (6+ chars)",
+      login: "Sign In", register: "Create Account", sub: "Chat with friends worldwide",
+      namePh: "Nickname", emailPh: "Email", passPh: "Password (6+ chars)",
       enterBtn: "Login", createBtn: "Register & Enter",
-      toReg: "No account? Create a new one", toLogin: "Already have an account? Sign In",
+      toReg: "No account? Create one", toLogin: "Have an account? Sign In",
       logout: "Logout", rooms: "Rooms", priv: "Private", ads: "Ads Plaza",
-      pmHeading: "💬 Private Chats", adsHeading: "📢 Sponsored Ads Plaza", advWithUs: "+ Advertise",
-      noPm: "No private chats yet. Enter a room and tap any user to chat!",
-      noAds: "No ads right now. Tap (+ Advertise) to promote here!",
-      roomHint: "Tap any name for private chat • No emails or phone numbers allowed",
-      typeMsg: "Type a message...", typePm: "Type a private message...",
+      pmHeading: "💬 Private Chats", adsHeading: "📢 Sponsored Ads", advWithUs: "+ Advertise",
+      noPm: "No private chats yet.", noAds: "No ads right now.",
+      roomHint: "Bad words replaced with **** • No emails or phone numbers allowed",
+      typeMsg: "Type a message...", typePm: "Type private message...",
       onlineTitle: "👥 Online Users", pmBtn: "PM 💬", you: "(You)",
-      translate: "🌐 Translate", translating: "Translating...",
+      translate: "🌐 Translate", translating: "Translating...", report: "🚩 Report", reported: "Reported to moderators ✅",
       adTag: "Sponsored", visitAd: "Visit / Contact 🔗",
       warnTitle: "⚠️ Security Warning",
-      warnContact: "Sharing email addresses or phone numbers in public or private chat is strictly forbidden! 3 warnings will permanently ban your account.",
-      warnBadWord: "Offensive or prohibited words are not allowed! Please be respectful to avoid a permanent ban.",
+      warnContact: "Sharing emails or phone numbers is forbidden! 3 warnings = permanent ban.",
+      warnBadWord: "Profanity was replaced with ****! 3 warnings will permanently ban your account.",
       warnCount: (n, max) => `Warning ${n} of ${max}`,
-      bannedTitle: "Account Permanently Banned",
-      bannedDefault: "Your account has been permanently banned due to repeated policy violations.",
-      buzzText: (name) => `🔔 BUZZ!! ${name} sent a Buzz alert!`,
-      micErr: "Please allow microphone access 🎤"
-    },
-    fr: {
-      login: "Connexion", register: "Créer un compte", sub: "Discutez avec le monde entier",
-      namePh: "Pseudo", emailPh: "E-mail", passPh: "Mot de passe (6+)", enterBtn: "Entrer", createBtn: "S'inscrire",
-      toReg: "Pas de compte ? S'inscrire", toLogin: "Déjà inscrit ? Connexion",
-      logout: "Sortir", rooms: "Salons", priv: "Privé", ads: "Annonces",
-      pmHeading: "💬 Messages privés", adsHeading: "📢 Espace Publicitaire", advWithUs: "+ Annoncer",
-      noPm: "Aucun message privé.", noAds: "Aucune annonce.", roomHint: "Interdit de publier e-mails ou téléphones",
-      typeMsg: "Votre message...", typePm: "Message privé...", onlineTitle: "👥 En ligne", pmBtn: "Privé 💬", you: "(Vous)",
-      translate: "🌐 Traduire", translating: "Traduction...", adTag: "Sponsorisé", visitAd: "Ouvrir 🔗",
-      warnTitle: "⚠️ Avertissement", warnContact: "Il est strictement interdit d'écrire votre e-mail ou téléphone ! 3 avertissements = bannissement définitif.",
-      warnBadWord: "Mots offensants interdits !", warnCount: (n, max) => `Avertissement ${n} / ${max}`,
-      bannedTitle: "Compte banni définitivement", bannedDefault: "Votre compte a été banni définitivement.",
-      buzzText: (name) => `🔔 BUZZ!! ${name} a envoyé un Buzz !`, micErr: "Autorisez le microphone 🎤"
-    },
-    es: {
-      login: "Iniciar sesión", register: "Crear cuenta", sub: "Chatea con todo el mundo",
-      namePh: "Apodo", emailPh: "Correo electrónico", passPh: "Contraseña (6+)", enterBtn: "Entrar", createBtn: "Registrarse",
-      toReg: "¿Sin cuenta? Regístrate", toLogin: "¿Ya tienes cuenta? Entrar",
-      logout: "Salir", rooms: "Salas", priv: "Privado", ads: "Anuncios",
-      pmHeading: "💬 Chats privados", adsHeading: "📢 Plaza de Anuncios", advWithUs: "+ Anunciar",
-      noPm: "Sin chats privados.", noAds: "Sin anuncios.", roomHint: "Prohibido escribir correos o teléfonos",
-      typeMsg: "Escribe un mensaje...", typePm: "Mensaje privado...", onlineTitle: "👥 En línea", pmBtn: "Privado 💬", you: "(Tú)",
-      translate: "🌐 Traducir", translating: "Traduciendo...", adTag: "Patrocinado", visitAd: "Visitar 🔗",
-      warnTitle: "⚠️ Advertencia", warnContact: "¡Prohibido compartir correo o teléfono en público o privado! 3 avisos = bloqueo permanente.",
-      warnBadWord: "¡Palabras ofensivas prohibidas!", warnCount: (n, max) => `Aviso ${n} de ${max}`,
-      bannedTitle: "Cuenta bloqueada permanentemente", bannedDefault: "Tu cuenta ha sido bloqueada permanentemente.",
-      buzzText: (name) => `🔔 BUZZ!! ¡${name} envió un zumbido!`, micErr: "Permite el micrófono 🎤"
-    },
-    tr: {
-      login: "Giriş Yap", register: "Hesap Oluştur", sub: "Tüm dünyayla sohbet et",
-      namePh: "Takma ad", emailPh: "E-posta", passPh: "Şifre (6+)", enterBtn: "Giriş", createBtn: "Kayıt Ol",
-      toReg: "Hesabın yok mu? Kayıt ol", toLogin: "Hesabın var mı? Giriş yap",
-      logout: "Çıkış", rooms: "Odalar", priv: "Özel", ads: "Reklamlar",
-      pmHeading: "💬 Özel Sohbetler", adsHeading: "📢 Reklam Alanı", advWithUs: "+ Reklam Ver",
-      noPm: "Özel sohbet yok.", noAds: "Reklam yok.", roomHint: "E-posta veya telefon yazmak yasaktır",
-      typeMsg: "Mesaj yaz...", typePm: "Özel mesaj...", onlineTitle: "👥 Çevrimiçi", pmBtn: "Özel 💬", you: "(Sen)",
-      translate: "🌐 Çevir", translating: "Çevriliyor...", adTag: "Sponsorlu", visitAd: "Aç 🔗",
-      warnTitle: "⚠️ Uyarı", warnContact: "E-posta veya telefon numarası paylaşmak yasaktır! 3 uyarıda kalıcı ban uygulanır.",
-      warnBadWord: "Yasaklı veya argo kelime kullanılamaz!", warnCount: (n, max) => `Uyarı ${n} / ${max}`,
-      bannedTitle: "Hesabınız Kalıcı Olarak Engellendi", bannedDefault: "Kuralları ihlal ettiğiniz için kalıcı olarak engellendiniz.",
-      buzzText: (name) => `🔔 BUZZ!! ${name} titreşim gönderdi!`, micErr: "Mikrofon izni verin 🎤"
+      bannedTitle: "Account Permanently Banned", bannedDefault: "Your account has been permanently banned.",
+      buzzText: (name) => `🔔 BUZZ!! ${name} sent a Buzz!`, micErr: "Please allow microphone access 🎤",
+      mutedChatMsg: "🔇 You are muted from chatting", mutedMicMsg: "🔇 Your microphone is muted",
+      backToCountries: "↩ Back to Countries"
     }
   };
 
   let currentLang = localStorage.getItem("worldchat_lang") || "ar";
   const T = () => I18N[currentLang] || I18N.en;
 
-  const $ = (id) => document.getElementById(id);
-
   function populateLangSelectors() {
     [$("langSelectAuth"), $("langSelectMain")].forEach((sel) => {
       sel.innerHTML = "";
       WORLD_LANGS.forEach((l) => {
-        const opt = document.createElement("option");
-        opt.value = l.code; opt.textContent = l.label;
+        const opt = document.createElement("option"); opt.value = l.code; opt.textContent = l.label;
         if (l.code === currentLang) opt.selected = true;
         sel.appendChild(opt);
       });
@@ -546,222 +528,184 @@
   }
 
   function setLanguage(code) {
-    currentLang = code;
-    localStorage.setItem("worldchat_lang", code);
+    currentLang = code; localStorage.setItem("worldchat_lang", code);
     const meta = WORLD_LANGS.find((l) => l.code === code) || WORLD_LANGS[1];
-    document.documentElement.lang = code;
-    document.documentElement.dir = meta.rtl ? "rtl" : "ltr";
+    document.documentElement.lang = code; document.documentElement.dir = meta.rtl ? "rtl" : "ltr";
     [$("langSelectAuth"), $("langSelectMain")].forEach((s) => { s.value = code; });
-    applyTranslations();
-    renderBottomNav();
-    renderAdsPlaza();
+    applyTranslations(); renderBottomNav(); renderAdsPlaza();
   }
 
   function applyTranslations() {
     const t = T();
     $("authTitle").textContent = isRegisterMode ? t.register : t.login;
     $("authSub").textContent = t.sub;
-    $("authName").placeholder = t.namePh;
-    $("authEmail").placeholder = t.emailPh;
-    $("authPass").placeholder = t.passPh;
+    $("authName").placeholder = t.namePh; $("authEmail").placeholder = t.emailPh; $("authPass").placeholder = t.passPh;
     $("authBtn").textContent = isRegisterMode ? t.createBtn : t.enterBtn;
     $("toggleAuthBtn").textContent = isRegisterMode ? t.toLogin : t.toReg;
-    $("logoutBtn").textContent = t.logout;
-    $("bannedLogoutBtn").textContent = t.logout;
-    $("pmHeading").textContent = t.pmHeading;
-    $("adsHeading").textContent = t.adsHeading;
-    $("advertiseWithUsBtn").textContent = t.advWithUs;
-    $("roomHint").textContent = t.roomHint;
-    $("roomInput").placeholder = t.typeMsg;
-    $("pmInput").placeholder = t.typePm;
-    $("onlineModalTitle").textContent = t.onlineTitle;
-    $("bannedTitle").textContent = t.bannedTitle;
+    $("logoutBtn").textContent = t.logout; $("bannedLogoutBtn").textContent = t.logout;
+    $("pmHeading").textContent = t.pmHeading; $("adsHeading").textContent = t.adsHeading;
+    $("advertiseWithUsBtn").textContent = t.advWithUs; $("roomHint").textContent = t.roomHint;
+    $("roomInput").placeholder = t.typeMsg; $("pmInput").placeholder = t.typePm;
+    $("onlineModalTitle").textContent = t.onlineTitle; $("bannedTitle").textContent = t.bannedTitle;
   }
 
   async function translateMessage(text, targetEl) {
-    const t = T();
-    targetEl.textContent = t.translating;
-    targetEl.classList.remove("hidden");
+    targetEl.textContent = T().translating; targetEl.classList.remove("hidden");
     try {
       const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(currentLang)}&dt=t&q=${encodeURIComponent(text)}`;
-      const res = await fetch(url);
-      const data = await res.json();
-      const translated = (data[0] || []).map((seg) => seg[0]).join("");
-      targetEl.textContent = translated || text;
-    } catch {
-      targetEl.textContent = "⚠️ تعذرت الترجمة حالياً";
-    }
+      const res = await fetch(url); const data = await res.json();
+      targetEl.textContent = (data[0] || []).map((s) => s[0]).join("") || text;
+    } catch { targetEl.textContent = "⚠️ تعذرت الترجمة"; }
   }
 
-  // ==================== الحماية: كشف الإيميلات والأرقام والكلمات البذيئة ====================
-  function normalizeText(str) {
-    return (str || "")
-      .toLowerCase()
-      .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
-      .replace(/[أإآ]/g, "ا")
-      .replace(/ة/g, "ه")
-      .replace(/ى/g, "ي");
-  }
-
-  function toWesternDigits(str) {
-    return (str || "")
-      .replace(/[٠-٩]/g, (d) => "0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(d)])
-      .replace(/[۰-۹]/g, (d) => "0123456789"["۰۱۲۳۴۵۶۷۸۹".indexOf(d)]);
-  }
-
-  function detectContactInfo(rawText) {
-    const text = toWesternDigits(rawText);
-    const emailRegex = /[a-z0-9._%+-]+\s*(@|\(at\)|\[at\]|\s+at\s+)\s*[a-z0-9.-]+/i;
-    const emailDomains = /\b(gmail|hotmail|yahoo|outlook|icloud|protonmail)\b/i;
-    if (emailRegex.test(text) || emailDomains.test(text)) return "email";
-
-    const phoneMatches = text.match(/(?:\+?\d[\s\-._()]*){7,}/g);
-    if (phoneMatches) {
-      for (const m of phoneMatches) {
-        if (m.replace(/\D/g, "").length >= 7) return "phone";
-      }
-    }
-    return null;
-  }
-
-  function detectBadWord(rawText) {
-    const norm = normalizeText(rawText);
-    for (const item of blockedWords) {
-      const w = normalizeText(item.word || "");
-      if (w.length >= 2 && norm.includes(w)) return item.word;
-    }
-    return null;
-  }
-
+  // ==================== التنبيهات والحظر التلقائي ====================
   function showWarningPopup(count, max, message) {
-    const t = T();
-    $("warnModalTitle").textContent = t.warnTitle;
-    $("warnCountPill").textContent = t.warnCount(count, max);
+    $("warnModalTitle").textContent = T().warnTitle;
+    $("warnCountPill").textContent = T().warnCount(count, max);
     $("warnModalText").textContent = message;
     $("warnModal").classList.remove("hidden");
   }
   $("closeWarnModal").onclick = () => $("warnModal").classList.add("hidden");
   $("okWarnBtn").onclick = () => $("warnModal").classList.add("hidden");
 
-  async function checkMessageSafety(text, whereLabel) {
+  // ترجع true إذا تم حظر المستخدم الآن (فلا تُرسل الرسالة)
+  async function handleViolation(type, rawContent, whereLabel) {
     const t = T();
     const maxW = Number(appSettings.maxWarnings) || 3;
-    const contactType = detectContactInfo(text);
-    const badWord = detectBadWord(text);
+    const isContact = type.startsWith("contact");
+    const reasonMsg = isContact ? t.warnContact : t.warnBadWord;
+    const shouldStrike = isContact ? true : (appSettings.banOnBadWords !== false);
+    const isAdminAcc = currentUser.email.toLowerCase().trim() === ADMIN_EMAIL.toLowerCase().trim();
+    const nextWarnings = shouldStrike ? ((currentProfile.warnings || 0) + 1) : (currentProfile.warnings || 0);
 
-    if (!contactType && !badWord) return true; // رسالة سليمة
+    try {
+      await push(ref(db, "violations"), {
+        uid: currentUser.uid, userName: currentProfile.name, email: currentUser.email,
+        type, where: whereLabel, content: (rawContent || "").slice(0, 220),
+        warningNumber: nextWarnings, time: Date.now()
+      });
+    } catch {}
 
-    const isAdminAccount = currentUser.email.toLowerCase().trim() === ADMIN_EMAIL.toLowerCase().trim();
-    const reasonMsg = contactType ? t.warnContact : t.warnBadWord;
-    const shouldCountStrike = contactType ? true : (appSettings.banOnBadWords !== false);
-
-    // تسجيل المخالفة في سجل الإدارة
-    const nextWarnings = shouldCountStrike ? ((currentProfile.warnings || 0) + 1) : (currentProfile.warnings || 0);
-    await push(ref(db, "violations"), {
-      uid: currentUser.uid,
-      userName: currentProfile.name,
-      email: currentUser.email,
-      type: contactType ? ("contact_" + contactType) : "bad_word",
-      where: whereLabel,
-      content: text.slice(0, 200),
-      warningNumber: nextWarnings,
-      time: Date.now()
-    });
-
-    if (isAdminAccount) {
-      showWarningPopup(nextWarnings, maxW, "👑 (تنبيه للمدير فقط - لا يتم حظرك): " + reasonMsg);
+    if (isAdminAcc) {
+      showWarningPopup(nextWarnings, maxW, "👑 (تنبيه للمدير - لا يتم حظرك): " + reasonMsg);
       return false;
     }
 
-    if (shouldCountStrike) {
+    if (shouldStrike) {
       const updates = { warnings: nextWarnings };
       if (nextWarnings >= maxW) {
         updates.banned = true;
-        updates.banReason = contactType
+        updates.banReason = isContact
           ? "حظر نهائي تلقائي بعد 3 تنبيهات لمحاولة نشر رقم هاتف أو إيميل"
-          : "حظر نهائي تلقائي بعد 3 تنبيهات لاستخدام كلمات محظورة";
+          : "حظر نهائي تلقائي بعد 3 تنبيهات لاستخدام ألفاظ بذيئة";
       }
-      await update(ref(db, "users/" + currentUser.uid), updates);
-
-      if (nextWarnings >= maxW) {
-        await leaveRoom();
-        closePrivateChat();
-        return false;
-      }
+      try { await update(ref(db, "users/" + currentUser.uid), updates); } catch {}
+      if (nextWarnings >= maxW) { await leaveRoom(); closePrivateChat(); return true; }
     }
-
     showWarningPopup(nextWarnings, maxW, reasonMsg);
     return false;
   }
 
-  // ==================== الحالة العامة والبيانات ====================
+  async function processOutgoingText(rawText, whereLabel) {
+    const contact = detectContactInfo(rawText);
+    if (contact) {
+      await handleViolation("contact_" + contact, rawText, whereLabel);
+      return null; // حظر تام لأرقام الهواتف والإيميلات
+    }
+    const censored = censorProfanity(rawText);
+    if (censored.found) {
+      const bannedNow = await handleViolation("bad_word", rawText, whereLabel);
+      if (bannedNow) return null;
+      return censored.text; // تُرسل بعد استبدال الكلمات البذيئة بـ ****
+    }
+    return rawText;
+  }
+
+  async function checkVoiceSafety(base64DataUrl, localTranscript, whereLabel) {
+    if (localTranscript && localTranscript.trim()) {
+      const contact = detectContactInfo(localTranscript);
+      if (contact) { await handleViolation("contact_voice", "🎤 " + localTranscript, whereLabel); return false; }
+      const bad = censorProfanity(localTranscript);
+      if (bad.found) { await handleViolation("bad_word_voice", "🎤 " + localTranscript, whereLabel); return false; }
+    }
+    const aiUrl = safeUrl(appSettings.voiceAiUrl);
+    if (aiUrl) {
+      try {
+        const res = await fetch(aiUrl, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ audio: base64DataUrl, blockedWords: customBadWords })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.allowed === false) {
+            await handleViolation(data.reason === "contact" ? "contact_voice" : "bad_word_voice", "🎤 [AI]: " + (data.transcript || ""), whereLabel);
+            return false;
+          }
+        }
+      } catch {}
+    }
+    return true;
+  }
+
+  // ==================== بيانات القارات والدول الافتراضية الجاهزة ====================
   const FALLBACK_CATS = [
-    { id: "cat_countries", name: "🌍 غرف الدول", icon: "🌍", order: 1, visible: true },
-    { id: "cat_interests", name: "🎯 غرف الاهتمامات", icon: "🎯", order: 2, visible: true }
+    { id: "asia", name: "آسيا", icon: "🌏", order: 1, visible: true },
+    { id: "africa", name: "أفريقيا", icon: "🌍", order: 2, visible: true },
+    { id: "europe", name: "أوروبا", icon: "🇪🇺", order: 3, visible: true },
+    { id: "americas", name: "الأمريكيتان", icon: "🌎", order: 4, visible: true },
+    { id: "interests", name: "اهتمامات", icon: "🎯", order: 5, visible: true }
+  ];
+  const FALLBACK_SUBS = [
+    { id: "jo", catId: "asia", name: "الأردن", icon: "🇯🇴", order: 1, visible: true },
+    { id: "sa", catId: "asia", name: "السعودية", icon: "🇸🇦", order: 2, visible: true },
+    { id: "ps", catId: "asia", name: "فلسطين", icon: "🇵🇸", order: 3, visible: true },
+    { id: "eg", catId: "africa", name: "مصر", icon: "🇪🇬", order: 1, visible: true },
+    { id: "ma", catId: "africa", name: "المغرب العربي", icon: "🇲🇦", order: 2, visible: true },
+    { id: "de", catId: "europe", name: "ألمانيا", icon: "🇩🇪", order: 1, visible: true },
+    { id: "fr", catId: "europe", name: "فرنسا", icon: "🇫🇷", order: 2, visible: true },
+    { id: "us", catId: "americas", name: "أمريكا وكندا", icon: "🇺🇸", order: 1, visible: true }
   ];
   const FALLBACK_ROOMS = [
-    { id: "jo", name: "غرفة الأردن", icon: "🇯🇴", catId: "cat_countries", desc: "أهلاً بنشامى الأردن والجميع", visible: true },
-    { id: "sa", name: "غرفة السعودية والخليج", icon: "🇸🇦", catId: "cat_countries", desc: "ديوانية الخليج العربي", visible: true },
-    { id: "eg", name: "غرفة مصر", icon: "🇪🇬", catId: "cat_countries", desc: "دردشة وتعارف من قلب مصر", visible: true },
-    { id: "world", name: "الغرفة العالمية", icon: "🌍", catId: "cat_countries", desc: "دردشة لكل دول العالم", visible: true },
-    { id: "friends", name: "تعارف وصداقة ياهوو", icon: "💬", catId: "cat_interests", desc: "ذكريات غرف ياهوو الجميلة", visible: true }
+    { id: "jo_amman", catId: "asia", subId: "jo", name: "غرفة عمّان ونشامى الأردن", icon: "🇯🇴", desc: "أهلاً بكم في غرفة الأردن", visible: true },
+    { id: "sa_riyadh", catId: "asia", subId: "sa", name: "ديوانية السعودية والخليج", icon: "🇸🇦", desc: "أهلاً بأهل الخليج", visible: true },
+    { id: "ps_quds", catId: "asia", subId: "ps", name: "غرفة القدس وفلسطين", icon: "🇵🇸", desc: "أهلنا وأحبتنا", visible: true },
+    { id: "eg_cairo", catId: "africa", subId: "eg", name: "القاهرة والإسكندرية", icon: "🇪🇬", desc: "مصر أم الدنيا", visible: true },
+    { id: "ma_chat", catId: "africa", subId: "ma", name: "المغرب والجزائر وتونس", icon: "🇲🇦", desc: "المغرب العربي", visible: true },
+    { id: "de_berlin", catId: "europe", subId: "de", name: "العرب في ألمانيا", icon: "🇩🇪", desc: "تعارف أوروبا", visible: true },
+    { id: "fr_paris", catId: "europe", subId: "fr", name: "باريس وفرنسا", icon: "🇫🇷", desc: "France Chat", visible: true },
+    { id: "us_ny", catId: "americas", subId: "us", name: "USA & Canada", icon: "🇺🇸", desc: "Global English & Arabic", visible: true },
+    { id: "int_yahoo", catId: "interests", subId: "", name: "ذكريات وتعارف ياهوو", icon: "💬", desc: "غرفة التعارف العالمية", visible: true }
   ];
 
-  let isRegisterMode = false;
-  let currentUser = null;
-  let currentProfile = { name: "User", country: "🌍", email: "", warnings: 0, banned: false };
-  let appSettings = { appName: "عالم الدردشة", whatsapp: "962799033446", banOnBadWords: true, maxWarnings: 3 };
-  let uiCategories = [...FALLBACK_CATS];
-  let allRooms = [...FALLBACK_ROOMS];
-  let uiCustomMenus = [];
-  let blockedWords = [];
-  let activeCatId = "cat_countries";
-  let activeTab = "Rooms";
-  let activeCustomMenuId = null;
+  let isRegisterMode = false, currentUser = null;
+  let currentProfile = { name: "User", country: "🌍", email: "", warnings: 0, banned: false, mutedChat: false, mutedMic: false };
+  let appSettings = { appName: "عالم الدردشة", whatsapp: "962799033446", banOnBadWords: true, maxWarnings: 3, voiceAiUrl: "" };
+  let uiCategories = [...FALLBACK_CATS], uiSubcategories = [...FALLBACK_SUBS], allRooms = [...FALLBACK_ROOMS];
+  let uiCustomMenus = [], activeCatId = "asia", activeSubId = null, activeTab = "Rooms", activeCustomMenuId = null;
+  let onlineCounts = {}, allAds = [], bannerIndex = 0;
 
-  let onlineCounts = {};
-  let allAds = [];
-  let bannerIndex = 0;
-
-  let unsubUserProfile = null;
-  let unsubInbox = null;
-  let currentRoomId = null;
-  let unsubRoomMsgs = null;
-  let unsubRoomOnline = null;
-  let currentOnlineRef = null;
-  let currentPmChatId = null;
-  let currentPmTarget = null;
-  let unsubPmMsgs = null;
-
-  let mediaRecorder = null;
-  let audioChunks = [];
-  let recTimerId = null;
-  let recSeconds = 0;
-  let recCancelled = false;
+  let unsubUserProfile = null, unsubInbox = null;
+  let currentRoomId = null, unsubRoomMsgs = null, unsubRoomOnline = null, currentOnlineRef = null;
+  let currentPmChatId = null, currentPmTarget = null, unsubPmMsgs = null;
+  let mediaRecorder = null, audioChunks = [], recTimerId = null, recSeconds = 0, recCancelled = false;
+  let speechRec = null, liveVoiceTranscript = "";
 
   function safeUrl(url) {
-    if (!url) return "";
-    const u = url.trim();
+    if (!url) return ""; const u = url.trim();
     if (/^https?:\/\//i.test(u)) return u;
     if (!u.includes(":") && u.includes(".")) return "https://" + u;
     return "";
   }
-
-  function formatTime(ts) {
-    return ts ? new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
-  }
+  function formatTime(ts) { return ts ? new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""; }
 
   function playBuzzEffect() {
-    document.body.classList.remove("shake");
-    void document.body.offsetWidth;
-    document.body.classList.add("shake");
+    document.body.classList.remove("shake"); void document.body.offsetWidth; document.body.classList.add("shake");
     try { if (navigator.vibrate) navigator.vibrate([160, 80, 160]); } catch {}
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
       [0, 0.18].forEach((offset) => {
         const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(170, ctx.currentTime + offset);
+        osc.type = "sawtooth"; osc.frequency.setValueAtTime(170, ctx.currentTime + offset);
         gain.gain.setValueAtTime(0.12, ctx.currentTime + offset);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.14);
         osc.connect(gain); gain.connect(ctx.destination);
@@ -770,89 +714,87 @@
     } catch {}
   }
 
+  function updateMuteUI() {
+    const t = T(), msgs = [];
+    if (currentProfile.mutedChat) msgs.push(t.mutedChatMsg);
+    if (currentProfile.mutedMic) msgs.push(t.mutedMicMsg);
+    ["roomMuteBanner", "pmMuteBanner"].forEach((id) => {
+      const el = $(id);
+      if (msgs.length) { el.textContent = msgs.join(" • "); el.classList.remove("hidden"); }
+      else el.classList.add("hidden");
+    });
+    $("roomInput").disabled = !!currentProfile.mutedChat;
+    $("pmInput").disabled = !!currentProfile.mutedChat;
+    $("roomMicBtn").style.opacity = currentProfile.mutedMic ? "0.4" : "1";
+    $("pmMicBtn").style.opacity = currentProfile.mutedMic ? "0.4" : "1";
+  }
+
   // ==================== المصادقة ====================
   $("toggleAuthBtn").onclick = () => {
     isRegisterMode = !isRegisterMode;
     $("regFields").classList.toggle("hidden", !isRegisterMode);
-    $("authError").textContent = "";
-    applyTranslations();
+    $("authError").textContent = ""; applyTranslations();
   };
 
   $("authBtn").onclick = async () => {
-    const email = $("authEmail").value.trim();
-    const pass = $("authPass").value;
+    const email = $("authEmail").value.trim(), pass = $("authPass").value;
     $("authError").textContent = "";
-    if (!email || !pass) { $("authError").textContent = "يرجى إدخال الإيميل وكلمة المرور / Enter email & password"; return; }
+    if (!email || !pass) { $("authError").textContent = "يرجى إدخال الإيميل وكلمة المرور"; return; }
     try {
       if (isRegisterMode) {
-        const name = $("authName").value.trim();
-        const country = $("authCountry").value;
-        if (name.length < 2) { $("authError").textContent = "يرجى كتابة الاسم / Enter nickname"; return; }
+        const name = $("authName").value.trim(), country = $("authCountry").value;
+        if (name.length < 2) { $("authError").textContent = "يرجى كتابة الاسم"; return; }
         const cred = await createUserWithEmailAndPassword(auth, email, pass);
         await set(ref(db, "users/" + cred.user.uid), {
-          uid: cred.user.uid, name, country, email, warnings: 0, banned: false, banReason: "", createdAt: Date.now()
+          uid: cred.user.uid, name, country, email, warnings: 0, banned: false, mutedChat: false, mutedMic: false, banReason: "", createdAt: Date.now()
         });
       } else {
         await signInWithEmailAndPassword(auth, email, pass);
       }
-    } catch (err) {
-      $("authError").textContent = err.message;
-    }
+    } catch (err) { $("authError").textContent = err.message; }
   };
 
-  async function doLogout() {
-    await leaveRoom();
-    closePrivateChat();
-    await signOut(auth);
-  }
-  $("logoutBtn").onclick = doLogout;
-  $("bannedLogoutBtn").onclick = doLogout;
+  async function doLogout() { await leaveRoom(); closePrivateChat(); await signOut(auth); }
+  $("logoutBtn").onclick = doLogout; $("bannedLogoutBtn").onclick = doLogout;
 
   onAuthStateChanged(auth, (user) => {
     currentUser = user;
     if (unsubUserProfile) { unsubUserProfile(); unsubUserProfile = null; }
     if (unsubInbox) { unsubInbox(); unsubInbox = null; }
-
     if (!user) {
       $("authScreen").classList.remove("hidden");
-      $("mainApp").classList.add("hidden");
-      $("bannedScreen").classList.add("hidden");
-      $("roomScreen").classList.add("hidden");
-      $("pmScreen").classList.add("hidden");
+      ["mainApp", "bannedScreen", "roomScreen", "pmScreen"].forEach((id) => $(id).classList.add("hidden"));
       return;
     }
 
     initGlobalListeners();
 
-    // مراقبة حالة المستخدم وحظره لحظياً
     unsubUserProfile = onValue(ref(db, "users/" + user.uid), async (snap) => {
       if (!snap.exists()) {
-        const prof = { uid: user.uid, name: user.email.split("@")[0], country: "🌍", email: user.email, warnings: 0, banned: false, createdAt: Date.now() };
-        await set(ref(db, "users/" + user.uid), prof);
+        await set(ref(db, "users/" + user.uid), {
+          uid: user.uid, name: user.email.split("@")[0], country: "🌍", email: user.email,
+          warnings: 0, banned: false, mutedChat: false, mutedMic: false, banReason: "", createdAt: Date.now()
+        });
         return;
       }
       currentProfile = snap.val();
-
       if (currentProfile.banned) {
-        await leaveRoom();
-        closePrivateChat();
-        $("authScreen").classList.add("hidden");
-        $("mainApp").classList.add("hidden");
+        await leaveRoom(); closePrivateChat();
+        $("authScreen").classList.add("hidden"); $("mainApp").classList.add("hidden");
         $("bannedScreen").classList.remove("hidden");
         $("bannedReason").textContent = currentProfile.banReason || T().bannedDefault;
         return;
       }
-
-      $("bannedScreen").classList.add("hidden");
-      $("authScreen").classList.add("hidden");
+      $("bannedScreen").classList.add("hidden"); $("authScreen").classList.add("hidden");
       $("mainApp").classList.remove("hidden");
       $("headerUser").textContent = `${currentProfile.country || ""} ${currentProfile.name}`;
+      updateMuteUI();
     });
 
     startInboxListener(user.uid);
   });
 
-  // ==================== الاستماع المباشر للقوائم والإعدادات من تطبيق الإدارة ====================
+  // ==================== الاستماع المباشر ====================
   let globalStarted = false;
   function initGlobalListeners() {
     if (globalStarted) return;
@@ -868,88 +810,60 @@
 
     onValue(ref(db, "ui_categories"), (snap) => {
       const data = snap.val();
-      if (data) {
-        uiCategories = Object.entries(data)
-          .map(([id, v]) => ({ id, ...v }))
-          .filter((c) => c.visible !== false)
-          .sort((a, b) => (a.order || 99) - (b.order || 99));
-      } else {
-        uiCategories = [...FALLBACK_CATS];
-      }
-      if (!uiCategories.find((c) => c.id === activeCatId) && uiCategories.length > 0) {
-        activeCatId = uiCategories[0].id;
-      }
-      renderCategories();
-      renderRooms();
-    });
+      uiCategories = data ? Object.entries(data).map(([id, v]) => ({ id, ...v })).filter((c) => c.visible !== false).sort((a, b) => (a.order || 99) - (b.order || 99)) : [...FALLBACK_CATS];
+      if (!uiCategories.find((c) => c.id === activeCatId)) { activeCatId = uiCategories.length ? uiCategories[0].id : null; activeSubId = null; }
+      renderCategories(); renderDirectory();
+    }, () => { renderCategories(); renderDirectory(); });
+
+    onValue(ref(db, "ui_subcategories"), (snap) => {
+      const data = snap.val();
+      uiSubcategories = data ? Object.entries(data).map(([id, v]) => ({ id, ...v })).filter((s) => s.visible !== false).sort((a, b) => (a.order || 99) - (b.order || 99)) : [...FALLBACK_SUBS];
+      renderDirectory();
+    }, () => { renderDirectory(); });
 
     onValue(ref(db, "rooms"), (snap) => {
       const data = snap.val();
-      if (data) {
-        allRooms = Object.entries(data).map(([id, v]) => ({ id, ...v })).filter((r) => r.visible !== false);
-      } else {
-        allRooms = [...FALLBACK_ROOMS];
-      }
-      renderRooms();
-    });
+      allRooms = data ? Object.entries(data).map(([id, v]) => ({ id, ...v })).filter((r) => r.visible !== false) : [...FALLBACK_ROOMS];
+      renderDirectory();
+    }, () => { renderDirectory(); });
 
     onValue(ref(db, "ui_custom_menus"), (snap) => {
       const data = snap.val() || {};
-      uiCustomMenus = Object.entries(data)
-        .map(([id, v]) => ({ id, ...v }))
-        .filter((m) => m.visible !== false)
-        .sort((a, b) => (a.order || 99) - (b.order || 99));
+      uiCustomMenus = Object.entries(data).map(([id, v]) => ({ id, ...v })).filter((m) => m.visible !== false).sort((a, b) => (a.order || 99) - (b.order || 99));
       renderBottomNav();
       if (activeTab === "CustomMenu") renderCustomMenuContent();
     });
 
     onValue(ref(db, "blocked_words"), (snap) => {
-      const data = snap.val() || {};
-      blockedWords = Object.entries(data).map(([id, v]) => ({ id, ...v }));
+      customBadWords = Object.values(snap.val() || {}).map((x) => x.word).filter(Boolean);
     });
 
     onValue(ref(db, "rooms_online"), (snap) => {
-      const data = snap.val() || {};
-      onlineCounts = {};
+      const data = snap.val() || {}; onlineCounts = {};
       Object.keys(data).forEach((rId) => { onlineCounts[rId] = Object.keys(data[rId] || {}).length; });
-      renderRooms();
+      renderDirectory();
     });
 
     onValue(ref(db, "sponsored_ads"), (snap) => {
-      const data = snap.val() || {};
-      allAds = Object.entries(data).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.time || 0) - (a.time || 0));
-      renderAdsPlaza();
-      renderBanners();
+      allAds = Object.entries(snap.val() || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.time || 0) - (a.time || 0));
+      renderAdsPlaza(); renderBanners();
     });
 
     setInterval(() => { bannerIndex++; renderBanners(); }, 7000);
   }
 
   function renderBottomNav() {
-    const t = T();
-    const nav = $("bottomNav");
-    nav.innerHTML = "";
-    const core = [
-      { key: "Rooms", icon: "🌐", label: t.rooms },
-      { key: "Private", icon: "💬", label: t.priv },
-      { key: "Ads", icon: "📢", label: t.ads }
-    ];
-    core.forEach((item) => {
-      const b = document.createElement("button");
-      b.className = "nav-item" + (activeTab === item.key ? " active" : "");
-      b.innerHTML = `<span>${item.icon}</span>`;
-      b.append(document.createTextNode(item.label));
-      b.onclick = () => switchTab(item.key);
-      nav.appendChild(b);
+    const t = T(), nav = $("bottomNav"); nav.innerHTML = "";
+    [{ key: "Rooms", icon: "🌐", label: t.rooms }, { key: "Private", icon: "💬", label: t.priv }, { key: "Ads", icon: "📢", label: t.ads }].forEach((item) => {
+      const b = document.createElement("button"); b.className = "nav-item" + (activeTab === item.key ? " active" : "");
+      b.innerHTML = `<span>${item.icon}</span>`; b.append(document.createTextNode(item.label));
+      b.onclick = () => switchTab(item.key); nav.appendChild(b);
     });
-    // قوائم إضافية أضافها المدير
     uiCustomMenus.forEach((m) => {
-      const b = document.createElement("button");
-      b.className = "nav-item" + (activeTab === "CustomMenu" && activeCustomMenuId === m.id ? " active" : "");
+      const b = document.createElement("button"); b.className = "nav-item" + (activeTab === "CustomMenu" && activeCustomMenuId === m.id ? " active" : "");
       const sp = document.createElement("span"); sp.textContent = m.icon || "📌";
       b.append(sp, document.createTextNode(m.title));
-      b.onclick = () => { activeCustomMenuId = m.id; switchTab("CustomMenu"); };
-      nav.appendChild(b);
+      b.onclick = () => { activeCustomMenuId = m.id; switchTab("CustomMenu"); }; nav.appendChild(b);
     });
   }
 
@@ -961,20 +875,12 @@
   }
 
   function renderCustomMenuContent() {
-    const box = $("tabCustomMenu");
-    box.innerHTML = "";
+    const box = $("tabCustomMenu"); box.innerHTML = "";
     const m = uiCustomMenus.find((x) => x.id === activeCustomMenuId);
     if (!m) { switchTab("Rooms"); return; }
-    const card = document.createElement("div");
-    card.className = "custom-page-card";
-    const imgUrl = safeUrl(m.img);
-    const linkUrl = safeUrl(m.link);
-    card.innerHTML = `
-      ${imgUrl ? `<img src="${imgUrl}" style="margin-bottom:10px;" />` : ""}
-      <h3 class="ad-card-title" style="font-size:18px;"></h3>
-      <div class="ad-card-desc"></div>
-      ${linkUrl ? `<button class="btn btn-primary" style="margin-top:8px;">🔗 Open / فتح الرابط</button>` : ""}
-    `;
+    const card = document.createElement("div"); card.className = "custom-page-card";
+    const imgUrl = safeUrl(m.img), linkUrl = safeUrl(m.link);
+    card.innerHTML = `${imgUrl ? `<img src="${imgUrl}" style="margin-bottom:10px;" />` : ""}<h3 class="ad-card-title" style="font-size:18px;"></h3><div class="ad-card-desc"></div>${linkUrl ? `<button class="btn btn-primary" style="margin-top:8px;">🔗 Open</button>` : ""}`;
     card.querySelector("h3").textContent = `${m.icon || "📌"} ${m.title}`;
     card.querySelector(".ad-card-desc").textContent = m.content || "";
     if (linkUrl) card.querySelector("button").onclick = () => window.open(linkUrl, "_blank");
@@ -982,35 +888,61 @@
   }
 
   function renderCategories() {
-    const bar = $("catBar");
-    bar.innerHTML = "";
+    const bar = $("catBar"); bar.innerHTML = "";
     uiCategories.forEach((cat) => {
-      const btn = document.createElement("button");
-      btn.className = "cat-btn" + (cat.id === activeCatId ? " active" : "");
+      const btn = document.createElement("button"); btn.className = "cat-btn" + (cat.id === activeCatId ? " active" : "");
       btn.textContent = `${cat.icon || ""} ${cat.name}`;
-      btn.onclick = () => { activeCatId = cat.id; renderCategories(); renderRooms(); };
+      btn.onclick = () => { activeCatId = cat.id; activeSubId = null; renderCategories(); renderDirectory(); };
       bar.appendChild(btn);
     });
   }
 
-  function renderRooms() {
-    const list = $("roomsList");
-    list.innerHTML = "";
-    const filtered = allRooms.filter((r) => r.catId === activeCatId);
-    if (filtered.length === 0) {
-      list.innerHTML = '<p style="text-align:center; color:var(--muted); margin-top:25px;">لا توجد غرف في هذا القسم حالياً</p>';
+  function renderDirectory() {
+    const list = $("roomsList"), backBar = $("subBackBar"); list.innerHTML = "";
+    if (!activeCatId) return;
+    const subs = uiSubcategories.filter((s) => s.catId === activeCatId);
+
+    if (subs.length > 0 && !activeSubId) {
+      backBar.classList.add("hidden");
+      subs.forEach((sub) => {
+        const subRooms = allRooms.filter((r) => r.subId === sub.id);
+        const totalOnline = subRooms.reduce((sum, r) => sum + (onlineCounts[r.id] || 0), 0);
+        const card = document.createElement("div"); card.className = "room-card country-card";
+        card.innerHTML = `<div class="room-left"><div class="room-icon"></div><div><div class="room-name"></div><div class="room-desc"></div></div></div><div class="online-pill">🟢 ${totalOnline} • ${subRooms.length} 💬</div>`;
+        card.querySelector(".room-icon").textContent = sub.icon || "🏳️";
+        card.querySelector(".room-name").textContent = sub.name;
+        card.querySelector(".room-desc").textContent = "اضغط لعرض الغرف";
+        card.onclick = () => { activeSubId = sub.id; renderDirectory(); };
+        list.appendChild(card);
+      });
+      allRooms.filter((r) => r.catId === activeCatId && !r.subId).forEach((room) => list.appendChild(buildRoomCard(room)));
       return;
     }
-    filtered.forEach((room) => {
-      const card = document.createElement("div");
-      card.className = "room-card";
-      card.innerHTML = `<div class="room-left"><div class="room-icon"></div><div><div class="room-name"></div><div class="room-desc"></div></div></div><div class="online-pill">🟢 ${onlineCounts[room.id] || 0}</div>`;
-      card.querySelector(".room-icon").textContent = room.icon || "💬";
-      card.querySelector(".room-name").textContent = room.name;
-      card.querySelector(".room-desc").textContent = room.desc || "";
-      card.onclick = () => enterRoom(room);
-      list.appendChild(card);
-    });
+
+    let targetRooms = [];
+    if (activeSubId) {
+      const subObj = subs.find((s) => s.id === activeSubId);
+      backBar.classList.remove("hidden");
+      backBar.textContent = `${T().backToCountries} (${subObj ? (subObj.icon || "") + " " + subObj.name : ""})`;
+      backBar.onclick = () => { activeSubId = null; renderDirectory(); };
+      targetRooms = allRooms.filter((r) => r.subId === activeSubId);
+    } else {
+      backBar.classList.add("hidden");
+      targetRooms = allRooms.filter((r) => r.catId === activeCatId);
+    }
+
+    if (!targetRooms.length) { list.innerHTML = '<p style="text-align:center; color:var(--muted); margin-top:25px;">لا توجد غرف هنا حالياً</p>'; return; }
+    targetRooms.forEach((room) => list.appendChild(buildRoomCard(room)));
+  }
+
+  function buildRoomCard(room) {
+    const card = document.createElement("div"); card.className = "room-card";
+    card.innerHTML = `<div class="room-left"><div class="room-icon"></div><div><div class="room-name"></div><div class="room-desc"></div></div></div><div class="online-pill">🟢 ${onlineCounts[room.id] || 0}</div>`;
+    card.querySelector(".room-icon").textContent = room.icon || "💬";
+    card.querySelector(".room-name").textContent = room.name;
+    card.querySelector(".room-desc").textContent = room.desc || "";
+    card.onclick = () => enterRoom(room);
+    return card;
   }
 
   $("advertiseWithUsBtn").onclick = () => {
@@ -1021,12 +953,10 @@
   function renderBanners() {
     const banners = allAds.filter((a) => a.place === "banner" || a.place === "both");
     ["topBannerSlot", "roomBannerSlot"].forEach((slotId) => {
-      const slot = $(slotId);
-      slot.innerHTML = "";
+      const slot = $(slotId); slot.innerHTML = "";
       if (!banners.length) return;
       const ad = banners[bannerIndex % banners.length];
-      const div = document.createElement("div");
-      div.className = "ad-banner";
+      const div = document.createElement("div"); div.className = "ad-banner";
       div.innerHTML = `<span class="ad-tag">${T().adTag}</span><span class="ad-banner-text"></span><span>⬅️</span>`;
       div.querySelector(".ad-banner-text").textContent = `${ad.title} — ${ad.desc}`;
       div.onclick = () => { const l = safeUrl(ad.link); if (l) window.open(l, "_blank"); else switchTab("Ads"); };
@@ -1035,17 +965,11 @@
   }
 
   function renderAdsPlaza() {
-    const t = T();
-    const box = $("adsPlazaList");
-    box.innerHTML = "";
+    const t = T(), box = $("adsPlazaList"); box.innerHTML = "";
     const plazaAds = allAds.filter((a) => a.place === "plaza" || a.place === "both");
-    if (!plazaAds.length) {
-      box.innerHTML = `<p style="text-align:center; color:var(--muted); margin-top:30px;">${t.noAds}</p>`;
-      return;
-    }
+    if (!plazaAds.length) { box.innerHTML = `<p style="text-align:center; color:var(--muted); margin-top:30px;">${t.noAds}</p>`; return; }
     plazaAds.forEach((ad) => {
-      const card = document.createElement("div");
-      card.className = "ad-card";
+      const card = document.createElement("div"); card.className = "ad-card";
       const imgUrl = safeUrl(ad.img), linkUrl = safeUrl(ad.link);
       card.innerHTML = `${imgUrl ? `<img src="${imgUrl}" />` : ""}<div class="ad-card-body"><span class="ad-tag">${t.adTag} ✨</span><div class="ad-card-title"></div><div class="ad-card-desc"></div>${linkUrl ? `<button class="btn btn-primary" style="padding:9px; font-size:13px;">${t.visitAd}</button>` : ""}</div>`;
       card.querySelector(".ad-card-title").textContent = ad.title;
@@ -1057,16 +981,14 @@
 
   function startInboxListener(uid) {
     unsubInbox = onValue(ref(db, "user_inboxes/" + uid), (snap) => {
-      const list = $("privateList");
-      list.innerHTML = "";
+      const list = $("privateList"); list.innerHTML = "";
       const data = snap.val();
       if (!data) { list.innerHTML = `<p style="text-align:center; color:var(--muted); margin-top:30px;">${T().noPm}</p>`; return; }
       Object.values(data).sort((a, b) => (b.time || 0) - (a.time || 0)).forEach((item) => {
-        const card = document.createElement("div");
-        card.className = "room-card";
+        const card = document.createElement("div"); card.className = "room-card";
         card.innerHTML = `<div class="room-left"><div class="room-icon">💬</div><div><div class="room-name"></div><div class="room-desc"></div></div></div><div style="font-size:11px; color:var(--muted);">${formatTime(item.time)}</div>`;
         card.querySelector(".room-name").textContent = item.withName;
-        card.querySelector(".room-desc").textContent = item.lastMsg;
+        card.querySelector(".room-desc").textContent = censorProfanity(item.lastMsg).text;
         card.onclick = () => openPrivateChat(item.withUid, item.withName);
         list.appendChild(card);
       });
@@ -1077,8 +999,8 @@
   function enterRoom(room) {
     currentRoomId = room.id;
     $("roomTitle").textContent = `${room.icon || "💬"} ${room.name}`;
-    $("roomScreen").classList.remove("hidden");
-    $("roomMessages").innerHTML = "";
+    $("roomScreen").classList.remove("hidden"); $("roomMessages").innerHTML = "";
+    updateMuteUI();
 
     currentOnlineRef = ref(db, `rooms_online/${room.id}/${currentUser.uid}`);
     set(currentOnlineRef, { uid: currentUser.uid, name: currentProfile.name, country: currentProfile.country || "🌍" });
@@ -1087,18 +1009,14 @@
     unsubRoomOnline = onValue(ref(db, `rooms_online/${room.id}`), (snap) => {
       const users = Object.values(snap.val() || {});
       $("roomOnlineBtn").textContent = `👥 ${users.length}`;
-      const uList = $("onlineUsersList");
-      uList.innerHTML = "";
+      const uList = $("onlineUsersList"); uList.innerHTML = "";
       users.forEach((u) => {
-        const row = document.createElement("div");
-        row.className = "user-row";
-        const left = document.createElement("span");
-        left.style.fontWeight = "700";
+        const row = document.createElement("div"); row.className = "user-row";
+        const left = document.createElement("span"); left.style.fontWeight = "700";
         left.textContent = `${u.country || ""} ${u.name}${u.uid === currentUser.uid ? " " + T().you : ""}`;
         row.appendChild(left);
         if (u.uid !== currentUser.uid) {
-          const b = document.createElement("button");
-          b.className = "icon-btn"; b.style.background = "var(--primary)"; b.textContent = T().pmBtn;
+          const b = document.createElement("button"); b.className = "icon-btn"; b.style.background = "var(--primary)"; b.textContent = T().pmBtn;
           b.onclick = () => { $("onlineModal").classList.add("hidden"); openPrivateChat(u.uid, `${u.country || ""} ${u.name}`); };
           row.appendChild(b);
         }
@@ -1108,58 +1026,60 @@
 
     let lastBuzz = Date.now();
     unsubRoomMsgs = onValue(query(ref(db, `room_messages/${room.id}`), limitToLast(60)), (snap) => {
-      const area = $("roomMessages");
-      area.innerHTML = "";
-      Object.values(snap.val() || {}).forEach((msg) => {
+      const area = $("roomMessages"); area.innerHTML = "";
+      Object.entries(snap.val() || {}).forEach(([msgId, msg]) => {
         if (msg.type === "buzz" && msg.time > lastBuzz) { lastBuzz = msg.time; playBuzzEffect(); }
-        area.appendChild(buildMessageEl(msg, true));
+        area.appendChild(buildMessageEl(msg, msgId, room.id, true));
       });
       area.scrollTop = area.scrollHeight;
     });
   }
 
-  function buildMessageEl(msg, allowPm) {
+  function buildMessageEl(msg, msgId, roomIdOrNull, allowPm) {
     const div = document.createElement("div");
     const isMe = msg.uid === currentUser.uid;
-    if (msg.type === "buzz") {
-      div.className = "msg-bubble buzz";
-      div.textContent = T().buzzText(msg.senderName);
-      return div;
-    }
+    if (msg.type === "buzz") { div.className = "msg-bubble buzz"; div.textContent = T().buzzText(msg.senderName); return div; }
 
     div.className = "msg-bubble" + (isMe ? " me" : "");
-    const sender = document.createElement("div");
-    sender.className = "msg-sender";
+    const sender = document.createElement("div"); sender.className = "msg-sender";
     sender.textContent = `${msg.country || ""} ${msg.senderName}`;
     if (allowPm && !isMe) sender.onclick = () => openPrivateChat(msg.uid, `${msg.country || ""} ${msg.senderName}`);
     div.appendChild(sender);
 
-    const transBox = document.createElement("div");
-    transBox.className = "msg-translated hidden";
+    const transBox = document.createElement("div"); transBox.className = "msg-translated hidden";
+    const safeDisplayText = msg.type === "text" ? censorProfanity(msg.text || "").text : "";
 
     if (msg.type === "audio" && msg.audio) {
-      const audio = document.createElement("audio");
-      audio.className = "msg-audio"; audio.controls = true; audio.src = msg.audio;
+      const audio = document.createElement("audio"); audio.className = "msg-audio"; audio.controls = true; audio.src = msg.audio;
       div.appendChild(audio);
     } else {
-      const txt = document.createElement("div");
-      txt.className = "msg-text"; txt.textContent = msg.text || "";
+      const txt = document.createElement("div"); txt.className = "msg-text"; txt.textContent = safeDisplayText;
       div.append(txt, transBox);
     }
 
-    const foot = document.createElement("div");
-    foot.className = "msg-footer";
-    const time = document.createElement("span");
-    time.className = "msg-time"; time.textContent = formatTime(msg.time);
-    foot.appendChild(time);
-
-    if (msg.type === "text" && msg.text) {
-      const tBtn = document.createElement("button");
-      tBtn.className = "trans-btn"; tBtn.textContent = T().translate;
-      tBtn.onclick = () => translateMessage(msg.text, transBox);
-      foot.appendChild(tBtn);
+    const foot = document.createElement("div"); foot.className = "msg-footer";
+    const time = document.createElement("span"); time.className = "msg-time"; time.textContent = formatTime(msg.time);
+    const actions = document.createElement("div");
+    if (msg.type === "text" && safeDisplayText) {
+      const tBtn = document.createElement("button"); tBtn.className = "mini-btn"; tBtn.textContent = T().translate;
+      tBtn.onclick = () => translateMessage(safeDisplayText, transBox);
+      actions.appendChild(tBtn);
     }
-    div.appendChild(foot);
+    if (!isMe) {
+      const rBtn = document.createElement("button"); rBtn.className = "mini-btn"; rBtn.style.color = "var(--danger)"; rBtn.textContent = T().report;
+      rBtn.onclick = async () => {
+        if (!confirm("إرسال بلاغ عن هذه الرسالة للإدارة والمراقبين؟")) return;
+        await push(ref(db, "reports"), {
+          reporterUid: currentUser.uid, reporterName: currentProfile.name,
+          targetUid: msg.uid || "", targetName: msg.senderName || "عضو",
+          roomId: roomIdOrNull || "private", msgId: msgId || "",
+          msgType: msg.type || "text", text: msg.text || "", audio: msg.audio || "", time: Date.now()
+        });
+        alert(T().reported);
+      };
+      actions.appendChild(rBtn);
+    }
+    foot.append(time, actions); div.appendChild(foot);
     return div;
   }
 
@@ -1167,9 +1087,8 @@
     if (mediaRecorder && mediaRecorder.state === "recording") { recCancelled = true; mediaRecorder.stop(); }
     if (unsubRoomMsgs) { unsubRoomMsgs(); unsubRoomMsgs = null; }
     if (unsubRoomOnline) { unsubRoomOnline(); unsubRoomOnline = null; }
-    if (currentOnlineRef) { await remove(currentOnlineRef); currentOnlineRef = null; }
-    currentRoomId = null;
-    $("roomScreen").classList.add("hidden");
+    if (currentOnlineRef) { try { await remove(currentOnlineRef); } catch {} currentOnlineRef = null; }
+    currentRoomId = null; $("roomScreen").classList.add("hidden");
   }
   $("leaveRoomBtn").onclick = leaveRoom;
   $("roomOnlineBtn").onclick = () => $("onlineModal").classList.remove("hidden");
@@ -1183,31 +1102,30 @@
   }
 
   $("roomSendBtn").onclick = async () => {
-    const text = $("roomInput").value.trim();
-    if (!text) return;
+    if (currentProfile.mutedChat) { alert(T().mutedChatMsg); return; }
+    const raw = $("roomInput").value.trim(); if (!raw) return;
     $("roomInput").value = "";
-    if (!(await checkMessageSafety(text, "room:" + currentRoomId))) return;
-    await sendRoomMessage({ type: "text", text });
+    const finalText = await processOutgoingText(raw, "room:" + currentRoomId);
+    if (finalText) await sendRoomMessage({ type: "text", text: finalText });
   };
   $("roomInput").onkeydown = (e) => { if (e.key === "Enter") $("roomSendBtn").click(); };
-  $("roomBuzzBtn").onclick = () => sendRoomMessage({ type: "buzz" });
+  $("roomBuzzBtn").onclick = () => { if (!currentProfile.mutedChat) sendRoomMessage({ type: "buzz" }); };
 
   // ==================== المحادثة الخاصة ====================
   function openPrivateChat(otherUid, otherName) {
     currentPmTarget = { uid: otherUid, name: otherName };
     currentPmChatId = [currentUser.uid, otherUid].sort().join("_");
     $("pmTitle").textContent = "💬 " + otherName;
-    $("pmScreen").classList.remove("hidden");
-    $("pmMessages").innerHTML = "";
+    $("pmScreen").classList.remove("hidden"); $("pmMessages").innerHTML = "";
+    updateMuteUI();
 
     let lastPmBuzz = Date.now();
     if (unsubPmMsgs) unsubPmMsgs();
     unsubPmMsgs = onValue(query(ref(db, `private_chats/${currentPmChatId}`), limitToLast(60)), (snap) => {
-      const area = $("pmMessages");
-      area.innerHTML = "";
-      Object.values(snap.val() || {}).forEach((msg) => {
+      const area = $("pmMessages"); area.innerHTML = "";
+      Object.entries(snap.val() || {}).forEach(([msgId, msg]) => {
         if (msg.type === "buzz" && msg.time > lastPmBuzz) { lastPmBuzz = msg.time; playBuzzEffect(); }
-        area.appendChild(buildMessageEl(msg, false));
+        area.appendChild(buildMessageEl(msg, msgId, null, false));
       });
       area.scrollTop = area.scrollHeight;
     });
@@ -1216,8 +1134,7 @@
   function closePrivateChat() {
     if (mediaRecorder && mediaRecorder.state === "recording") { recCancelled = true; mediaRecorder.stop(); }
     if (unsubPmMsgs) { unsubPmMsgs(); unsubPmMsgs = null; }
-    currentPmChatId = null;
-    $("pmScreen").classList.add("hidden");
+    currentPmChatId = null; $("pmScreen").classList.add("hidden");
   }
   $("closePmBtn").onclick = closePrivateChat;
 
@@ -1233,36 +1150,58 @@
   }
 
   $("pmSendBtn").onclick = async () => {
-    const text = $("pmInput").value.trim();
-    if (!text) return;
+    if (currentProfile.mutedChat) { alert(T().mutedChatMsg); return; }
+    const raw = $("pmInput").value.trim(); if (!raw) return;
     $("pmInput").value = "";
-    if (!(await checkMessageSafety(text, "private"))) return;
-    await sendPmMessage({ type: "text", text });
+    const finalText = await processOutgoingText(raw, "private");
+    if (finalText) await sendPmMessage({ type: "text", text: finalText });
   };
   $("pmInput").onkeydown = (e) => { if (e.key === "Enter") $("pmSendBtn").click(); };
-  $("pmBuzzBtn").onclick = () => sendPmMessage({ type: "buzz" });
+  $("pmBuzzBtn").onclick = () => { if (!currentProfile.mutedChat) sendPmMessage({ type: "buzz" }); };
 
-  // ==================== المايك والرسائل الصوتية ====================
+  // ==================== المايك وفحص الصوت ====================
   async function startRecording(mode) {
+    if (currentProfile.mutedMic) { alert(T().mutedMicMsg); return; }
     if (mediaRecorder && mediaRecorder.state === "recording") return;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      recCancelled = false; audioChunks = [];
+      recCancelled = false; audioChunks = []; liveVoiceTranscript = "";
+
+      try {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SR) {
+          speechRec = new SR();
+          const langMeta = WORLD_LANGS.find((l) => l.code === currentLang) || WORLD_LANGS[0];
+          speechRec.lang = langMeta.speech || "ar-JO";
+          speechRec.continuous = true; speechRec.interimResults = true;
+          speechRec.onresult = (ev) => {
+            let txt = ""; for (let i = 0; i < ev.results.length; i++) txt += ev.results[i][0].transcript + " ";
+            liveVoiceTranscript = txt.trim();
+          };
+          speechRec.start();
+        }
+      } catch {}
+
       const opts = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
         ? { mimeType: "audio/webm;codecs=opus", audioBitsPerSecond: 16000 } : { audioBitsPerSecond: 16000 };
       try { mediaRecorder = new MediaRecorder(stream, opts); } catch { mediaRecorder = new MediaRecorder(stream); }
 
       mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
       mediaRecorder.onstop = () => {
+        try { if (speechRec) { speechRec.stop(); speechRec = null; } } catch {}
         stream.getTracks().forEach((tr) => tr.stop());
         clearInterval(recTimerId);
         $(mode + "RecBar").classList.add("hidden");
         $(mode + "MicBtn").classList.remove("recording");
         if (recCancelled || !audioChunks.length) return;
+
         const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
         const reader = new FileReader();
-        reader.onloadend = () => {
+        reader.onloadend = async () => {
           if (reader.result.length > 450000) return;
+          const whereLbl = mode === "room" ? ("room:" + currentRoomId) : "private";
+          const safe = await checkVoiceSafety(reader.result, liveVoiceTranscript, whereLbl);
+          if (!safe) return;
           if (mode === "room") sendRoomMessage({ type: "audio", audio: reader.result });
           else sendPmMessage({ type: "audio", audio: reader.result });
         };
@@ -1289,6 +1228,7 @@
   $("pmStopRec").onclick = () => mediaRecorder && mediaRecorder.stop();
   $("pmCancelRec").onclick = () => { recCancelled = true; if (mediaRecorder) mediaRecorder.stop(); };
 
+  loadWorldProfanityLists();
   populateLangSelectors();
   setLanguage(currentLang);
 </script>
