@@ -1,0 +1,104 @@
+name: Build Android APKs
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apks:
+    runs-on: ubuntu-24.04
+    env:
+      CI: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Configure Google Maven Mirror & Android SDK
+        run: |
+          mkdir -p ~/.gradle/init.d dist-apks
+          cat << 'GRADLE_EOF' > ~/.gradle/init.d/maven_central_mirror.gradle
+          def central = ~/^https:\/\/(repo\.maven\.apache\.org|repo1\.maven\.org)\/maven2\/?/
+          def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          def fallback = 'mavenCentralBehindMirror'
+          def addFallback = { RepositoryHandler r -> r.maven { name = fallback; url = 'https://repo.maven.apache.org/maven2/' } }
+          def toMirror = { RepositoryHandler r ->
+            def hasFb = false
+            r.all { repo ->
+              if (repo.name == fallback) return
+              if (repo instanceof MavenArtifactRepository) {
+                def u = repo.url.toString()
+                if (u =~ central) {
+                  repo.url = u.replaceFirst(central, mirror)
+                  if (!hasFb) { hasFb = true; addFallback(r); return }
+                }
+              }
+              def last = r.findByName(fallback)
+              if (hasFb && !r.last().is(last)) { r.remove(last); r.add(last) }
+            }
+          }
+          beforeSettings { s -> toMirror(s.buildscript.repositories); toMirror(s.pluginManagement.repositories); toMirror(s.dependencyResolutionManagement.repositories) }
+          settingsEvaluated { s -> if (s.pluginManagement.repositories.isEmpty()) { s.pluginManagement.repositories { r -> maven { url = mirror }; addFallback(r); gradlePluginPortal() } } }
+          allprojects { p -> toMirror(p.buildscript.repositories); toMirror(p.repositories) }
+          GRADLE_EOF
+          if [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          fi
+
+      - name: Build Users APK (Mic + Camera + Hardware Back Button)
+        run: |
+          mkdir -p build-user/www
+          cp index.html build-user/www/index.html
+          cd build-user
+          npm init -y
+          npm install @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/app@8
+          node -e 'require("fs").writeFileSync("capacitor.config.json", JSON.stringify({appId:"com.worldchat.users",appName:"عالم الدردشة",webDir:"www",server:{androidScheme:"https"}},null,2))'
+          npx cap add android
+          npx cap sync android
+          node -e 'const fs=require("fs"),p="android/app/src/main/AndroidManifest.xml";let x=fs.readFileSync(p,"utf8");const perms="\n    <uses-permission android:name=\"android.permission.RECORD_AUDIO\" />\n    <uses-permission android:name=\"android.permission.CAMERA\" />\n    <uses-permission android:name=\"android.permission.MODIFY_AUDIO_SETTINGS\" />\n    <uses-permission android:name=\"android.permission.VIBRATE\" />\n    <uses-feature android:name=\"android.hardware.camera\" android:required=\"false\" />";x=x.replace(/<uses-permission[^>]*INTERNET[^>]*>/,m=>m+perms);if(!x.includes("android:supportsRtl"))x=x.replace("<application","<application android:supportsRtl=\"true\"");fs.writeFileSync(p,x);'
+          node -e 'require("fs").writeFileSync("android/app/src/main/java/com/worldchat/users/MainActivity.java",["package com.worldchat.users;","import android.Manifest;","import android.content.pm.PackageManager;","import android.os.Bundle;","import androidx.core.app.ActivityCompat;","import androidx.core.content.ContextCompat;","import com.getcapacitor.BridgeActivity;","public class MainActivity extends BridgeActivity {","@Override public void onCreate(Bundle s){ super.onCreate(s); String[] ps=new String[]{Manifest.permission.RECORD_AUDIO,Manifest.permission.CAMERA}; if(ContextCompat.checkSelfPermission(this,Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED||ContextCompat.checkSelfPermission(this,Manifest.permission.CAMERA)!=PackageManager.PERMISSION_GRANTED){ ActivityCompat.requestPermissions(this,ps,101); } }","}"].join("\n"));'
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../../dist-apks/WorldChat-Users.apk
+
+      - name: Build Admin APK (Hardware Back Button)
+        run: |
+          mkdir -p build-admin/www
+          cp admin.html build-admin/www/index.html
+          cd build-admin
+          npm init -y
+          npm install @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/app@8
+          node -e 'require("fs").writeFileSync("capacitor.config.json", JSON.stringify({appId:"com.worldchat.admin",appName:"إدارة الدردشة",webDir:"www",server:{androidScheme:"https"}},null,2))'
+          npx cap add android
+          npx cap sync android
+          node -e 'const fs=require("fs"),p="android/app/src/main/AndroidManifest.xml";let x=fs.readFileSync(p,"utf8");if(!x.includes("android:supportsRtl"))x=x.replace("<application","<application android:supportsRtl=\"true\"");fs.writeFileSync(p,x);'
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../../dist-apks/WorldChat-Admin.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WorldChat-Android-APKs
+          path: dist-apks/*.apk
+
+      - name: Publish Direct APK Downloads in Releases
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view latest-apks >/dev/null 2>&1; then
+            gh release upload latest-apks dist-apks/WorldChat-Users.apk dist-apks/WorldChat-Admin.apk --clobber
+          else
+            gh release create latest-apks dist-apks/WorldChat-Users.apk dist-apks/WorldChat-Admin.apk --title "تطبيقات عالم الدردشة (APK)" --notes "حمّل وثبّت التطبيقين مباشرة!"
+          fi
