@@ -2,1235 +2,674 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
   <meta name="theme-color" content="#410093" />
-  <meta name="mobile-web-app-capable" content="yes" />
   <title>عالم الدردشة - WorldChat</title>
   <style>
-    :root {
-      --primary: #410093; --primary-light: #6001d2; --gold: #ffb703;
-      --bg: #f3f0f8; --card: #ffffff; --text: #1f192e; --muted: #6c657d;
-      --danger: #e63946; --success: #2a9d8f;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); height: 100dvh; overflow: hidden; }
-    .hidden { display: none !important; }
-
-    @keyframes buzzShake {
-      0%,100% { transform: translate(0,0); } 25% { transform: translate(-8px,4px); }
-      50% { transform: translate(8px,-4px); } 75% { transform: translate(-6px,-4px); }
-    }
-    .shake { animation: buzzShake 0.45s ease-in-out; }
-
-    #authScreen, #bannedScreen {
-      height: 100dvh; display: flex; flex-direction: column; justify-content: center; align-items: center;
-      background: linear-gradient(155deg, var(--primary), #1d004a); padding: 20px; overflow-y: auto;
-    }
-    #bannedScreen { background: linear-gradient(155deg, #7f1d1d, #2b0707); }
-    .auth-card { background: #fff; width: 100%; max-width: 390px; border-radius: 18px; padding: 22px 18px; box-shadow: 0 12px 35px rgba(0,0,0,0.3); text-align: center; }
-    .logo-badge { background: var(--gold); color: #2b0066; display: inline-block; padding: 5px 14px; border-radius: 20px; font-weight: 800; font-size: 12px; }
-    .auth-card h1 { margin: 6px 0 4px; color: var(--primary); font-size: 22px; }
-    .auth-card p { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
-    .input { width: 100%; padding: 11px 13px; margin-bottom: 9px; border: 1.5px solid #ddd6ea; border-radius: 11px; font-size: 14px; outline: none; background: #faf9fc; }
-    .btn { width: 100%; padding: 11px; border: none; border-radius: 11px; font-size: 14px; font-weight: 700; cursor: pointer; }
-    .btn-primary { background: linear-gradient(90deg, var(--primary), var(--primary-light)); color: #fff; }
-    .btn-gold { background: var(--gold); color: #2b0066; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); margin-top: 8px; }
-    .error-msg { color: var(--danger); font-size: 13px; margin: 6px 0; min-height: 18px; font-weight: 600; }
-
-    #mainApp { height: 100dvh; display: flex; flex-direction: column; }
-    .topbar { background: linear-gradient(90deg, var(--primary), var(--primary-light)); color: #fff; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 6px; box-shadow: 0 2px 10px rgba(0,0,0,0.15); }
-    .topbar-title { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 6px; }
-    .topbar-sub { font-size: 11px; opacity: 0.9; }
-    .icon-btn { background: rgba(255,255,255,0.18); border: none; color: #fff; padding: 6px 10px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-    .lang-select { background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.35); border-radius: 8px; padding: 5px 6px; font-size: 12px; font-weight: 700; outline: none; }
-    .lang-select option { color: #000; }
-
-    .ad-banner { background: linear-gradient(90deg, #fff4d2, #ffe599); border-bottom: 2px solid var(--gold); padding: 7px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: #3a2600; cursor: pointer; }
-    .ad-tag { background: #d97706; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; white-space: nowrap; }
-    .ad-banner-text { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
-
-    .content { flex: 1; overflow-y: auto; padding: 12px; }
-    .cat-bar { display: flex; gap: 8px; margin-bottom: 10px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
-    .cat-bar::-webkit-scrollbar { display: none; }
-    .cat-btn { padding: 9px 14px; border-radius: 10px; border: 1.5px solid #d9cef0; white-space: nowrap; background: #fff; color: var(--primary); font-weight: 700; font-size: 13px; cursor: pointer; flex-shrink: 0; }
-    .cat-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-    .back-sub-bar { background: #ede6fa; color: var(--primary); padding: 9px 12px; border-radius: 10px; margin-bottom: 10px; font-weight: 800; font-size: 13px; cursor: pointer; }
-    .room-card { background: var(--card); border-radius: 13px; padding: 12px; margin-bottom: 9px; display: flex; align-items: center; justify-content: space-between; gap: 8px; box-shadow: 0 2px 8px rgba(65,0,147,0.06); cursor: pointer; border-inline-start: 4px solid var(--primary-light); }
-    .country-card { border-inline-start-color: var(--gold); }
-    .room-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .room-icon { font-size: 24px; width: 40px; height: 40px; background: #f2ebff; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; }
-    .room-name { font-weight: 800; font-size: 14px; }
-    .room-desc { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
-    .online-pill { background: #e6f9f2; color: #0f7a5c; padding: 4px 9px; border-radius: 20px; font-size: 12px; font-weight: 800; white-space: nowrap; }
-
-    .ad-card, .custom-page-card { background: #fff; border-radius: 14px; overflow: hidden; margin-bottom: 12px; box-shadow: 0 3px 12px rgba(0,0,0,0.08); border: 1.5px solid #ffe49c; }
-    .custom-page-card { border-color: #ddd6ea; padding: 16px; }
-    .ad-card img, .custom-page-card img { width: 100%; max-height: 200px; object-fit: cover; display: block; border-radius: 10px; }
-    .ad-card-body { padding: 13px; }
-    .ad-card-title { font-weight: 800; font-size: 16px; color: var(--primary); margin: 4px 0; }
-    .ad-card-desc { font-size: 13px; color: #444; margin: 0 0 10px; line-height: 1.6; white-space: pre-wrap; }
-
-    .bottom-nav { background: #fff; border-top: 1px solid #e3dcef; display: flex; padding: 5px 4px; overflow-x: auto; scrollbar-width: none; }
-    .bottom-nav::-webkit-scrollbar { display: none; }
-    .nav-item { flex: 1 0 68px; background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer; padding: 4px 6px; white-space: nowrap; }
-    .nav-item.active { color: var(--primary); }
-    .nav-item span { font-size: 19px; }
-
-    .chat-overlay { position: fixed; inset: 0; background: var(--bg); z-index: 50; display: flex; flex-direction: column; }
-    .messages-area { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-    .msg-bubble { max-width: 85%; padding: 9px 12px; border-radius: 14px; background: #fff; align-self: flex-start; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
-    .msg-bubble.me { background: #e8ddff; align-self: flex-end; }
-    .msg-bubble.buzz { background: #fff3cd; border: 2px solid #f59e0b; align-self: center; text-align: center; font-weight: 800; color: #92400e; max-width: 92%; }
-    .msg-sender { font-size: 12px; font-weight: 800; color: var(--primary); margin-bottom: 3px; cursor: pointer; }
-    .msg-text { font-size: 14px; line-height: 1.45; word-break: break-word; white-space: pre-wrap; }
-    .msg-translated { margin-top: 5px; padding: 5px 8px; background: #f3ecff; border-radius: 8px; font-size: 13px; color: #2b0066; border-inline-start: 3px solid var(--primary-light); }
-    .msg-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; }
-    .msg-time { font-size: 10px; color: var(--muted); }
-    .mini-btn { background: none; border: none; color: var(--primary-light); font-size: 11px; font-weight: 700; cursor: pointer; padding: 0 3px; }
-    .msg-audio { width: 220px; max-width: 100%; height: 36px; margin-top: 4px; }
-
-    .mute-banner { background: #fee2e2; color: #991b1b; padding: 7px 12px; text-align: center; font-size: 12px; font-weight: 800; }
-    .rec-bar { background: #ffe3e6; color: #b91c1c; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-size: 13px; }
-    .chat-input-bar { background: #fff; padding: 8px; display: flex; align-items: center; gap: 6px; border-top: 1px solid #dfd8ee; }
-    .chat-input-bar input { flex: 1; padding: 10px 13px; border: 1.5px solid #dcd4eb; border-radius: 22px; font-size: 14px; outline: none; }
-    .circle-btn { width: 40px; height: 40px; border-radius: 50%; border: none; display: grid; place-items: center; font-size: 17px; cursor: pointer; flex-shrink: 0; }
-    .mic-btn { background: #f3e8ff; color: var(--primary); }
-    .mic-btn.recording { background: var(--danger); color: #fff; }
-    .send-btn { background: var(--primary); color: #fff; }
-
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 90; display: flex; justify-content: center; align-items: center; padding: 16px; }
-    .modal-box { background: #fff; width: 100%; max-width: 360px; max-height: 75dvh; border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; }
-    .modal-header { background: var(--primary); color: #fff; padding: 12px 15px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
-    .modal-header.danger { background: var(--danger); }
-    .modal-body { padding: 14px; overflow-y: auto; line-height: 1.6; }
-    .user-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 4px; border-bottom: 1px solid #f0ebf8; }
-    .warn-pill { display: inline-block; background: #fee2e2; color: #b91c1c; padding: 4px 12px; border-radius: 20px; font-weight: 800; font-size: 13px; margin-bottom: 10px; }
+    :root{--p:#410093;--pl:#6001d2;--g:#ffb703;--bg:#f3f0f8;--t:#1f192e;--m:#6c657d;--r:#dc2626;--b:#2563eb;--ok:#16a34a}
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif}
+    body{margin:0;background:var(--bg);color:var(--t);height:100dvh;overflow:hidden}
+    .hidden{display:none!important}
+    @keyframes sh{0%,100%{transform:translate(0,0)}25%{transform:translate(-8px,4px)}50%{transform:translate(8px,-4px)}75%{transform:translate(-6px,-4px)}}
+    .shake{animation:sh .45s}
+    #authScreen,#bannedScreen{height:100dvh;display:flex;justify-content:center;align-items:center;padding:18px;background:linear-gradient(155deg,var(--p),#1d004a);overflow-y:auto}
+    #bannedScreen{background:linear-gradient(155deg,#7f1d1d,#2b0707)}
+    .card{background:#fff;width:100%;max-width:390px;border-radius:18px;padding:20px;box-shadow:0 12px 32px rgba(0,0,0,.3);text-align:center}
+    .in{width:100%;padding:11px 12px;margin-bottom:9px;border:1.5px solid #ddd6ea;border-radius:11px;font-size:14px;outline:none;background:#faf9fc}
+    .btn{width:100%;padding:11px;border:none;border-radius:11px;font-size:14px;font-weight:700;cursor:pointer}
+    .bp{background:linear-gradient(90deg,var(--p),var(--pl));color:#fff}.bg{background:var(--g);color:#2b0066}.br{background:var(--r);color:#fff}
+    .bo{background:0;color:var(--p);border:1.5px solid var(--p);margin-top:8px}
+    #mainApp{height:100dvh;display:flex;flex-direction:column}
+    .top{background:linear-gradient(90deg,var(--p),var(--pl));color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+    .tt{font-weight:800;font-size:16px}.ts{font-size:11px;opacity:.95}
+    .ib{background:rgba(255,255,255,.18);border:none;color:#fff;padding:6px 10px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+    .ls{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:5px;font-size:12px;font-weight:700}
+    .ls option{color:#000}
+    .adb{background:linear-gradient(90deg,#fff4d2,#ffe599);border-bottom:2px solid var(--g);padding:7px 12px;display:flex;align-items:center;gap:8px;font-size:13px;color:#3a2600;cursor:pointer}
+    .tag{background:#d97706;color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;white-space:nowrap}
+    .adb-t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+    .cnt{flex:1;overflow-y:auto;padding:12px}
+    .bk{background:#ede6fa;color:var(--p);padding:10px 12px;border-radius:12px;margin-bottom:10px;font-weight:800;font-size:14px;cursor:pointer;display:flex;justify-content:space-between;border:1.5px solid #d5c5f5}
+    .cc{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 3px 10px rgba(65,0,147,.08);cursor:pointer;border-inline-start:5px solid var(--p)}
+    .rc{background:#fff;border-radius:13px;padding:12px;margin-bottom:9px;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 2px 8px rgba(65,0,147,.06);cursor:pointer;border-inline-start:4px solid var(--g)}
+    .rl{display:flex;align-items:center;gap:10px;min-width:0}
+    .ri{font-size:28px;width:44px;height:44px;background:#f3edff;border-radius:11px;display:grid;place-items:center;flex-shrink:0}
+    .rn{font-weight:800;font-size:15px}.rd{font-size:12px;color:var(--m)}
+    .on{background:#e6f9f2;color:#0f7a5c;padding:4px 9px;border-radius:20px;font-size:12px;font-weight:800;white-space:nowrap}
+    .ac{background:#fff;border-radius:14px;overflow:hidden;margin-bottom:12px;box-shadow:0 3px 12px rgba(0,0,0,.08);border:1.5px solid #ffe49c}
+    .ac img{width:100%;max-height:190px;object-fit:cover;display:block}
+    .nav{background:#fff;border-top:1px solid #e3dcef;display:flex;padding:5px 4px;overflow-x:auto}
+    .ni{flex:1 0 68px;background:0;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:var(--m);cursor:pointer;padding:4px;white-space:nowrap}
+    .ni.active{color:var(--p)}.ni span{font-size:19px}
+    .ov{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;flex-direction:column}
+    .ms{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+    .mb{max-width:86%;padding:9px 12px;border-radius:14px;background:#fff;align-self:flex-start;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+    .mb.me{background:#e8ddff;align-self:flex-end}
+    .mb.rsup{border-inline-start:4px solid var(--r);background:#fff5f5}
+    .mb.rmod{border-inline-start:4px solid var(--b);background:#f2f7ff}
+    .mb.radm{border-inline-start:4px solid var(--g);background:#fffdf2}
+    .mb.bz{background:#fff3cd;border:2px solid #f59e0b;align-self:center;text-align:center;font-weight:800;color:#92400e;max-width:92%}
+    .sn{font-size:12px;font-weight:800;margin-bottom:3px;display:flex;align-items:center;flex-wrap:wrap;gap:5px;cursor:pointer}
+    .rp{font-size:10px;padding:1px 7px;border-radius:10px;font-weight:800}
+    .psup{background:#fee2e2;color:var(--r)}.pmod{background:#dbeafe;color:var(--b)}.padm{background:#fef3c7;color:#92400e}
+    .mt{font-size:14px;line-height:1.45;word-break:break-word;white-space:pre-wrap}
+    .tr{margin-top:5px;padding:5px 8px;background:#f3ecff;border-radius:8px;font-size:13px;color:#2b0066;border-inline-start:3px solid var(--pl)}
+    .mf{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+    .tm{font-size:10px;color:var(--m)}
+    .mn{background:0;border:none;color:var(--pl);font-size:11px;font-weight:700;cursor:pointer;padding:0 3px}
+    .au{width:220px;max-width:100%;height:36px;margin-top:4px}
+    .mu{background:#fee2e2;color:#991b1b;padding:7px 12px;text-align:center;font-size:12px;font-weight:800}
+    .rb{background:#ffe3e6;color:#b91c1c;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:13px}
+    .ib2{background:#fff;padding:8px;display:flex;align-items:center;gap:6px;border-top:1px solid #dfd8ee}
+    .ib2 input{flex:1;padding:10px 13px;border:1.5px solid #dcd4eb;border-radius:22px;font-size:14px;outline:none}
+    .cb{width:40px;height:40px;border-radius:50%;border:none;display:grid;place-items:center;font-size:17px;cursor:pointer;flex-shrink:0}
+    .mc{background:#f3e8ff;color:var(--p)}.mc.rec{background:var(--r);color:#fff}.sd{background:var(--p);color:#fff}
+    .md{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:90;display:flex;justify-content:center;align-items:center;padding:16px}
+    .mx{background:#fff;width:100%;max-width:360px;max-height:75dvh;border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
+    .mh{background:var(--p);color:#fff;padding:12px 15px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+    .mh.d{background:var(--r)}.my{padding:14px;overflow-y:auto}
+    .ur{display:flex;justify-content:space-between;align-items:center;padding:9px 4px;border-bottom:1px solid #f0ebf8;gap:6px}
   </style>
 </head>
 <body>
 
 <div id="authScreen">
-  <div class="auth-card">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-      <span class="logo-badge" id="authBadge">✨ WorldChat</span>
-      <select id="langSelectAuth" class="lang-select" style="background:#f2ebff; color:#410093; border-color:#d8c8f5;"></select>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span id="authBadge" style="background:var(--g);color:#2b0066;padding:4px 12px;border-radius:16px;font-weight:800;font-size:12px">✨ WorldChat</span>
+      <select id="langAuth" class="ls" style="background:#f2ebff;color:#410093;border-color:#d8c8f5"></select>
     </div>
-    <h1 id="authTitle">تسجيل الدخول</h1>
-    <p id="authSub">تواصل مع أصدقاء من جميع أنحاء العالم</p>
-
-    <div id="regFields" class="hidden">
-      <input id="authName" class="input" type="text" />
-      <select id="authCountry" class="input">
-        <option value="🇯🇴">🇯🇴 Jordan / الأردن</option>
-        <option value="🇸🇦">🇸🇦 Saudi Arabia / السعودية</option>
-        <option value="🇪🇬">🇪🇬 Egypt / مصر</option>
-        <option value="🇵🇸">🇵🇸 Palestine / فلسطين</option>
-        <option value="🇮🇶">🇮🇶 Iraq / العراق</option>
-        <option value="🇸🇾">🇸🇾 Syria / سوريا</option>
-        <option value="🇱🇧">🇱🇧 Lebanon / لبنان</option>
-        <option value="🇦🇪">🇦🇪 UAE / الإمارات</option>
-        <option value="🇲🇦">🇲🇦 Morocco / المغرب</option>
-        <option value="🇩🇿">🇩🇿 Algeria / الجزائر</option>
-        <option value="🇹🇷">🇹🇷 Turkey / تركيا</option>
-        <option value="🇺🇸">🇺🇸 USA / أمريكا</option>
-        <option value="🇬🇧">🇬🇧 UK / بريطانيا</option>
-        <option value="🇫🇷">🇫🇷 France / فرنسا</option>
-        <option value="🇩🇪">🇩🇪 Germany / ألمانيا</option>
-        <option value="🇪🇸">🇪🇸 Spain / إسبانيا</option>
-        <option value="🇧🇷">🇧🇷 Brazil / البرازيل</option>
-        <option value="🇮🇳">🇮🇳 India / الهند</option>
-        <option value="🌍">🌍 World / أخرى</option>
+    <h2 id="authTitle" style="margin:6px 0;color:var(--p)"></h2>
+    <p id="authSub" style="margin:0 0 12px;color:var(--m);font-size:13px"></p>
+    <div id="regBox" class="hidden">
+      <input id="aName" class="in" />
+      <select id="aCountry" class="in">
+        <option value="🇯🇴">🇯🇴 Jordan / الأردن</option><option value="🇸🇦">🇸🇦 Saudi Arabia / السعودية</option>
+        <option value="🇪🇬">🇪🇬 Egypt / مصر</option><option value="🇵🇸">🇵🇸 Palestine / فلسطين</option>
+        <option value="🇮🇶">🇮🇶 Iraq / العراق</option><option value="🇸🇾">🇸🇾 Syria / سوريا</option>
+        <option value="🇱🇧">🇱🇧 Lebanon / لبنان</option><option value="🇦🇪">🇦🇪 UAE / الإمارات</option>
+        <option value="🇲🇦">🇲🇦 Morocco / المغرب</option><option value="🇹🇷">🇹🇷 Turkey / تركيا</option>
+        <option value="🇩🇪">🇩🇪 Germany / ألمانيا</option><option value="🇫🇷">🇫🇷 France / فرنسا</option>
+        <option value="🇺🇸">🇺🇸 USA / أمريكا</option><option value="🌍">🌍 World</option>
       </select>
     </div>
-
-    <input id="authEmail" class="input" type="email" />
-    <input id="authPass" class="input" type="password" />
-    <div id="authError" class="error-msg"></div>
-
-    <button id="authBtn" class="btn btn-primary"></button>
-    <button id="toggleAuthBtn" class="btn btn-outline"></button>
+    <input id="aEmail" class="in" type="email" />
+    <input id="aPass" class="in" type="password" />
+    <div id="aErr" style="color:var(--r);font-size:12px;font-weight:700;min-height:18px;margin-bottom:6px"></div>
+    <button id="aBtn" class="btn bp"></button>
+    <button id="aTog" class="btn bo"></button>
   </div>
 </div>
 
 <div id="bannedScreen" class="hidden">
-  <div class="auth-card">
-    <div style="font-size:52px; margin-bottom:6px;">🚫</div>
-    <h1 id="bannedTitle" style="color:var(--danger);">تم حظر حسابك نهائياً</h1>
-    <p id="bannedReason" style="color:#333; font-weight:600;"></p>
-    <button id="bannedLogoutBtn" class="btn btn-danger">خروج</button>
+  <div class="card">
+    <div style="font-size:50px">🚫</div>
+    <h2 id="banTitle" style="color:var(--r)"></h2>
+    <p id="banReason" style="font-weight:700;font-size:13px"></p>
+    <button id="banOut" class="btn br"></button>
   </div>
 </div>
 
 <div id="mainApp" class="hidden">
-  <div class="topbar">
-    <div style="min-width:0;">
-      <div class="topbar-title" id="appNameTitle">🌐 عالم الدردشة</div>
-      <div id="headerUser" class="topbar-sub"></div>
-    </div>
-    <div style="display:flex; align-items:center; gap:5px;">
-      <select id="langSelectMain" class="lang-select"></select>
-      <button id="logoutBtn" class="icon-btn"></button>
-    </div>
+  <div class="top">
+    <div><div id="appTitle" class="tt">🌐 عالم الدردشة</div><div id="hdrUser" class="ts"></div></div>
+    <div style="display:flex;align-items:center;gap:5px"><select id="langMain" class="ls"></select><button id="outBtn" class="ib"></button></div>
   </div>
-
-  <div id="topBannerSlot"></div>
-
-  <div class="content">
-    <div id="tabRooms">
-      <div id="catBar" class="cat-bar"></div>
-      <div id="subBackBar" class="back-sub-bar hidden"></div>
-      <div id="roomsList"></div>
+  <div id="topAd"></div>
+  <div class="cnt">
+    <div id="tRooms">
+      <div id="dirHead" style="font-weight:800;font-size:15px;color:var(--p);margin-bottom:10px"></div>
+      <div id="backCont" class="bk hidden"></div>
+      <div id="dirList"></div>
     </div>
-
-    <div id="tabPrivate" class="hidden">
-      <h3 id="pmHeading" style="margin:0 0 10px; color:var(--primary);"></h3>
-      <div id="privateList"></div>
-    </div>
-
-    <div id="tabAds" class="hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h3 id="adsHeading" style="margin:0; color:var(--primary);"></h3>
-        <button id="advertiseWithUsBtn" class="btn btn-gold" style="width:auto; padding:7px 12px; font-size:12px;"></button>
+    <div id="tPrivate" class="hidden"><h3 id="pmH" style="margin:0 0 10px;color:var(--p)"></h3><div id="pmList"></div></div>
+    <div id="tAds" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 id="adsH" style="margin:0;color:var(--p)"></h3>
+        <button id="advBtn" class="btn bg" style="width:auto;padding:7px 12px;font-size:12px"></button>
       </div>
-      <div id="adsPlazaList"></div>
+      <div id="adsList"></div>
     </div>
-
-    <div id="tabCustomMenu" class="hidden"></div>
+    <div id="tCustom" class="hidden"></div>
   </div>
-
-  <div id="bottomNav" class="bottom-nav"></div>
+  <div id="botNav" class="nav"></div>
 </div>
 
-<div id="roomScreen" class="chat-overlay hidden">
-  <div class="topbar">
-    <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-      <button id="leaveRoomBtn" class="icon-btn">↩</button>
-      <div style="min-width:0;">
-        <div id="roomTitle" class="topbar-title"></div>
-        <div id="roomHint" style="font-size:10px; opacity:0.85;"></div>
-      </div>
+<div id="roomScreen" class="ov hidden">
+  <div class="top">
+    <div style="display:flex;align-items:center;gap:8px;min-width:0">
+      <button id="lvRoom" class="ib">↩</button>
+      <div><div id="rTitle" class="tt"></div><div id="rHint" style="font-size:10px;opacity:.85"></div></div>
     </div>
-    <div style="display:flex; gap:5px;">
-      <button id="roomBuzzBtn" class="icon-btn" style="background:var(--gold); color:#2b0066;">🔔 BUZZ</button>
-      <button id="roomOnlineBtn" class="icon-btn">👥 0</button>
+    <div style="display:flex;gap:5px">
+      <button id="rBuzz" class="ib" style="background:var(--g);color:#2b0066">🔔 BUZZ</button>
+      <button id="rOnBtn" class="ib">👥 0</button>
     </div>
   </div>
-
-  <div id="roomBannerSlot"></div>
-  <div id="roomMuteBanner" class="mute-banner hidden"></div>
-  <div id="roomMessages" class="messages-area"></div>
-
-  <div id="roomRecBar" class="rec-bar hidden">
-    <span>🔴 <span id="roomRecTimer">0:00</span></span>
-    <div style="display:flex; gap:6px;">
-      <button id="roomCancelRec" class="icon-btn" style="background:#666;">✕</button>
-      <button id="roomStopRec" class="icon-btn" style="background:var(--success);">✓</button>
-    </div>
-  </div>
-
-  <div class="chat-input-bar">
-    <button id="roomMicBtn" class="circle-btn mic-btn">🎤</button>
-    <input id="roomInput" type="text" />
-    <button id="roomSendBtn" class="circle-btn send-btn">➤</button>
-  </div>
+  <div id="roomAd"></div>
+  <div id="rMute" class="mu hidden"></div>
+  <div id="rMsgs" class="ms"></div>
+  <div id="rRec" class="rb hidden"><span>🔴 <span id="rTime">0:00</span></span><div style="display:flex;gap:6px"><button id="rCan" class="ib" style="background:#666">✕</button><button id="rStp" class="ib" style="background:var(--ok)">✓</button></div></div>
+  <div class="ib2"><button id="rMic" class="cb mc">🎤</button><input id="rIn" /><button id="rSnd" class="cb sd">➤</button></div>
 </div>
 
-<div id="pmScreen" class="chat-overlay hidden">
-  <div class="topbar">
-    <div style="display:flex; align-items:center; gap:8px;">
-      <button id="closePmBtn" class="icon-btn">↩</button>
-      <div id="pmTitle" class="topbar-title"></div>
-    </div>
-    <button id="pmBuzzBtn" class="icon-btn" style="background:var(--gold); color:#2b0066;">🔔 BUZZ</button>
+<div id="pmScreen" class="ov hidden">
+  <div class="top">
+    <div style="display:flex;align-items:center;gap:8px"><button id="clPm" class="ib">↩</button><div id="pTitle" class="tt"></div></div>
+    <button id="pBuzz" class="ib" style="background:var(--g);color:#2b0066">🔔 BUZZ</button>
   </div>
-
-  <div id="pmMuteBanner" class="mute-banner hidden"></div>
-  <div id="pmMessages" class="messages-area"></div>
-
-  <div id="pmRecBar" class="rec-bar hidden">
-    <span>🔴 <span id="pmRecTimer">0:00</span></span>
-    <div style="display:flex; gap:6px;">
-      <button id="pmCancelRec" class="icon-btn" style="background:#666;">✕</button>
-      <button id="pmStopRec" class="icon-btn" style="background:var(--success);">✓</button>
-    </div>
-  </div>
-
-  <div class="chat-input-bar">
-    <button id="pmMicBtn" class="circle-btn mic-btn">🎤</button>
-    <input id="pmInput" type="text" />
-    <button id="pmSendBtn" class="circle-btn send-btn">➤</button>
-  </div>
+  <div id="pMute" class="mu hidden"></div>
+  <div id="pMsgs" class="ms"></div>
+  <div id="pRec" class="rb hidden"><span>🔴 <span id="pTime">0:00</span></span><div style="display:flex;gap:6px"><button id="pCan" class="ib" style="background:#666">✕</button><button id="pStp" class="ib" style="background:var(--ok)">✓</button></div></div>
+  <div class="ib2"><button id="pMic" class="cb mc">🎤</button><input id="pIn" /><button id="pSnd" class="cb sd">➤</button></div>
 </div>
 
-<div id="onlineModal" class="modal-backdrop hidden">
-  <div class="modal-box">
-    <div class="modal-header">
-      <span id="onlineModalTitle">👥</span>
-      <button id="closeOnlineModal" class="icon-btn">✕</button>
-    </div>
-    <div id="onlineUsersList" class="modal-body"></div>
-  </div>
-</div>
-
-<div id="warnModal" class="modal-backdrop hidden">
-  <div class="modal-box">
-    <div class="modal-header danger">
-      <span id="warnModalTitle">⚠️ تنبيه أمني</span>
-      <button id="closeWarnModal" class="icon-btn">✕</button>
-    </div>
-    <div class="modal-body" style="text-align:center;">
-      <div id="warnCountPill" class="warn-pill"></div>
-      <p id="warnModalText" style="margin:6px 0 14px; font-weight:700; color:#222;"></p>
-      <button id="okWarnBtn" class="btn btn-danger">فهمت / OK</button>
-    </div>
-  </div>
-</div>
+<div id="onMod" class="md hidden"><div class="mx"><div class="mh"><span id="onTitle">👥</span><button id="clOn" class="ib">✕</button></div><div id="onList" class="my"></div></div></div>
+<div id="wMod" class="md hidden"><div class="mx"><div class="mh d"><span id="wTit">⚠️</span><button id="clW" class="ib">✕</button></div><div class="my" style="text-align:center"><div id="wCnt" style="display:inline-block;background:#fee2e2;color:#b91c1c;padding:4px 12px;border-radius:16px;font-weight:800;font-size:13px;margin-bottom:8px"></div><p id="wTxt" style="font-weight:700;font-size:13px"></p><button id="okW" class="btn br">OK</button></div></div></div>
 
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { getDatabase, ref, set, push, onValue, remove, onDisconnect, query, limitToLast, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, set, push, onValue, remove, onDisconnect, query, limitToLast, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-  const ADMIN_EMAIL = "loserhaz@gmail.com";
+const SUPER_ADMIN = "loserhaz@gmail.com";
+const app = initializeApp({
+  apiKey: "AIzaSyAy5JXByESDQ-CftjUqiNSvWh8Zy0fNMDM",
+  authDomain: "worldchat-36bfc.firebaseapp.com",
+  databaseURL: "https://worldchat-36bfc-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "worldchat-36bfc",
+  storageBucket: "worldchat-36bfc.firebasestorage.app",
+  messagingSenderId: "929273712718",
+  appId: "1:929273712718:web:a61cdb81e68c2dfa9a731f"
+});
+const auth = getAuth(app), db = getDatabase(app), $ = (id) => document.getElementById(id);
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyAy5JXByESDQ-CftjUqiNSvWh8Zy0fNMDM",
-    authDomain: "worldchat-36bfc.firebaseapp.com",
-    databaseURL: "https://worldchat-36bfc-default-rtdb.europe-west1.firebasedatabase.app",
-    projectId: "worldchat-36bfc",
-    storageBucket: "worldchat-36bfc.firebasestorage.app",
-    messagingSenderId: "929273712718",
-    appId: "1:929273712718:web:a61cdb81e68c2dfa9a731f"
-  };
+// 1) القارات والدول بجميع اللغات تلقائياً
+const CONT_T = {
+  "142":{ar:"قارة آسيا",en:"Asia",fr:"Asie",es:"Asia",tr:"Asya",de:"Asien",ru:"Азия",ur:"ایشیا",fa:"آسیا",hi:"एशिया","zh-CN":"亚洲",pt:"Ásia",id:"Asia",ja:"アジア",ko:"아시아",it:"Asia"},
+  "002":{ar:"قارة أفريقيا",en:"Africa",fr:"Afrique",es:"África",tr:"Afrika",de:"Afrika",ru:"Африка",ur:"افریقہ",fa:"آفریقا",hi:"अफ़्रीका","zh-CN":"非洲",pt:"África",id:"Afrika",ja:"アフリカ",ko:"아프리카",it:"Africa"},
+  "150":{ar:"قارة أوروبا",en:"Europe",fr:"Europe",es:"Europa",tr:"Avrupa",de:"Europa",ru:"Европа",ur:"یورپ",fa:"اروپا",hi:"यूरोप","zh-CN":"欧洲",pt:"Europa",id:"Eropa",ja:"ヨーロッパ",ko:"유럽",it:"Europa"},
+  "003":{ar:"أمريكا الشمالية",en:"North America",fr:"Amérique du Nord",es:"América del Norte",tr:"Kuzey Amerika",de:"Nordamerika",ru:"Северная Америка",ur:"شمالی امریکہ",fa:"آمریکای شمالی",hi:"उत्तरी अमेरिका","zh-CN":"北美洲",pt:"América do Norte",id:"Amerika Utara",ja:"北アメリカ",ko:"북아메리카",it:"Nord America"},
+  "005":{ar:"أمريكا الجنوبية",en:"South America",fr:"Amérique du Sud",es:"América del Sur",tr:"Güney Amerika",de:"Südamerika",ru:"Южная Америка",ur:"جنوبی امریکہ",fa:"آمریکای جنوبی",hi:"दक्षिण अमेरिका","zh-CN":"南美洲",pt:"América do Sul",id:"Amerika Selatan",ja:"南アメリカ",ko:"남아메리카",it:"Sud America"},
+  "009":{ar:"قارة أوقيانوسيا",en:"Oceania",fr:"Océanie",es:"Oceanía",tr:"Okyanusya",de:"Ozeanien",ru:"Океания",ur:"اوشینیا",fa:"اقیانوسیه",hi:"ओशिनिया","zh-CN":"大洋洲",pt:"Oceania",id:"Oseania",ja:"オセアニア",ko:"오세아니아",it:"Oceania"}
+};
+const DEF_CONT = [
+  {id:"cont_asia",regionCode:"142",icon:"🌏",name:"قارة آسيا",order:1},
+  {id:"cont_africa",regionCode:"002",icon:"🌍",name:"قارة أفريقيا",order:2},
+  {id:"cont_europe",regionCode:"150",icon:"🇪🇺",name:"قارة أوروبا",order:3},
+  {id:"cont_na",regionCode:"003",icon:"🌎",name:"أمريكا الشمالية",order:4},
+  {id:"cont_sa",regionCode:"005",icon:"🌎",name:"أمريكا الجنوبية",order:5},
+  {id:"cont_oceania",regionCode:"009",icon:"🌏",name:"قارة أوقيانوسيا",order:6}
+];
+const DEF_ROOMS = [
+  ["jo","cont_asia","JO","🇯🇴","الأردن"],["sa","cont_asia","SA","🇸🇦","السعودية"],["ps","cont_asia","PS","🇵🇸","فلسطين"],
+  ["iq","cont_asia","IQ","🇮🇶","العراق"],["sy","cont_asia","SY","🇸🇾","سوريا"],["lb","cont_asia","LB","🇱🇧","لبنان"],
+  ["ae","cont_asia","AE","🇦🇪","الإمارات"],["kw","cont_asia","KW","🇰🇼","الكويت"],["qa","cont_asia","QA","🇶🇦","قطر"],
+  ["om","cont_asia","OM","🇴🇲","عمان"],["bh","cont_asia","BH","🇧🇭","البحرين"],["ye","cont_asia","YE","🇾🇪","اليمن"],
+  ["tr","cont_asia","TR","🇹🇷","تركيا"],["in","cont_asia","IN","🇮🇳","الهند"],["pk","cont_asia","PK","🇵🇰","باكستان"],
+  ["cn","cont_asia","CN","🇨🇳","الصين"],["jp","cont_asia","JP","🇯🇵","اليابان"],["kr","cont_asia","KR","🇰🇷","كوريا"],
+  ["id","cont_asia","ID","🇮🇩","إندونيسيا"],["my","cont_asia","MY","🇲🇾","ماليزيا"],["ph","cont_asia","PH","🇵🇭","الفلبين"],
+  ["eg","cont_africa","EG","🇪🇬","مصر"],["ma","cont_africa","MA","🇲🇦","المغرب"],["dz","cont_africa","DZ","🇩🇿","الجزائر"],
+  ["tn","cont_africa","TN","🇹🇳","تونس"],["ly","cont_africa","LY","🇱🇾","ليبيا"],["sd","cont_africa","SD","🇸🇩","السودان"],
+  ["ng","cont_africa","NG","🇳🇬","نيجيريا"],["za","cont_africa","ZA","🇿🇦","جنوب أفريقيا"],["ke","cont_africa","KE","🇰🇪","كينيا"],
+  ["de","cont_europe","DE","🇩🇪","ألمانيا"],["fr","cont_europe","FR","🇫🇷","فرنسا"],["gb","cont_europe","GB","🇬🇧","بريطانيا"],
+  ["es","cont_europe","ES","🇪🇸","إسبانيا"],["it","cont_europe","IT","🇮🇹","إيطاليا"],["nl","cont_europe","NL","🇳🇱","هولندا"],
+  ["se","cont_europe","SE","🇸🇪","السويد"],["ch","cont_europe","CH","🇨🇭","سويسرا"],["ru","cont_europe","RU","🇷🇺","روسيا"],
+  ["pl","cont_europe","PL","🇵🇱","بولندا"],["gr","cont_europe","GR","🇬🇷","اليونان"],
+  ["us","cont_na","US","🇺🇸","أمريكا"],["ca","cont_na","CA","🇨🇦","كندا"],["mx","cont_na","MX","🇲🇽","المكسيك"],
+  ["br","cont_sa","BR","🇧🇷","البرازيل"],["ar","cont_sa","AR","🇦🇷","الأرجنتين"],["co","cont_sa","CO","🇨🇴","كولومبيا"],
+  ["cl","cont_sa","CL","🇨🇱","تشيلي"],["pe","cont_sa","PE","🇵🇪","بيرو"],
+  ["au","cont_oceania","AU","🇦🇺","أستراليا"],["nz","cont_oceania","NZ","🇳🇿","نيوزيلندا"]
+].map(([k,catId,countryCode,icon,name])=>({id:"c_"+k,catId,countryCode,icon,name,visible:true}));
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getDatabase(app);
-  const $ = (id) => document.getElementById(id);
+// 2) اللغات واكتشاف لغة الهاتف تلقائياً
+const LANGS = [
+  {c:"ar",l:"🇸🇦 العربية",r:1,s:"ar-JO"},{c:"en",l:"🇺🇸 English",r:0,s:"en-US"},{c:"fr",l:"🇫🇷 Français",r:0,s:"fr-FR"},
+  {c:"es",l:"🇪🇸 Español",r:0,s:"es-ES"},{c:"tr",l:"🇹🇷 Türkçe",r:0,s:"tr-TR"},{c:"de",l:"🇩🇪 Deutsch",r:0,s:"de-DE"},
+  {c:"ru",l:"🇷🇺 Русский",r:0,s:"ru-RU"},{c:"ur",l:"🇵🇰 اردو",r:1,s:"ur-PK"},{c:"fa",l:"🇮🇷 فارسی",r:1,s:"fa-IR"},
+  {c:"hi",l:"🇮🇳 हिन्दी",r:0,s:"hi-IN"},{c:"zh-CN",l:"🇨🇳 中文",r:0,s:"zh-CN"},{c:"pt",l:"🇧🇷 Português",r:0,s:"pt-BR"},
+  {c:"id",l:"🇮🇩 Indonesia",r:0,s:"id-ID"},{c:"ja",l:"🇯🇵 日本語",r:0,s:"ja-JP"},{c:"ko",l:"🇰🇷 한국어",r:0,s:"ko-KR"},{c:"it",l:"🇮🇹 Italiano",r:0,s:"it-IT"}
+];
+const TXT = {
+  ar:{li:"تسجيل الدخول",rg:"حساب جديد",sb:"دردشة عالمية بجميع اللغات",np:"الاسم المستعار",ep:"البريد الإلكتروني",pp:"كلمة المرور",eb:"دخول",cb:"إنشاء حساب",tr:"حساب جديد؟ سجّل الآن",tl:"لديك حساب؟ دخول",out:"خروج",rm:"القارات",pr:"الخاص",ad:"الإعلانات",ch:"🌍 اختر القارة لتصفح دولها:",bk:"↩ العودة للقارات",cc:n=>`${n} دولة / غرفة`,cd:"اضغط للدخول لغرفة الدولة",ph:"💬 محادثاتك الخاصة",ah:"📢 ساحة الإعلانات",av:"+ أعلن معنا",np2:"لا توجد محادثات خاصة بعد",na:"لا توجد إعلانات حالياً",rh:"الكلمات البذيئة تُستبدل بـ **** • يمنع نشر الأرقام والإيميلات",tm:"اكتب رسالتك...",tp:"رسالة خاصة...",ot:"👥 المتصلون",pb:"خاص 💬",yu:"(أنت)",trb:"🌐 ترجمة",rp:"🚩 إبلاغ",rpd:"تم الإبلاغ ✅",at:"إعلان ممول",va:"فتح الإعلان 🔗",wt:"⚠️ تنبيه أمني",wc:"يمنع كتابة الإيميل أو رقم الهاتف بالعام أو الخاص! بعد 3 تنبيهات يُحظر حسابك نهائياً.",wb:"تم استبدال الكلام البذيء بـ ****! بعد 3 تنبيهات يُحظر حسابك نهائياً.",wn:(n,m)=>`تنبيه ${n} من ${m}`,bt:"تم حظر حسابك نهائياً",bd:"تم الحظر لتجاوز التنبيهات.",bz:n=>`🔔 BUZZ!! ${n}`,me:"اسمح بصلاحية المايك 🎤",mc:"🔇 تم كتمك عن الكتابة",mm:"🔇 تم سحب المايك منك",sup:"مشرف",mod:"مراقب",adm:"المدير"},
+  en:{li:"Sign In",rg:"Create Account",sb:"Global Chat in All Languages",np:"Nickname",ep:"Email",pp:"Password",eb:"Login",cb:"Register",tr:"New user? Create Account",tl:"Have account? Sign In",out:"Logout",rm:"Continents",pr:"Private",ad:"Ads Plaza",ch:"🌍 Select a Continent:",bk:"↩ Back to Continents",cc:n=>`${n} Countries / Rooms`,cd:"Tap to enter country room",ph:"💬 Private Chats",ah:"📢 Ads Plaza",av:"+ Advertise",np2:"No private chats yet",na:"No ads yet",rh:"Bad words -> **** • No emails or phone numbers",tm:"Type message...",tp:"Private message...",ot:"👥 Online Users",pb:"PM 💬",yu:"(You)",trb:"🌐 Translate",rp:"🚩 Report",rpd:"Reported ✅",at:"Sponsored",va:"Open Ad 🔗",wt:"⚠️ Security Warning",wc:"Sharing email or phone is forbidden! 3 warnings = permanent ban.",wb:"Bad words were replaced with ****! 3 warnings = permanent ban.",wn:(n,m)=>`Warning ${n} of ${m}`,bt:"Permanently Banned",bd:"Your account is banned.",bz:n=>`🔔 BUZZ!! ${n}`,me:"Allow microphone 🎤",mc:"🔇 Chat muted",mm:"🔇 Mic muted",sup:"Supervisor",mod:"Moderator",adm:"Admin"}
+};
 
-  // ==================== فلتر الكلمات البذيئة لجميع لغات العالم -> **** ====================
-  const PROFANITY_LANGS = ["ar","en","fr","es","tr","de","ru","it","pt","hi","fa","zh","ja","ko","nl","pl","sv","th","fil","cs","da","fi","hu","no"];
-  const BUILTIN_BAD_WORDS = [
-    "كلب","حمار","غبي","تافه","حقير","سافل","منحط","وسخ","وقح","زبالة","خرا","خرة","طيز","كس","زب","شرموط","شرموطة","قحبة","منيوك","عرص","خول","مقرف","حيوان","بهيمة","يلعن","لعنة","كسمك","كس امك","ابن الكلب","ابن الحرام",
-    "fuck","fucking","shit","bitch","asshole","bastard","dick","pussy","cunt","whore","slut","motherfucker","bullshit","idiot","stupid",
-    "puta","mierda","cabron","pendejo","joder","gilipollas",
-    "merde","putain","salope","connard","encule","bordel",
-    "scheisse","arschloch","hurensohn","wichser","fotze",
-    "siktir","orospu","amk","sikik","yavsak",
-    "blyat","suka","nahuy","pizdec","ebat",
-    "stronzo","vaffanculo","cazzo","troia",
-    "caralho","porra","filho da puta","merda",
-    "kutta","harami","madarchod","behenchod","chutiya","kooni","koskesh","jendeh"
-  ];
+function detectLang(){
+  const s=localStorage.getItem("wc_lang"); if(s) return s;
+  const n=(navigator.language||"ar").toLowerCase();
+  const m=LANGS.find(x=>n===x.c.toLowerCase()||n.startsWith(x.c.split("-")[0]+"-")||n===x.c.split("-")[0]);
+  return m?m.c:"en";
+}
+let lang = detectLang();
+const T = () => TXT[lang] || TXT.en;
+function locName(code, fb){
+  if(!code) return fb||"";
+  if(CONT_T[code]) return CONT_T[code][lang]||CONT_T[code].en;
+  try{ return new Intl.DisplayNames([lang],{type:"region"}).of(code.toUpperCase())||fb; }catch{ return fb; }
+}
 
-  const globalBadSet = new Set();
-  const globalBadPhrases = new Set();
-  let customBadWords = [];
-
-  function normalizeWord(str) {
-    return (str || "")
-      .toLowerCase()
-      .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
-      .replace(/[أإآ]/g, "ا")
-      .replace(/ة/g, "ه")
-      .replace(/ى/g, "ي")
-      .replace(/(.)\1{2,}/g, "$1");
+// 3) فلتر الكلمات البذيئة (24+ لغة -> ****) + كاشف الأرقام والإيميلات
+const PLANGS = ["ar","en","fr","es","tr","de","ru","it","pt","hi","fa","zh","ja","ko","nl","pl","sv","th","fil","cs","da","fi","hu","no"];
+const BASE_BAD = ["كلب","حمار","غبي","تافه","حقير","سافل","منحط","وسخ","وقح","زبالة","خرا","خرة","طيز","كس","زب","شرموط","شرموطة","قحبة","منيوك","عرص","خول","يلعن","لعنة","كسمك","ابن الكلب","fuck","fucking","shit","bitch","asshole","bastard","dick","pussy","cunt","whore","slut","motherfucker","puta","mierda","cabron","merde","putain","salope","connard","scheisse","arschloch","siktir","orospu","amk","blyat","suka","nahuy","stronzo","vaffanculo","caralho","porra","kutta","harami","madarchod","kooni","koskesh"];
+const badSet = new Set(), badPhrases = new Set(); let customBad = [];
+const norm = s => (s||"").toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/(.)\1{2,}/g,"$1");
+function addBad(arr){
+  for(const r of arr){
+    const w=norm((r||"").trim()); if(w.length<2) continue;
+    if(w.includes(" ")||/[\u4E00-\u9FFF\u3040-\u30FF\uAC00-\uD7AF\u0E00-\u0E7F]/.test(w)) badPhrases.add(w);
+    else badSet.add(w);
   }
-
-  function addWordsToFilter(arr) {
-    for (const raw of arr) {
-      const w = normalizeWord((raw || "").trim());
-      if (!w || w.length < 2) continue;
-      if (w.includes(" ") || /[\u4E00-\u9FFF\u3040-\u30FF\uAC00-\uD7AF\u0E00-\u0E7F]/.test(w)) {
-        globalBadPhrases.add(w);
-      } else {
-        globalBadSet.add(w);
-      }
+}
+async function initProfanity(){
+  addBad(BASE_BAD);
+  try{ const c=localStorage.getItem("wc_bad_v3"); if(c){ addBad(JSON.parse(c)); return; } }catch{}
+  try{
+    const all=[];
+    await Promise.allSettled(PLANGS.map(async l=>{ const r=await fetch(`https://cdn.jsdelivr.net/npm/naughty-words@1.2.0/${l}.json`); if(r.ok){ const j=await r.json(); if(Array.isArray(j)) all.push(...j); } }));
+    if(all.length){ addBad(all); try{ localStorage.setItem("wc_bad_v3",JSON.stringify(all)); }catch{} }
+  }catch{}
+}
+function badTok(tok){
+  const cl=norm(tok.replace(/[.,!?;:'"()\[\]{}\-_+=<>\/\\|~`@#$%^&*،؛؟]/g,""));
+  if(cl.length<2) return false;
+  if(badSet.has(cl)) return true;
+  for(const cw of customBad){ const n=norm(cw); if(n.length>=2&&(cl===n||(n.length>=3&&cl.includes(n)))) return true; }
+  for(const p of ["وال","بال","كال","لل","ال","و","ب","ف","يا"]){
+    if(cl.startsWith(p)&&cl.length-p.length>=2){
+      const st=cl.slice(p.length);
+      if(badSet.has(st)) return true;
+      for(const cw of customBad) if(norm(cw)===st) return true;
     }
   }
-
-  async function loadWorldProfanityLists() {
-    addWordsToFilter(BUILTIN_BAD_WORDS);
-    try {
-      const cached = localStorage.getItem("world_bad_words_v2");
-      if (cached) { addWordsToFilter(JSON.parse(cached)); return; }
-    } catch {}
-    try {
-      const allFetched = [];
-      await Promise.allSettled(
-        PROFANITY_LANGS.map(async (lang) => {
-          const res = await fetch(`https://cdn.jsdelivr.net/npm/naughty-words@1.2.0/${lang}.json`);
-          if (res.ok) {
-            const list = await res.json();
-            if (Array.isArray(list)) allFetched.push(...list);
-          }
-        })
-      );
-      if (allFetched.length > 0) {
-        addWordsToFilter(allFetched);
-        try { localStorage.setItem("world_bad_words_v2", JSON.stringify(allFetched)); } catch {}
-      }
-    } catch {}
+  return false;
+}
+function censor(raw){
+  if(!raw) return {t:"",f:false};
+  let f=false;
+  let out=raw.split(/(\s+)/).map(tk=>/^\s+$/.test(tk)?tk:(badTok(tk)?(f=true,"****"):tk)).join("");
+  const nr=norm(out);
+  for(const ph of [...badPhrases,...customBad.map(norm).filter(w=>w.includes(" "))]){
+    if(ph.length>=2&&nr.includes(ph)){ f=true; try{ out=out.replace(new RegExp(ph.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"),"****"); }catch{} }
   }
+  if(f&&out===raw) out="****";
+  return {t:out,f};
+}
+function hasContact(raw){
+  const s=(raw||"").replace(/[٠-٩]/g,d=>"0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(d)]).replace(/[۰-۹]/g,d=>"0123456789"["۰۱۲۳۴۵۶۷۸۹".indexOf(d)]);
+  if(/[a-z0-9._%+-]+\s*(@|\(at\)|\[at\])\s*[a-z0-9.-]+/i.test(s)||/\b(gmail|hotmail|yahoo|outlook|icloud)\b/i.test(s)) return "email";
+  const ms=s.match(/(?:\+?\d[\s\-._()]*){7,}/g);
+  if(ms) for(const m of ms) if(m.replace(/\D/g,"").length>=7) return "phone";
+  return null;
+}
 
-  function isTokenBad(token) {
-    const clean = normalizeWord(token.replace(/[^\p{L}\p{N}]/gu, ""));
-    if (clean.length < 2) return false;
-    if (globalBadSet.has(clean)) return true;
-    for (const cw of customBadWords) {
-      const nc = normalizeWord(cw);
-      if (nc.length >= 2 && (clean === nc || (nc.length >= 3 && clean.includes(nc)))) return true;
-    }
-    const arPrefixes = ["وال", "بال", "كال", "لل", "ال", "و", "ب", "ف", "يا"];
-    for (const pre of arPrefixes) {
-      if (clean.startsWith(pre) && clean.length - pre.length >= 2) {
-        const stripped = clean.slice(pre.length);
-        if (globalBadSet.has(stripped)) return true;
-        for (const cw of customBadWords) {
-          const nc = normalizeWord(cw);
-          if (nc.length >= 2 && stripped === nc) return true;
-        }
-      }
-    }
-    return false;
+// 4) الحالة وألوان المشرف (أحمر) والمراقب (أزرق)
+let isReg=false, user=null, prof={name:"User",country:"🌍",warnings:0,banned:false,mutedChat:false,mutedMic:false};
+let cfg={appName:"عالم الدردشة",whatsapp:"962799033446",banOnBadWords:true,maxWarnings:3,voiceAiUrl:""};
+let staffMap={}, superUid=null, conts=[...DEF_CONT], rooms=[...DEF_ROOMS], menus=[], ads=[], onMap={}, adIdx=0;
+let selCont=null, tab="Rooms", selMenu=null, curRoom=null, curPm=null, pmTarget=null;
+let uProf=null, uInb=null, uRMsg=null, uROn=null, onRef=null, uPMsg=null;
+let mr=null, chunks=[], recT=null, recS=0, recC=false, sr=null, vTxt="";
+
+function roleInfo(uid, email){
+  const t=T();
+  if((email&&email.toLowerCase()===SUPER_ADMIN)||(superUid&&uid===superUid)) return {k:"adm",col:"#b45309",pc:"padm",bc:"radm",bg:"👑 "+t.adm,rk:1};
+  const st=staffMap[uid];
+  if(st){
+    const sup = st.role==="supervisor"||st.role==="مشرف";
+    return sup ? {k:"sup",col:"#dc2626",pc:"psup",bc:"rsup",bg:"🔴 "+t.sup,rk:2}
+               : {k:"mod",col:"#2563eb",pc:"pmod",bc:"rmod",bg:"🔵 "+t.mod,rk:3};
   }
+  return {k:"u",col:"#410093",pc:"",bc:"",bg:"",rk:9};
+}
+function myMod(){
+  if(!user) return {m:0,b:0};
+  if(user.email.toLowerCase()===SUPER_ADMIN) return {m:1,b:1};
+  const s=staffMap[user.uid]; return {m:!!(s&&s.canMute),b:!!(s&&s.canBan)};
+}
+const safeU = u => { if(!u)return""; const x=u.trim(); return /^https?:\/\//i.test(x)?x:(!x.includes(":")&&x.includes(".")?"https://"+x:""); };
+const fmtT = ts => ts?new Date(ts).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
 
-  function censorProfanity(rawText) {
-    if (!rawText) return { text: "", found: false };
-    let found = false;
+function buzz(){
+  document.body.classList.remove("shake"); void document.body.offsetWidth; document.body.classList.add("shake");
+  try{ navigator.vibrate&&navigator.vibrate([160,80,160]); }catch{}
+  try{ const c=new (window.AudioContext||window.webkitAudioContext)(); [0,.18].forEach(o=>{const s=c.createOscillator(),g=c.createGain();s.type="sawtooth";s.frequency.setValueAtTime(170,c.currentTime+o);g.gain.setValueAtTime(.12,c.currentTime+o);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+o+.14);s.connect(g);g.connect(c.destination);s.start(c.currentTime+o);s.stop(c.currentTime+o+.15);}); }catch{}
+}
 
-    const tokens = rawText.split(/(\s+)/);
-    const outTokens = tokens.map((tok) => {
-      if (/^\s+$/.test(tok)) return tok;
-      if (isTokenBad(tok)) { found = true; return "****"; }
-      return tok;
-    });
-    let result = outTokens.join("");
+function setLang(code){
+  lang=code;
+  const meta=LANGS.find(x=>x.c===code)||LANGS[1];
+  document.documentElement.lang=code; document.documentElement.dir=meta.r?"rtl":"ltr";
+  $("langAuth").value=code; $("langMain").value=code;
+  const t=T();
+  $("authTitle").textContent=isReg?t.rg:t.li; $("authSub").textContent=t.sb;
+  $("aName").placeholder=t.np; $("aEmail").placeholder=t.ep; $("aPass").placeholder=t.pp;
+  $("aBtn").textContent=isReg?t.cb:t.eb; $("aTog").textContent=isReg?t.tl:t.tr;
+  $("outBtn").textContent=t.out; $("banOut").textContent=t.out; $("banTitle").textContent=t.bt;
+  $("pmH").textContent=t.ph; $("adsH").textContent=t.ah; $("advBtn").textContent=t.av;
+  $("rHint").textContent=t.rh; $("rIn").placeholder=t.tm; $("pIn").placeholder=t.tp; $("onTitle").textContent=t.ot;
+  drawNav(); drawDir(); drawAds(); drawHdr();
+}
+[$("langAuth"),$("langMain")].forEach(s=>{
+  LANGS.forEach(x=>{ const o=document.createElement("option"); o.value=x.c; o.textContent=x.l; s.appendChild(o); });
+  s.onchange=e=>{ localStorage.setItem("wc_lang",e.target.value); setLang(e.target.value); };
+});
 
-    const phrases = [...globalBadPhrases, ...customBadWords.map(normalizeWord).filter((w) => w.includes(" "))];
-    const normRes = normalizeWord(result);
-    for (const ph of phrases) {
-      if (ph.length >= 2 && normRes.includes(ph)) {
-        found = true;
-        try {
-          const esc = ph.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-          result = result.replace(new RegExp(esc, "gi"), "****");
-        } catch {}
-      }
-    }
-    if (found && result === rawText) result = "****";
-    return { text: result, found };
+function showW(n,m,txt){ $("wTit").textContent=T().wt; $("wCnt").textContent=T().wn(n,m); $("wTxt").textContent=txt; $("wMod").classList.remove("hidden"); }
+$("clW").onclick=$("okW").onclick=()=>$("wMod").classList.add("hidden");
+
+async function violate(type, raw, where){
+  const t=T(), mx=Number(cfg.maxWarnings)||3, isC=type.startsWith("contact");
+  const msg=isC?t.wc:t.wb, strike=isC?true:(cfg.banOnBadWords!==false);
+  const nw=strike?((prof.warnings||0)+1):(prof.warnings||0);
+  try{ await push(ref(db,"violations"),{uid:user.uid,userName:prof.name,email:user.email,type,where,content:(raw||"").slice(0,200),warningNumber:nw,time:Date.now()}); }catch{}
+  if(user.email.toLowerCase()===SUPER_ADMIN){ showW(nw,mx,"👑 "+msg); return false; }
+  if(strike){
+    const up={warnings:nw};
+    if(nw>=mx){ up.banned=true; up.banReason=isC?"حظر نهائي لمحاولة نشر رقم/إيميل":"حظر نهائي للكلام البذيء"; }
+    try{ await update(ref(db,"users/"+user.uid),up); }catch{}
+    if(nw>=mx){ await leaveRoom(); closePm(); return true; }
   }
+  showW(nw,mx,msg); return false;
+}
+async function checkOut(raw, where){
+  const c=hasContact(raw); if(c){ await violate("contact_"+c,raw,where); return null; }
+  const x=censor(raw); if(x.f){ if(await violate("bad_word",raw,where)) return null; return x.t; }
+  return raw;
+}
 
-  // ==================== كشف الأرقام والإيميلات ====================
-  function toWesternDigits(str) {
-    return (str || "").replace(/[٠-٩]/g, (d) => "0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(d)]).replace(/[۰-۹]/g, (d) => "0123456789"["۰۱۲۳۴۵۶۷۸۹".indexOf(d)]);
-  }
-  function detectContactInfo(rawText) {
-    const text = toWesternDigits(rawText);
-    const emailRegex = /[a-z0-9._%+-]+\s*(@|\(at\)|\[at\]|\s+at\s+)\s*[a-z0-9.-]+/i;
-    const emailDomains = /\b(gmail|hotmail|yahoo|outlook|icloud|protonmail)\b/i;
-    if (emailRegex.test(text) || emailDomains.test(text)) return "email";
-    const phoneMatches = text.match(/(?:\+?\d[\s\-._()]*){7,}/g);
-    if (phoneMatches) {
-      for (const m of phoneMatches) if (m.replace(/\D/g, "").length >= 7) return "phone";
-    }
-    return null;
-  }
+// 5) الدخول والخروج
+$("aTog").onclick=()=>{ isReg=!isReg; $("regBox").classList.toggle("hidden",!isReg); $("aErr").textContent=""; setLang(lang); };
+$("aBtn").onclick=async()=>{
+  const em=$("aEmail").value.trim(), pw=$("aPass").value; $("aErr").textContent="";
+  if(!em||!pw){ $("aErr").textContent="أدخل الإيميل وكلمة المرور"; return; }
+  try{
+    if(isReg){
+      const nm=$("aName").value.trim(), co=$("aCountry").value;
+      if(nm.length<2){ $("aErr").textContent="اكتب اسمك المستعار"; return; }
+      const cr=await createUserWithEmailAndPassword(auth,em,pw);
+      await set(ref(db,"users/"+cr.user.uid),{uid:cr.user.uid,name:nm,country:co,email:em,warnings:0,banned:false,mutedChat:false,mutedMic:false,banReason:"",createdAt:Date.now()});
+    } else await signInWithEmailAndPassword(auth,em,pw);
+  }catch(e){ $("aErr").textContent=e.message; }
+};
+const doOut = async()=>{ await leaveRoom(); closePm(); await signOut(auth); };
+$("outBtn").onclick=doOut; $("banOut").onclick=doOut;
 
-  // ==================== لغات العالم والترجمة ====================
-  const WORLD_LANGS = [
-    { code: "ar", label: "🇸🇦 العربية", rtl: true, speech: "ar-JO" },
-    { code: "en", label: "🇺🇸 English", rtl: false, speech: "en-US" },
-    { code: "fr", label: "🇫🇷 Français", rtl: false, speech: "fr-FR" },
-    { code: "es", label: "🇪🇸 Español", rtl: false, speech: "es-ES" },
-    { code: "tr", label: "🇹🇷 Türkçe", rtl: false, speech: "tr-TR" },
-    { code: "de", label: "🇩🇪 Deutsch", rtl: false, speech: "de-DE" },
-    { code: "ru", label: "🇷🇺 Русский", rtl: false, speech: "ru-RU" },
-    { code: "ur", label: "🇵🇰 اردو", rtl: true, speech: "ur-PK" },
-    { code: "fa", label: "🇮🇷 فارسی", rtl: true, speech: "fa-IR" },
-    { code: "hi", label: "🇮🇳 हिन्दी", rtl: false, speech: "hi-IN" },
-    { code: "zh-CN", label: "🇨🇳 中文", rtl: false, speech: "zh-CN" },
-    { code: "pt", label: "🇧🇷 Português", rtl: false, speech: "pt-BR" },
-    { code: "id", label: "🇮🇩 Indonesia", rtl: false, speech: "id-ID" },
-    { code: "ja", label: "🇯🇵 日本語", rtl: false, speech: "ja-JP" },
-    { code: "ko", label: "🇰🇷 한국어", rtl: false, speech: "ko-KR" },
-    { code: "it", label: "🇮🇹 Italiano", rtl: false, speech: "it-IT" }
-  ];
+function drawHdr(){
+  if(!user) return;
+  const st=roleInfo(user.uid,user.email);
+  $("hdrUser").innerHTML="";
+  $("hdrUser").append(document.createTextNode(`${prof.country||""} ${prof.name} `));
+  if(st.bg){ const sp=document.createElement("span"); sp.className="rp "+st.pc; sp.textContent=st.bg; $("hdrUser").appendChild(sp); }
+}
+function drawMute(){
+  const t=T(), ms=[]; if(prof.mutedChat)ms.push(t.mc); if(prof.mutedMic)ms.push(t.mm);
+  ["rMute","pMute"].forEach(id=>{ const e=$(id); if(ms.length){e.textContent=ms.join(" • ");e.classList.remove("hidden");}else e.classList.add("hidden"); });
+  $("rIn").disabled=!!prof.mutedChat; $("pIn").disabled=!!prof.mutedChat;
+}
 
-  const I18N = {
-    ar: {
-      login: "تسجيل الدخول", register: "إنشاء حساب جديد", sub: "تواصل مع أصدقاء من جميع أنحاء العالم",
-      namePh: "الاسم المستعار", emailPh: "البريد الإلكتروني", passPh: "كلمة المرور (6 أحرف فأكثر)",
-      enterBtn: "دخول", createBtn: "إنشاء الحساب والدخول",
-      toReg: "ليس لديك حساب؟ أنشئ حساباً جديداً", toLogin: "لديك حساب؟ سجّل الدخول",
-      logout: "خروج", rooms: "الغرف", priv: "الخاص", ads: "الإعلانات",
-      pmHeading: "💬 محادثاتك الخاصة", adsHeading: "📢 ساحة الدعاية والإعلان", advWithUs: "+ أعلن معنا",
-      noPm: "لا توجد محادثات خاصة بعد. ادخل أي غرفة واضغط على اسم أي شخص لمراسلته!",
-      noAds: "لا توجد إعلانات حالياً. اضغط (+ أعلن معنا) لنشر إعلانك الممول!",
-      roomHint: "يتم استبدال الكلمات البذيئة بـ **** • يمنع نشر الأرقام والإيميلات",
-      typeMsg: "اكتب رسالتك هنا...", typePm: "اكتب رسالة خاصة...",
-      onlineTitle: "👥 المتصلون في الغرفة", pmBtn: "خاص 💬", you: "(أنت)",
-      translate: "🌐 ترجمة", translating: "جاري الترجمة...", report: "🚩 إبلاغ", reported: "تم إرسال البلاغ للإدارة والمراقبين ✅",
-      adTag: "إعلان ممول", visitAd: "تواصل / زيارة الإعلان 🔗",
-      warnTitle: "⚠️ تنبيه أمني هام",
-      warnContact: "يمنع منعاً باتاً قول أو كتابة البريد الإلكتروني أو رقم الهاتف في العام أو الخاص! عند 3 تنبيهات يُحظر حسابك نهائياً.",
-      warnBadWord: "تم استبدال الكلمات البذيئة بعلامة ****! يمنع استخدام الألفاظ البذيئة بجميع اللغات، وعند 3 تنبيهات يُحظر حسابك نهائياً.",
-      warnCount: (n, max) => `التنبيه رقم ${n} من ${max}`,
-      bannedTitle: "تم حظر حسابك نهائياً",
-      bannedDefault: "تم حظر حسابك لتجاوز الحد الأقصى من التنبيهات أو بقرار من الإدارة.",
-      buzzText: (name) => `🔔 BUZZ!! قام ${name} بإرسال رنّة تنبيه!`,
-      micErr: "يرجى السماح بصلاحية المايكروفون 🎤",
-      mutedChatMsg: "🔇 تم كتمك عن الكتابة بواسطة الإدارة/المشرفين",
-      mutedMicMsg: "🔇 تم سحب صلاحية المايك منك بواسطة الإدارة/المشرفين",
-      backToCountries: "↩ العودة إلى الدول"
-    },
-    en: {
-      login: "Sign In", register: "Create Account", sub: "Chat with friends worldwide",
-      namePh: "Nickname", emailPh: "Email", passPh: "Password (6+ chars)",
-      enterBtn: "Login", createBtn: "Register & Enter",
-      toReg: "No account? Create one", toLogin: "Have an account? Sign In",
-      logout: "Logout", rooms: "Rooms", priv: "Private", ads: "Ads Plaza",
-      pmHeading: "💬 Private Chats", adsHeading: "📢 Sponsored Ads", advWithUs: "+ Advertise",
-      noPm: "No private chats yet.", noAds: "No ads right now.",
-      roomHint: "Bad words replaced with **** • No emails or phone numbers allowed",
-      typeMsg: "Type a message...", typePm: "Type private message...",
-      onlineTitle: "👥 Online Users", pmBtn: "PM 💬", you: "(You)",
-      translate: "🌐 Translate", translating: "Translating...", report: "🚩 Report", reported: "Reported to moderators ✅",
-      adTag: "Sponsored", visitAd: "Visit / Contact 🔗",
-      warnTitle: "⚠️ Security Warning",
-      warnContact: "Sharing emails or phone numbers is forbidden! 3 warnings = permanent ban.",
-      warnBadWord: "Profanity was replaced with ****! 3 warnings will permanently ban your account.",
-      warnCount: (n, max) => `Warning ${n} of ${max}`,
-      bannedTitle: "Account Permanently Banned", bannedDefault: "Your account has been permanently banned.",
-      buzzText: (name) => `🔔 BUZZ!! ${name} sent a Buzz!`, micErr: "Please allow microphone access 🎤",
-      mutedChatMsg: "🔇 You are muted from chatting", mutedMicMsg: "🔇 Your microphone is muted",
-      backToCountries: "↩ Back to Countries"
-    }
-  };
-
-  let currentLang = localStorage.getItem("worldchat_lang") || "ar";
-  const T = () => I18N[currentLang] || I18N.en;
-
-  function populateLangSelectors() {
-    [$("langSelectAuth"), $("langSelectMain")].forEach((sel) => {
-      sel.innerHTML = "";
-      WORLD_LANGS.forEach((l) => {
-        const opt = document.createElement("option"); opt.value = l.code; opt.textContent = l.label;
-        if (l.code === currentLang) opt.selected = true;
-        sel.appendChild(opt);
-      });
-      sel.onchange = (e) => setLanguage(e.target.value);
-    });
-  }
-
-  function setLanguage(code) {
-    currentLang = code; localStorage.setItem("worldchat_lang", code);
-    const meta = WORLD_LANGS.find((l) => l.code === code) || WORLD_LANGS[1];
-    document.documentElement.lang = code; document.documentElement.dir = meta.rtl ? "rtl" : "ltr";
-    [$("langSelectAuth"), $("langSelectMain")].forEach((s) => { s.value = code; });
-    applyTranslations(); renderBottomNav(); renderAdsPlaza();
-  }
-
-  function applyTranslations() {
-    const t = T();
-    $("authTitle").textContent = isRegisterMode ? t.register : t.login;
-    $("authSub").textContent = t.sub;
-    $("authName").placeholder = t.namePh; $("authEmail").placeholder = t.emailPh; $("authPass").placeholder = t.passPh;
-    $("authBtn").textContent = isRegisterMode ? t.createBtn : t.enterBtn;
-    $("toggleAuthBtn").textContent = isRegisterMode ? t.toLogin : t.toReg;
-    $("logoutBtn").textContent = t.logout; $("bannedLogoutBtn").textContent = t.logout;
-    $("pmHeading").textContent = t.pmHeading; $("adsHeading").textContent = t.adsHeading;
-    $("advertiseWithUsBtn").textContent = t.advWithUs; $("roomHint").textContent = t.roomHint;
-    $("roomInput").placeholder = t.typeMsg; $("pmInput").placeholder = t.typePm;
-    $("onlineModalTitle").textContent = t.onlineTitle; $("bannedTitle").textContent = t.bannedTitle;
-  }
-
-  async function translateMessage(text, targetEl) {
-    targetEl.textContent = T().translating; targetEl.classList.remove("hidden");
-    try {
-      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(currentLang)}&dt=t&q=${encodeURIComponent(text)}`;
-      const res = await fetch(url); const data = await res.json();
-      targetEl.textContent = (data[0] || []).map((s) => s[0]).join("") || text;
-    } catch { targetEl.textContent = "⚠️ تعذرت الترجمة"; }
-  }
-
-  // ==================== التنبيهات والحظر التلقائي ====================
-  function showWarningPopup(count, max, message) {
-    $("warnModalTitle").textContent = T().warnTitle;
-    $("warnCountPill").textContent = T().warnCount(count, max);
-    $("warnModalText").textContent = message;
-    $("warnModal").classList.remove("hidden");
-  }
-  $("closeWarnModal").onclick = () => $("warnModal").classList.add("hidden");
-  $("okWarnBtn").onclick = () => $("warnModal").classList.add("hidden");
-
-  // ترجع true إذا تم حظر المستخدم الآن (فلا تُرسل الرسالة)
-  async function handleViolation(type, rawContent, whereLabel) {
-    const t = T();
-    const maxW = Number(appSettings.maxWarnings) || 3;
-    const isContact = type.startsWith("contact");
-    const reasonMsg = isContact ? t.warnContact : t.warnBadWord;
-    const shouldStrike = isContact ? true : (appSettings.banOnBadWords !== false);
-    const isAdminAcc = currentUser.email.toLowerCase().trim() === ADMIN_EMAIL.toLowerCase().trim();
-    const nextWarnings = shouldStrike ? ((currentProfile.warnings || 0) + 1) : (currentProfile.warnings || 0);
-
-    try {
-      await push(ref(db, "violations"), {
-        uid: currentUser.uid, userName: currentProfile.name, email: currentUser.email,
-        type, where: whereLabel, content: (rawContent || "").slice(0, 220),
-        warningNumber: nextWarnings, time: Date.now()
-      });
-    } catch {}
-
-    if (isAdminAcc) {
-      showWarningPopup(nextWarnings, maxW, "👑 (تنبيه للمدير - لا يتم حظرك): " + reasonMsg);
-      return false;
-    }
-
-    if (shouldStrike) {
-      const updates = { warnings: nextWarnings };
-      if (nextWarnings >= maxW) {
-        updates.banned = true;
-        updates.banReason = isContact
-          ? "حظر نهائي تلقائي بعد 3 تنبيهات لمحاولة نشر رقم هاتف أو إيميل"
-          : "حظر نهائي تلقائي بعد 3 تنبيهات لاستخدام ألفاظ بذيئة";
-      }
-      try { await update(ref(db, "users/" + currentUser.uid), updates); } catch {}
-      if (nextWarnings >= maxW) { await leaveRoom(); closePrivateChat(); return true; }
-    }
-    showWarningPopup(nextWarnings, maxW, reasonMsg);
-    return false;
-  }
-
-  async function processOutgoingText(rawText, whereLabel) {
-    const contact = detectContactInfo(rawText);
-    if (contact) {
-      await handleViolation("contact_" + contact, rawText, whereLabel);
-      return null; // حظر تام لأرقام الهواتف والإيميلات
-    }
-    const censored = censorProfanity(rawText);
-    if (censored.found) {
-      const bannedNow = await handleViolation("bad_word", rawText, whereLabel);
-      if (bannedNow) return null;
-      return censored.text; // تُرسل بعد استبدال الكلمات البذيئة بـ ****
-    }
-    return rawText;
-  }
-
-  async function checkVoiceSafety(base64DataUrl, localTranscript, whereLabel) {
-    if (localTranscript && localTranscript.trim()) {
-      const contact = detectContactInfo(localTranscript);
-      if (contact) { await handleViolation("contact_voice", "🎤 " + localTranscript, whereLabel); return false; }
-      const bad = censorProfanity(localTranscript);
-      if (bad.found) { await handleViolation("bad_word_voice", "🎤 " + localTranscript, whereLabel); return false; }
-    }
-    const aiUrl = safeUrl(appSettings.voiceAiUrl);
-    if (aiUrl) {
-      try {
-        const res = await fetch(aiUrl, {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ audio: base64DataUrl, blockedWords: customBadWords })
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.allowed === false) {
-            await handleViolation(data.reason === "contact" ? "contact_voice" : "bad_word_voice", "🎤 [AI]: " + (data.transcript || ""), whereLabel);
-            return false;
-          }
-        }
-      } catch {}
-    }
-    return true;
-  }
-
-  // ==================== بيانات القارات والدول الافتراضية الجاهزة ====================
-  const FALLBACK_CATS = [
-    { id: "asia", name: "آسيا", icon: "🌏", order: 1, visible: true },
-    { id: "africa", name: "أفريقيا", icon: "🌍", order: 2, visible: true },
-    { id: "europe", name: "أوروبا", icon: "🇪🇺", order: 3, visible: true },
-    { id: "americas", name: "الأمريكيتان", icon: "🌎", order: 4, visible: true },
-    { id: "interests", name: "اهتمامات", icon: "🎯", order: 5, visible: true }
-  ];
-  const FALLBACK_SUBS = [
-    { id: "jo", catId: "asia", name: "الأردن", icon: "🇯🇴", order: 1, visible: true },
-    { id: "sa", catId: "asia", name: "السعودية", icon: "🇸🇦", order: 2, visible: true },
-    { id: "ps", catId: "asia", name: "فلسطين", icon: "🇵🇸", order: 3, visible: true },
-    { id: "eg", catId: "africa", name: "مصر", icon: "🇪🇬", order: 1, visible: true },
-    { id: "ma", catId: "africa", name: "المغرب العربي", icon: "🇲🇦", order: 2, visible: true },
-    { id: "de", catId: "europe", name: "ألمانيا", icon: "🇩🇪", order: 1, visible: true },
-    { id: "fr", catId: "europe", name: "فرنسا", icon: "🇫🇷", order: 2, visible: true },
-    { id: "us", catId: "americas", name: "أمريكا وكندا", icon: "🇺🇸", order: 1, visible: true }
-  ];
-  const FALLBACK_ROOMS = [
-    { id: "jo_amman", catId: "asia", subId: "jo", name: "غرفة عمّان ونشامى الأردن", icon: "🇯🇴", desc: "أهلاً بكم في غرفة الأردن", visible: true },
-    { id: "sa_riyadh", catId: "asia", subId: "sa", name: "ديوانية السعودية والخليج", icon: "🇸🇦", desc: "أهلاً بأهل الخليج", visible: true },
-    { id: "ps_quds", catId: "asia", subId: "ps", name: "غرفة القدس وفلسطين", icon: "🇵🇸", desc: "أهلنا وأحبتنا", visible: true },
-    { id: "eg_cairo", catId: "africa", subId: "eg", name: "القاهرة والإسكندرية", icon: "🇪🇬", desc: "مصر أم الدنيا", visible: true },
-    { id: "ma_chat", catId: "africa", subId: "ma", name: "المغرب والجزائر وتونس", icon: "🇲🇦", desc: "المغرب العربي", visible: true },
-    { id: "de_berlin", catId: "europe", subId: "de", name: "العرب في ألمانيا", icon: "🇩🇪", desc: "تعارف أوروبا", visible: true },
-    { id: "fr_paris", catId: "europe", subId: "fr", name: "باريس وفرنسا", icon: "🇫🇷", desc: "France Chat", visible: true },
-    { id: "us_ny", catId: "americas", subId: "us", name: "USA & Canada", icon: "🇺🇸", desc: "Global English & Arabic", visible: true },
-    { id: "int_yahoo", catId: "interests", subId: "", name: "ذكريات وتعارف ياهوو", icon: "💬", desc: "غرفة التعارف العالمية", visible: true }
-  ];
-
-  let isRegisterMode = false, currentUser = null;
-  let currentProfile = { name: "User", country: "🌍", email: "", warnings: 0, banned: false, mutedChat: false, mutedMic: false };
-  let appSettings = { appName: "عالم الدردشة", whatsapp: "962799033446", banOnBadWords: true, maxWarnings: 3, voiceAiUrl: "" };
-  let uiCategories = [...FALLBACK_CATS], uiSubcategories = [...FALLBACK_SUBS], allRooms = [...FALLBACK_ROOMS];
-  let uiCustomMenus = [], activeCatId = "asia", activeSubId = null, activeTab = "Rooms", activeCustomMenuId = null;
-  let onlineCounts = {}, allAds = [], bannerIndex = 0;
-
-  let unsubUserProfile = null, unsubInbox = null;
-  let currentRoomId = null, unsubRoomMsgs = null, unsubRoomOnline = null, currentOnlineRef = null;
-  let currentPmChatId = null, currentPmTarget = null, unsubPmMsgs = null;
-  let mediaRecorder = null, audioChunks = [], recTimerId = null, recSeconds = 0, recCancelled = false;
-  let speechRec = null, liveVoiceTranscript = "";
-
-  function safeUrl(url) {
-    if (!url) return ""; const u = url.trim();
-    if (/^https?:\/\//i.test(u)) return u;
-    if (!u.includes(":") && u.includes(".")) return "https://" + u;
-    return "";
-  }
-  function formatTime(ts) { return ts ? new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""; }
-
-  function playBuzzEffect() {
-    document.body.classList.remove("shake"); void document.body.offsetWidth; document.body.classList.add("shake");
-    try { if (navigator.vibrate) navigator.vibrate([160, 80, 160]); } catch {}
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      [0, 0.18].forEach((offset) => {
-        const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = "sawtooth"; osc.frequency.setValueAtTime(170, ctx.currentTime + offset);
-        gain.gain.setValueAtTime(0.12, ctx.currentTime + offset);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.14);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + offset); osc.stop(ctx.currentTime + offset + 0.15);
-      });
-    } catch {}
-  }
-
-  function updateMuteUI() {
-    const t = T(), msgs = [];
-    if (currentProfile.mutedChat) msgs.push(t.mutedChatMsg);
-    if (currentProfile.mutedMic) msgs.push(t.mutedMicMsg);
-    ["roomMuteBanner", "pmMuteBanner"].forEach((id) => {
-      const el = $(id);
-      if (msgs.length) { el.textContent = msgs.join(" • "); el.classList.remove("hidden"); }
-      else el.classList.add("hidden");
-    });
-    $("roomInput").disabled = !!currentProfile.mutedChat;
-    $("pmInput").disabled = !!currentProfile.mutedChat;
-    $("roomMicBtn").style.opacity = currentProfile.mutedMic ? "0.4" : "1";
-    $("pmMicBtn").style.opacity = currentProfile.mutedMic ? "0.4" : "1";
-  }
-
-  // ==================== المصادقة ====================
-  $("toggleAuthBtn").onclick = () => {
-    isRegisterMode = !isRegisterMode;
-    $("regFields").classList.toggle("hidden", !isRegisterMode);
-    $("authError").textContent = ""; applyTranslations();
-  };
-
-  $("authBtn").onclick = async () => {
-    const email = $("authEmail").value.trim(), pass = $("authPass").value;
-    $("authError").textContent = "";
-    if (!email || !pass) { $("authError").textContent = "يرجى إدخال الإيميل وكلمة المرور"; return; }
-    try {
-      if (isRegisterMode) {
-        const name = $("authName").value.trim(), country = $("authCountry").value;
-        if (name.length < 2) { $("authError").textContent = "يرجى كتابة الاسم"; return; }
-        const cred = await createUserWithEmailAndPassword(auth, email, pass);
-        await set(ref(db, "users/" + cred.user.uid), {
-          uid: cred.user.uid, name, country, email, warnings: 0, banned: false, mutedChat: false, mutedMic: false, banReason: "", createdAt: Date.now()
-        });
-      } else {
-        await signInWithEmailAndPassword(auth, email, pass);
-      }
-    } catch (err) { $("authError").textContent = err.message; }
-  };
-
-  async function doLogout() { await leaveRoom(); closePrivateChat(); await signOut(auth); }
-  $("logoutBtn").onclick = doLogout; $("bannedLogoutBtn").onclick = doLogout;
-
-  onAuthStateChanged(auth, (user) => {
-    currentUser = user;
-    if (unsubUserProfile) { unsubUserProfile(); unsubUserProfile = null; }
-    if (unsubInbox) { unsubInbox(); unsubInbox = null; }
-    if (!user) {
-      $("authScreen").classList.remove("hidden");
-      ["mainApp", "bannedScreen", "roomScreen", "pmScreen"].forEach((id) => $(id).classList.add("hidden"));
-      return;
-    }
-
-    initGlobalListeners();
-
-    unsubUserProfile = onValue(ref(db, "users/" + user.uid), async (snap) => {
-      if (!snap.exists()) {
-        await set(ref(db, "users/" + user.uid), {
-          uid: user.uid, name: user.email.split("@")[0], country: "🌍", email: user.email,
-          warnings: 0, banned: false, mutedChat: false, mutedMic: false, banReason: "", createdAt: Date.now()
-        });
-        return;
-      }
-      currentProfile = snap.val();
-      if (currentProfile.banned) {
-        await leaveRoom(); closePrivateChat();
-        $("authScreen").classList.add("hidden"); $("mainApp").classList.add("hidden");
-        $("bannedScreen").classList.remove("hidden");
-        $("bannedReason").textContent = currentProfile.banReason || T().bannedDefault;
-        return;
-      }
-      $("bannedScreen").classList.add("hidden"); $("authScreen").classList.add("hidden");
-      $("mainApp").classList.remove("hidden");
-      $("headerUser").textContent = `${currentProfile.country || ""} ${currentProfile.name}`;
-      updateMuteUI();
-    });
-
-    startInboxListener(user.uid);
+onAuthStateChanged(auth, u=>{
+  user=u; if(uProf){uProf();uProf=null;} if(uInb){uInb();uInb=null;}
+  if(!u){ $("authScreen").classList.remove("hidden"); ["mainApp","bannedScreen","roomScreen","pmScreen"].forEach(i=>$(i).classList.add("hidden")); return; }
+  if(u.email.toLowerCase()===SUPER_ADMIN) superUid=u.uid;
+  startLive();
+  uProf=onValue(ref(db,"users/"+u.uid), async s=>{
+    if(!s.exists()){ await set(ref(db,"users/"+u.uid),{uid:u.uid,name:u.email.split("@")[0],country:"🌍",email:u.email,warnings:0,banned:false,mutedChat:false,mutedMic:false,banReason:"",createdAt:Date.now()}); return; }
+    prof=s.val();
+    if(prof.banned){ await leaveRoom(); closePm(); $("authScreen").classList.add("hidden"); $("mainApp").classList.add("hidden"); $("bannedScreen").classList.remove("hidden"); $("banReason").textContent=prof.banReason||T().bd; return; }
+    $("bannedScreen").classList.add("hidden"); $("authScreen").classList.add("hidden"); $("mainApp").classList.remove("hidden");
+    drawHdr(); drawMute();
   });
+  uInb=onValue(ref(db,"user_inboxes/"+u.uid), s=>{
+    const l=$("pmList"); l.innerHTML=""; const d=s.val();
+    if(!d){ l.innerHTML=`<p style="text-align:center;color:var(--m);margin-top:30px">${T().np2}</p>`; return; }
+    Object.values(d).sort((a,b)=>(b.time||0)-(a.time||0)).forEach(it=>{
+      const c=document.createElement("div"); c.className="rc";
+      c.innerHTML=`<div class="rl"><div class="ri">💬</div><div><div class="rn"></div><div class="rd"></div></div></div><div style="font-size:11px;color:var(--m)">${fmtT(it.time)}</div>`;
+      c.querySelector(".rn").textContent=it.withName; c.querySelector(".rd").textContent=censor(it.lastMsg).t;
+      c.onclick=()=>openPm(it.withUid,it.withName); l.appendChild(c);
+    });
+  });
+});
 
-  // ==================== الاستماع المباشر ====================
-  let globalStarted = false;
-  function initGlobalListeners() {
-    if (globalStarted) return;
-    globalStarted = true;
+// 6) الاستماع لبيانات Firebase
+let live=0;
+function startLive(){
+  if(live) return; live=1;
+  onValue(ref(db,"app_settings"), s=>{ if(s.exists()){ cfg={...cfg,...s.val()}; $("appTitle").textContent="🌐 "+(cfg.appName||"WorldChat"); $("authBadge").textContent="✨ "+(cfg.appName||"WorldChat"); } });
+  onValue(ref(db,"staff"), s=>{ staffMap=s.val()||{}; drawHdr(); });
+  onValue(ref(db,"ui_categories"), s=>{
+    const arr=Object.entries(s.val()||{}).map(([id,v])=>({id,...v}));
+    const hasC=arr.some(c=>c.regionCode||c.id.startsWith("cont_"));
+    conts=hasC?arr.filter(c=>c.visible!==false).sort((a,b)=>(a.order||99)-(b.order||99))
+              :[...DEF_CONT,...arr.filter(c=>c.visible!==false&&!["cat_countries","cat_interests","asia","africa","europe","americas"].includes(c.id))];
+    drawDir();
+  },()=>drawDir());
+  onValue(ref(db,"rooms"), s=>{
+    const arr=Object.entries(s.val()||{}).map(([id,v])=>({id,...v}));
+    const hasR=arr.some(r=>r.countryCode||(r.catId&&r.catId.startsWith("cont_")));
+    rooms=hasR?arr.filter(r=>r.visible!==false)
+              :[...DEF_ROOMS,...arr.filter(r=>r.visible!==false&&!["cat_countries","cat_interests","asia","africa","europe","americas"].includes(r.catId))];
+    drawDir();
+  },()=>drawDir());
+  onValue(ref(db,"ui_custom_menus"), s=>{ menus=Object.entries(s.val()||{}).map(([id,v])=>({id,...v})).filter(m=>m.visible!==false).sort((a,b)=>(a.order||99)-(b.order||99)); drawNav(); if(tab==="Custom")drawCustom(); });
+  onValue(ref(db,"blocked_words"), s=>{ customBad=Object.values(s.val()||{}).map(x=>x.word).filter(Boolean); });
+  onValue(ref(db,"rooms_online"), s=>{ const d=s.val()||{}; onMap={}; Object.keys(d).forEach(k=>onMap[k]=Object.keys(d[k]||{}).length); drawDir(); });
+  onValue(ref(db,"sponsored_ads"), s=>{ ads=Object.entries(s.val()||{}).map(([id,v])=>({id,...v})).sort((a,b)=>(b.time||0)-(a.time||0)); drawAds(); drawBanners(); });
+  setInterval(()=>{ adIdx++; drawBanners(); }, 7000);
+}
 
-    onValue(ref(db, "app_settings"), (snap) => {
-      if (snap.exists()) {
-        appSettings = { ...appSettings, ...snap.val() };
-        $("appNameTitle").textContent = "🌐 " + (appSettings.appName || "WorldChat");
-        $("authBadge").textContent = "✨ " + (appSettings.appName || "WorldChat");
+// 7) عرض القارات ثم تفرّع الدول مع أعلامها
+function drawDir(){
+  const t=T(), l=$("dirList"), h=$("dirHead"), b=$("backCont"); l.innerHTML="";
+  if(!selCont){
+    h.classList.remove("hidden"); h.textContent=t.ch; b.classList.add("hidden");
+    conts.forEach(c=>{
+      const rs=rooms.filter(r=>r.catId===c.id), tot=rs.reduce((a,r)=>a+(onMap[r.id]||0),0);
+      const d=document.createElement("div"); d.className="cc";
+      d.innerHTML=`<div class="rl"><div class="ri" style="font-size:30px"></div><div><div class="rn"></div><div class="rd"></div></div></div><div class="on">🟢 ${tot}</div>`;
+      d.querySelector(".ri").textContent=c.icon||"🌍";
+      d.querySelector(".rn").textContent=locName(c.regionCode,c.name);
+      d.querySelector(".rd").textContent=t.cc(rs.length);
+      d.onclick=()=>{ selCont=c.id; drawDir(); }; l.appendChild(d);
+    });
+    return;
+  }
+  const ct=conts.find(x=>x.id===selCont);
+  h.classList.add("hidden"); b.classList.remove("hidden");
+  b.innerHTML=`<span>${t.bk}</span><span>${ct?(ct.icon||"🌍")+" "+locName(ct.regionCode,ct.name):""}</span>`;
+  b.onclick=()=>{ selCont=null; drawDir(); };
+  const rs=rooms.filter(r=>r.catId===selCont);
+  if(!rs.length){ l.innerHTML='<p style="text-align:center;color:var(--m);margin-top:30px">لا توجد غرف هنا</p>'; return; }
+  rs.forEach(r=>{
+    const nm=locName(r.countryCode,r.name);
+    const d=document.createElement("div"); d.className="rc";
+    d.innerHTML=`<div class="rl"><div class="ri"></div><div><div class="rn"></div><div class="rd"></div></div></div><div class="on">🟢 ${onMap[r.id]||0}</div>`;
+    d.querySelector(".ri").textContent=r.icon||"🏳️";
+    d.querySelector(".rn").textContent=nm;
+    d.querySelector(".rd").textContent=r.desc||t.cd;
+    d.onclick=()=>enterRoom({...r,dn:nm}); l.appendChild(d);
+  });
+}
+
+function drawNav(){
+  const t=T(), n=$("botNav"); n.innerHTML="";
+  [["Rooms","🌍",t.rm],["Private","💬",t.pr],["Ads","📢",t.ad]].forEach(([k,i,lb])=>{
+    const b=document.createElement("button"); b.className="ni"+(tab===k?" active":"");
+    b.innerHTML=`<span>${i}</span>`; b.append(document.createTextNode(lb)); b.onclick=()=>swTab(k); n.appendChild(b);
+  });
+  menus.forEach(m=>{
+    const b=document.createElement("button"); b.className="ni"+(tab==="Custom"&&selMenu===m.id?" active":"");
+    const sp=document.createElement("span"); sp.textContent=m.icon||"📌"; b.append(sp,document.createTextNode(m.title));
+    b.onclick=()=>{ selMenu=m.id; swTab("Custom"); }; n.appendChild(b);
+  });
+}
+function swTab(k){ tab=k; ["Rooms","Private","Ads","Custom"].forEach(x=>$("t"+x).classList.toggle("hidden",x!==k)); if(k==="Custom")drawCustom(); drawNav(); }
+function drawCustom(){
+  const bx=$("tCustom"); bx.innerHTML=""; const m=menus.find(x=>x.id===selMenu); if(!m){ swTab("Rooms"); return; }
+  const c=document.createElement("div"); c.className="ac"; c.style.padding="14px";
+  const im=safeU(m.img), lk=safeU(m.link);
+  c.innerHTML=`${im?`<img src="${im}" style="border-radius:10px;margin-bottom:8px"/>`:""}<h3 style="margin:0 0 8px;color:var(--p)"></h3><div style="white-space:pre-wrap;font-size:13px;line-height:1.6"></div>${lk?`<button class="btn bp" style="margin-top:10px">🔗 Open</button>`:""}`;
+  c.querySelector("h3").textContent=`${m.icon||"📌"} ${m.title}`; c.querySelector("div").textContent=m.content||"";
+  if(lk) c.querySelector("button").onclick=()=>window.open(lk,"_blank"); bx.appendChild(c);
+}
+
+$("advBtn").onclick=()=>window.open(`https://wa.me/${(cfg.whatsapp||"962799033446").replace(/\D/g,"")}?text=${encodeURIComponent("مرحباً، أرغب بحجز إعلان ممول")}`,"_blank");
+function drawBanners(){
+  const bs=ads.filter(a=>a.place==="banner"||a.place==="both");
+  ["topAd","roomAd"].forEach(id=>{
+    const s=$(id); s.innerHTML=""; if(!bs.length) return;
+    const a=bs[adIdx%bs.length], d=document.createElement("div"); d.className="adb";
+    d.innerHTML=`<span class="tag">${T().at}</span><span class="adb-t"></span><span>⬅️</span>`;
+    d.querySelector(".adb-t").textContent=`${a.title} — ${a.desc}`;
+    d.onclick=()=>{ const l=safeU(a.link); if(l) window.open(l,"_blank"); else swTab("Ads"); }; s.appendChild(d);
+  });
+}
+function drawAds(){
+  const t=T(), bx=$("adsList"); bx.innerHTML="";
+  const ps=ads.filter(a=>a.place==="plaza"||a.place==="both");
+  if(!ps.length){ bx.innerHTML=`<p style="text-align:center;color:var(--m);margin-top:30px">${t.na}</p>`; return; }
+  ps.forEach(a=>{
+    const c=document.createElement("div"); c.className="ac"; const im=safeU(a.img), lk=safeU(a.link);
+    c.innerHTML=`${im?`<img src="${im}"/>`:""}<div style="padding:12px"><span class="tag">${t.at} ✨</span><h4 style="margin:6px 0;color:var(--p)"></h4><p style="margin:0 0 10px;font-size:13px;white-space:pre-wrap"></p>${lk?`<button class="btn bp" style="padding:9px;font-size:13px">${t.va}</button>`:""}</div>`;
+    c.querySelector("h4").textContent=a.title; c.querySelector("p").textContent=a.desc;
+    if(lk) c.querySelector("button").onclick=()=>window.open(lk,"_blank"); bx.appendChild(c);
+  });
+}
+
+// 8) الغرفة والخاص والرسائل
+function enterRoom(r){
+  curRoom=r.id; $("rTitle").textContent=`${r.icon||"🏳️"} ${r.dn||r.name}`;
+  $("roomScreen").classList.remove("hidden"); $("rMsgs").innerHTML=""; drawMute();
+  onRef=ref(db,`rooms_online/${r.id}/${user.uid}`);
+  set(onRef,{uid:user.uid,email:user.email,name:prof.name,country:prof.country||"🌍"});
+  onDisconnect(onRef).remove();
+  uROn=onValue(ref(db,`rooms_online/${r.id}`), s=>{
+    const us=Object.values(s.val()||{}).sort((a,b)=>roleInfo(a.uid,a.email).rk-roleInfo(b.uid,b.email).rk);
+    $("rOnBtn").textContent=`👥 ${us.length}`; const l=$("onList"); l.innerHTML="";
+    us.forEach(u=>{
+      const st=roleInfo(u.uid,u.email), row=document.createElement("div"); row.className="ur";
+      const lf=document.createElement("div"); lf.style.fontWeight="800"; lf.style.color=st.col;
+      lf.textContent=`${u.country||""} ${u.name}${u.uid===user.uid?" "+T().yu:""} `;
+      if(st.bg){ const sp=document.createElement("span"); sp.className="rp "+st.pc; sp.textContent=st.bg; lf.appendChild(sp); }
+      row.appendChild(lf);
+      if(u.uid!==user.uid){
+        const b=document.createElement("button"); b.className="ib"; b.style.background="var(--p)"; b.textContent=T().pb;
+        b.onclick=()=>{ $("onMod").classList.add("hidden"); openPm(u.uid,`${u.country||""} ${u.name}`); }; row.appendChild(b);
       }
+      l.appendChild(row);
     });
-
-    onValue(ref(db, "ui_categories"), (snap) => {
-      const data = snap.val();
-      uiCategories = data ? Object.entries(data).map(([id, v]) => ({ id, ...v })).filter((c) => c.visible !== false).sort((a, b) => (a.order || 99) - (b.order || 99)) : [...FALLBACK_CATS];
-      if (!uiCategories.find((c) => c.id === activeCatId)) { activeCatId = uiCategories.length ? uiCategories[0].id : null; activeSubId = null; }
-      renderCategories(); renderDirectory();
-    }, () => { renderCategories(); renderDirectory(); });
-
-    onValue(ref(db, "ui_subcategories"), (snap) => {
-      const data = snap.val();
-      uiSubcategories = data ? Object.entries(data).map(([id, v]) => ({ id, ...v })).filter((s) => s.visible !== false).sort((a, b) => (a.order || 99) - (b.order || 99)) : [...FALLBACK_SUBS];
-      renderDirectory();
-    }, () => { renderDirectory(); });
-
-    onValue(ref(db, "rooms"), (snap) => {
-      const data = snap.val();
-      allRooms = data ? Object.entries(data).map(([id, v]) => ({ id, ...v })).filter((r) => r.visible !== false) : [...FALLBACK_ROOMS];
-      renderDirectory();
-    }, () => { renderDirectory(); });
-
-    onValue(ref(db, "ui_custom_menus"), (snap) => {
-      const data = snap.val() || {};
-      uiCustomMenus = Object.entries(data).map(([id, v]) => ({ id, ...v })).filter((m) => m.visible !== false).sort((a, b) => (a.order || 99) - (b.order || 99));
-      renderBottomNav();
-      if (activeTab === "CustomMenu") renderCustomMenuContent();
+  });
+  let lb=Date.now();
+  uRMsg=onValue(query(ref(db,`room_messages/${r.id}`),limitToLast(60)), s=>{
+    const ar=$("rMsgs"); ar.innerHTML="";
+    Object.entries(s.val()||{}).forEach(([id,m])=>{
+      if(m.type==="buzz"&&m.time>lb){ lb=m.time; buzz(); }
+      ar.appendChild(msgEl(m,id,r.id,true));
     });
+    ar.scrollTop=ar.scrollHeight;
+  });
+}
 
-    onValue(ref(db, "blocked_words"), (snap) => {
-      customBadWords = Object.values(snap.val() || {}).map((x) => x.word).filter(Boolean);
-    });
+function msgEl(m, mid, rid, allowPm){
+  const d=document.createElement("div"), me=m.uid===user.uid;
+  if(m.type==="buzz"){ d.className="mb bz"; d.textContent=T().bz(m.senderName); return d; }
+  const st=roleInfo(m.uid,m.senderEmail);
+  d.className="mb"+(me?" me":"")+(st.bc?" "+st.bc:"");
+  const sn=document.createElement("div"); sn.className="sn";
+  const ns=document.createElement("span"); ns.style.color=st.col; ns.textContent=`${m.country||""} ${m.senderName}`; sn.appendChild(ns);
+  if(st.bg){ const sp=document.createElement("span"); sp.className="rp "+st.pc; sp.textContent=st.bg; sn.appendChild(sp); }
+  if(allowPm&&!me) sn.onclick=()=>openPm(m.uid,`${m.country||""} ${m.senderName}`);
+  d.appendChild(sn);
 
-    onValue(ref(db, "rooms_online"), (snap) => {
-      const data = snap.val() || {}; onlineCounts = {};
-      Object.keys(data).forEach((rId) => { onlineCounts[rId] = Object.keys(data[rId] || {}).length; });
-      renderDirectory();
-    });
+  const tr=document.createElement("div"); tr.className="tr hidden";
+  const safeT=m.type==="text"?censor(m.text||"").t:"";
+  if(m.type==="audio"&&m.audio){ const a=document.createElement("audio"); a.className="au"; a.controls=true; a.src=m.audio; d.appendChild(a); }
+  else{ const tx=document.createElement("div"); tx.className="mt"; tx.textContent=safeT; d.append(tx,tr); }
 
-    onValue(ref(db, "sponsored_ads"), (snap) => {
-      allAds = Object.entries(snap.val() || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.time || 0) - (a.time || 0));
-      renderAdsPlaza(); renderBanners();
-    });
-
-    setInterval(() => { bannerIndex++; renderBanners(); }, 7000);
+  const ft=document.createElement("div"); ft.className="mf";
+  const tm=document.createElement("span"); tm.className="tm"; tm.textContent=fmtT(m.time);
+  const ac=document.createElement("div");
+  if(m.type==="text"&&safeT){
+    const tb=document.createElement("button"); tb.className="mn"; tb.textContent=T().trb;
+    tb.onclick=async()=>{ tr.textContent="..."; tr.classList.remove("hidden"); try{ const rs=await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(lang)}&dt=t&q=${encodeURIComponent(safeT)}`); const j=await rs.json(); tr.textContent=(j[0]||[]).map(x=>x[0]).join("")||safeT; }catch{ tr.textContent="⚠️"; } };
+    ac.appendChild(tb);
   }
-
-  function renderBottomNav() {
-    const t = T(), nav = $("bottomNav"); nav.innerHTML = "";
-    [{ key: "Rooms", icon: "🌐", label: t.rooms }, { key: "Private", icon: "💬", label: t.priv }, { key: "Ads", icon: "📢", label: t.ads }].forEach((item) => {
-      const b = document.createElement("button"); b.className = "nav-item" + (activeTab === item.key ? " active" : "");
-      b.innerHTML = `<span>${item.icon}</span>`; b.append(document.createTextNode(item.label));
-      b.onclick = () => switchTab(item.key); nav.appendChild(b);
-    });
-    uiCustomMenus.forEach((m) => {
-      const b = document.createElement("button"); b.className = "nav-item" + (activeTab === "CustomMenu" && activeCustomMenuId === m.id ? " active" : "");
-      const sp = document.createElement("span"); sp.textContent = m.icon || "📌";
-      b.append(sp, document.createTextNode(m.title));
-      b.onclick = () => { activeCustomMenuId = m.id; switchTab("CustomMenu"); }; nav.appendChild(b);
-    });
+  const mm=myMod();
+  if(rid&&mm.b&&mid){ const db2=document.createElement("button"); db2.className="mn"; db2.style.color="var(--r)"; db2.textContent="🗑️"; db2.onclick=()=>remove(ref(db,`room_messages/${rid}/${mid}`)); ac.appendChild(db2); }
+  if(!me&&st.k==="u"&&mm.m&&m.uid){ const mb=document.createElement("button"); mb.className="mn"; mb.style.color="#374151"; mb.textContent="🔇"; mb.onclick=async()=>{ if(confirm("كتم العضو؟")){ await update(ref(db,"users/"+m.uid),{mutedChat:true,mutedMic:true}); alert("تم الكتم 🔇"); } }; ac.appendChild(mb); }
+  if(!me){
+    const rb=document.createElement("button"); rb.className="mn"; rb.style.color="var(--r)"; rb.textContent=T().rp;
+    rb.onclick=async()=>{ if(!confirm("إرسال بلاغ للإدارة؟"))return; await push(ref(db,"reports"),{reporterUid:user.uid,reporterName:prof.name,targetUid:m.uid||"",targetName:m.senderName||"",roomId:rid||"private",msgId:mid||"",msgType:m.type||"text",text:m.text||"",audio:m.audio||"",time:Date.now()}); alert(T().rpd); };
+    ac.appendChild(rb);
   }
+  ft.append(tm,ac); d.appendChild(ft); return d;
+}
 
-  function switchTab(tabKey) {
-    activeTab = tabKey;
-    ["Rooms", "Private", "Ads", "CustomMenu"].forEach((k) => $("tab" + k).classList.toggle("hidden", k !== tabKey));
-    if (tabKey === "CustomMenu") renderCustomMenuContent();
-    renderBottomNav();
-  }
+async function leaveRoom(){
+  if(mr&&mr.state==="recording"){recC=true;mr.stop();}
+  if(uRMsg){uRMsg();uRMsg=null;} if(uROn){uROn();uROn=null;}
+  if(onRef){try{await remove(onRef);}catch{} onRef=null;}
+  curRoom=null; $("roomScreen").classList.add("hidden");
+}
+$("lvRoom").onclick=leaveRoom; $("rOnBtn").onclick=()=>$("onMod").classList.remove("hidden"); $("clOn").onclick=()=>$("onMod").classList.add("hidden");
+const sendR = p => curRoom && push(ref(db,`room_messages/${curRoom}`),{uid:user.uid,senderEmail:user.email,senderName:prof.name,country:prof.country||"🌍",time:Date.now(),...p});
+$("rSnd").onclick=async()=>{ if(prof.mutedChat){alert(T().mc);return;} const r=$("rIn").value.trim(); if(!r)return; $("rIn").value=""; const ok=await checkOut(r,"room:"+curRoom); if(ok) await sendR({type:"text",text:ok}); };
+$("rIn").onkeydown=e=>{ if(e.key==="Enter") $("rSnd").click(); };
+$("rBuzz").onclick=()=>{ if(!prof.mutedChat) sendR({type:"buzz"}); };
 
-  function renderCustomMenuContent() {
-    const box = $("tabCustomMenu"); box.innerHTML = "";
-    const m = uiCustomMenus.find((x) => x.id === activeCustomMenuId);
-    if (!m) { switchTab("Rooms"); return; }
-    const card = document.createElement("div"); card.className = "custom-page-card";
-    const imgUrl = safeUrl(m.img), linkUrl = safeUrl(m.link);
-    card.innerHTML = `${imgUrl ? `<img src="${imgUrl}" style="margin-bottom:10px;" />` : ""}<h3 class="ad-card-title" style="font-size:18px;"></h3><div class="ad-card-desc"></div>${linkUrl ? `<button class="btn btn-primary" style="margin-top:8px;">🔗 Open</button>` : ""}`;
-    card.querySelector("h3").textContent = `${m.icon || "📌"} ${m.title}`;
-    card.querySelector(".ad-card-desc").textContent = m.content || "";
-    if (linkUrl) card.querySelector("button").onclick = () => window.open(linkUrl, "_blank");
-    box.appendChild(card);
-  }
+function openPm(uid, nm){
+  pmTarget={uid,nm}; curPm=[user.uid,uid].sort().join("_");
+  $("pTitle").textContent="💬 "+nm; $("pmScreen").classList.remove("hidden"); $("pMsgs").innerHTML=""; drawMute();
+  let lb=Date.now(); if(uPMsg) uPMsg();
+  uPMsg=onValue(query(ref(db,`private_chats/${curPm}`),limitToLast(60)), s=>{
+    const ar=$("pMsgs"); ar.innerHTML="";
+    Object.entries(s.val()||{}).forEach(([id,m])=>{ if(m.type==="buzz"&&m.time>lb){lb=m.time;buzz();} ar.appendChild(msgEl(m,id,null,false)); });
+    ar.scrollTop=ar.scrollHeight;
+  });
+}
+function closePm(){ if(mr&&mr.state==="recording"){recC=true;mr.stop();} if(uPMsg){uPMsg();uPMsg=null;} curPm=null; $("pmScreen").classList.add("hidden"); }
+$("clPm").onclick=closePm;
+async function sendP(p){
+  if(!curPm||!pmTarget)return; const now=Date.now();
+  await push(ref(db,`private_chats/${curPm}`),{uid:user.uid,senderEmail:user.email,senderName:prof.name,country:prof.country||"🌍",time:now,...p});
+  const pv=p.type==="audio"?"🎤 Voice":(p.type==="buzz"?"🔔 BUZZ!!":p.text);
+  await set(ref(db,`user_inboxes/${user.uid}/${curPm}`),{withUid:pmTarget.uid,withName:pmTarget.nm,lastMsg:pv,time:now});
+  await set(ref(db,`user_inboxes/${pmTarget.uid}/${curPm}`),{withUid:user.uid,withName:`${prof.country||""} ${prof.name}`,lastMsg:pv,time:now});
+}
+$("pSnd").onclick=async()=>{ if(prof.mutedChat){alert(T().mc);return;} const r=$("pIn").value.trim(); if(!r)return; $("pIn").value=""; const ok=await checkOut(r,"private"); if(ok) await sendP({type:"text",text:ok}); };
+$("pIn").onkeydown=e=>{ if(e.key==="Enter") $("pSnd").click(); };
+$("pBuzz").onclick=()=>{ if(!prof.mutedChat) sendP({type:"buzz"}); };
 
-  function renderCategories() {
-    const bar = $("catBar"); bar.innerHTML = "";
-    uiCategories.forEach((cat) => {
-      const btn = document.createElement("button"); btn.className = "cat-btn" + (cat.id === activeCatId ? " active" : "");
-      btn.textContent = `${cat.icon || ""} ${cat.name}`;
-      btn.onclick = () => { activeCatId = cat.id; activeSubId = null; renderCategories(); renderDirectory(); };
-      bar.appendChild(btn);
-    });
-  }
-
-  function renderDirectory() {
-    const list = $("roomsList"), backBar = $("subBackBar"); list.innerHTML = "";
-    if (!activeCatId) return;
-    const subs = uiSubcategories.filter((s) => s.catId === activeCatId);
-
-    if (subs.length > 0 && !activeSubId) {
-      backBar.classList.add("hidden");
-      subs.forEach((sub) => {
-        const subRooms = allRooms.filter((r) => r.subId === sub.id);
-        const totalOnline = subRooms.reduce((sum, r) => sum + (onlineCounts[r.id] || 0), 0);
-        const card = document.createElement("div"); card.className = "room-card country-card";
-        card.innerHTML = `<div class="room-left"><div class="room-icon"></div><div><div class="room-name"></div><div class="room-desc"></div></div></div><div class="online-pill">🟢 ${totalOnline} • ${subRooms.length} 💬</div>`;
-        card.querySelector(".room-icon").textContent = sub.icon || "🏳️";
-        card.querySelector(".room-name").textContent = sub.name;
-        card.querySelector(".room-desc").textContent = "اضغط لعرض الغرف";
-        card.onclick = () => { activeSubId = sub.id; renderDirectory(); };
-        list.appendChild(card);
-      });
-      allRooms.filter((r) => r.catId === activeCatId && !r.subId).forEach((room) => list.appendChild(buildRoomCard(room)));
-      return;
-    }
-
-    let targetRooms = [];
-    if (activeSubId) {
-      const subObj = subs.find((s) => s.id === activeSubId);
-      backBar.classList.remove("hidden");
-      backBar.textContent = `${T().backToCountries} (${subObj ? (subObj.icon || "") + " " + subObj.name : ""})`;
-      backBar.onclick = () => { activeSubId = null; renderDirectory(); };
-      targetRooms = allRooms.filter((r) => r.subId === activeSubId);
-    } else {
-      backBar.classList.add("hidden");
-      targetRooms = allRooms.filter((r) => r.catId === activeCatId);
-    }
-
-    if (!targetRooms.length) { list.innerHTML = '<p style="text-align:center; color:var(--muted); margin-top:25px;">لا توجد غرف هنا حالياً</p>'; return; }
-    targetRooms.forEach((room) => list.appendChild(buildRoomCard(room)));
-  }
-
-  function buildRoomCard(room) {
-    const card = document.createElement("div"); card.className = "room-card";
-    card.innerHTML = `<div class="room-left"><div class="room-icon"></div><div><div class="room-name"></div><div class="room-desc"></div></div></div><div class="online-pill">🟢 ${onlineCounts[room.id] || 0}</div>`;
-    card.querySelector(".room-icon").textContent = room.icon || "💬";
-    card.querySelector(".room-name").textContent = room.name;
-    card.querySelector(".room-desc").textContent = room.desc || "";
-    card.onclick = () => enterRoom(room);
-    return card;
-  }
-
-  $("advertiseWithUsBtn").onclick = () => {
-    const wa = (appSettings.whatsapp || "962799033446").replace(/\D/g, "");
-    window.open(`https://wa.me/${wa}?text=${encodeURIComponent("مرحباً، أرغب بحجز إعلان ممول")}`, "_blank");
-  };
-
-  function renderBanners() {
-    const banners = allAds.filter((a) => a.place === "banner" || a.place === "both");
-    ["topBannerSlot", "roomBannerSlot"].forEach((slotId) => {
-      const slot = $(slotId); slot.innerHTML = "";
-      if (!banners.length) return;
-      const ad = banners[bannerIndex % banners.length];
-      const div = document.createElement("div"); div.className = "ad-banner";
-      div.innerHTML = `<span class="ad-tag">${T().adTag}</span><span class="ad-banner-text"></span><span>⬅️</span>`;
-      div.querySelector(".ad-banner-text").textContent = `${ad.title} — ${ad.desc}`;
-      div.onclick = () => { const l = safeUrl(ad.link); if (l) window.open(l, "_blank"); else switchTab("Ads"); };
-      slot.appendChild(div);
-    });
-  }
-
-  function renderAdsPlaza() {
-    const t = T(), box = $("adsPlazaList"); box.innerHTML = "";
-    const plazaAds = allAds.filter((a) => a.place === "plaza" || a.place === "both");
-    if (!plazaAds.length) { box.innerHTML = `<p style="text-align:center; color:var(--muted); margin-top:30px;">${t.noAds}</p>`; return; }
-    plazaAds.forEach((ad) => {
-      const card = document.createElement("div"); card.className = "ad-card";
-      const imgUrl = safeUrl(ad.img), linkUrl = safeUrl(ad.link);
-      card.innerHTML = `${imgUrl ? `<img src="${imgUrl}" />` : ""}<div class="ad-card-body"><span class="ad-tag">${t.adTag} ✨</span><div class="ad-card-title"></div><div class="ad-card-desc"></div>${linkUrl ? `<button class="btn btn-primary" style="padding:9px; font-size:13px;">${t.visitAd}</button>` : ""}</div>`;
-      card.querySelector(".ad-card-title").textContent = ad.title;
-      card.querySelector(".ad-card-desc").textContent = ad.desc;
-      if (linkUrl) card.querySelector("button").onclick = () => window.open(linkUrl, "_blank");
-      box.appendChild(card);
-    });
-  }
-
-  function startInboxListener(uid) {
-    unsubInbox = onValue(ref(db, "user_inboxes/" + uid), (snap) => {
-      const list = $("privateList"); list.innerHTML = "";
-      const data = snap.val();
-      if (!data) { list.innerHTML = `<p style="text-align:center; color:var(--muted); margin-top:30px;">${T().noPm}</p>`; return; }
-      Object.values(data).sort((a, b) => (b.time || 0) - (a.time || 0)).forEach((item) => {
-        const card = document.createElement("div"); card.className = "room-card";
-        card.innerHTML = `<div class="room-left"><div class="room-icon">💬</div><div><div class="room-name"></div><div class="room-desc"></div></div></div><div style="font-size:11px; color:var(--muted);">${formatTime(item.time)}</div>`;
-        card.querySelector(".room-name").textContent = item.withName;
-        card.querySelector(".room-desc").textContent = censorProfanity(item.lastMsg).text;
-        card.onclick = () => openPrivateChat(item.withUid, item.withName);
-        list.appendChild(card);
-      });
-    });
-  }
-
-  // ==================== الغرف والرسائل ====================
-  function enterRoom(room) {
-    currentRoomId = room.id;
-    $("roomTitle").textContent = `${room.icon || "💬"} ${room.name}`;
-    $("roomScreen").classList.remove("hidden"); $("roomMessages").innerHTML = "";
-    updateMuteUI();
-
-    currentOnlineRef = ref(db, `rooms_online/${room.id}/${currentUser.uid}`);
-    set(currentOnlineRef, { uid: currentUser.uid, name: currentProfile.name, country: currentProfile.country || "🌍" });
-    onDisconnect(currentOnlineRef).remove();
-
-    unsubRoomOnline = onValue(ref(db, `rooms_online/${room.id}`), (snap) => {
-      const users = Object.values(snap.val() || {});
-      $("roomOnlineBtn").textContent = `👥 ${users.length}`;
-      const uList = $("onlineUsersList"); uList.innerHTML = "";
-      users.forEach((u) => {
-        const row = document.createElement("div"); row.className = "user-row";
-        const left = document.createElement("span"); left.style.fontWeight = "700";
-        left.textContent = `${u.country || ""} ${u.name}${u.uid === currentUser.uid ? " " + T().you : ""}`;
-        row.appendChild(left);
-        if (u.uid !== currentUser.uid) {
-          const b = document.createElement("button"); b.className = "icon-btn"; b.style.background = "var(--primary)"; b.textContent = T().pmBtn;
-          b.onclick = () => { $("onlineModal").classList.add("hidden"); openPrivateChat(u.uid, `${u.country || ""} ${u.name}`); };
-          row.appendChild(b);
-        }
-        uList.appendChild(row);
-      });
-    });
-
-    let lastBuzz = Date.now();
-    unsubRoomMsgs = onValue(query(ref(db, `room_messages/${room.id}`), limitToLast(60)), (snap) => {
-      const area = $("roomMessages"); area.innerHTML = "";
-      Object.entries(snap.val() || {}).forEach(([msgId, msg]) => {
-        if (msg.type === "buzz" && msg.time > lastBuzz) { lastBuzz = msg.time; playBuzzEffect(); }
-        area.appendChild(buildMessageEl(msg, msgId, room.id, true));
-      });
-      area.scrollTop = area.scrollHeight;
-    });
-  }
-
-  function buildMessageEl(msg, msgId, roomIdOrNull, allowPm) {
-    const div = document.createElement("div");
-    const isMe = msg.uid === currentUser.uid;
-    if (msg.type === "buzz") { div.className = "msg-bubble buzz"; div.textContent = T().buzzText(msg.senderName); return div; }
-
-    div.className = "msg-bubble" + (isMe ? " me" : "");
-    const sender = document.createElement("div"); sender.className = "msg-sender";
-    sender.textContent = `${msg.country || ""} ${msg.senderName}`;
-    if (allowPm && !isMe) sender.onclick = () => openPrivateChat(msg.uid, `${msg.country || ""} ${msg.senderName}`);
-    div.appendChild(sender);
-
-    const transBox = document.createElement("div"); transBox.className = "msg-translated hidden";
-    const safeDisplayText = msg.type === "text" ? censorProfanity(msg.text || "").text : "";
-
-    if (msg.type === "audio" && msg.audio) {
-      const audio = document.createElement("audio"); audio.className = "msg-audio"; audio.controls = true; audio.src = msg.audio;
-      div.appendChild(audio);
-    } else {
-      const txt = document.createElement("div"); txt.className = "msg-text"; txt.textContent = safeDisplayText;
-      div.append(txt, transBox);
-    }
-
-    const foot = document.createElement("div"); foot.className = "msg-footer";
-    const time = document.createElement("span"); time.className = "msg-time"; time.textContent = formatTime(msg.time);
-    const actions = document.createElement("div");
-    if (msg.type === "text" && safeDisplayText) {
-      const tBtn = document.createElement("button"); tBtn.className = "mini-btn"; tBtn.textContent = T().translate;
-      tBtn.onclick = () => translateMessage(safeDisplayText, transBox);
-      actions.appendChild(tBtn);
-    }
-    if (!isMe) {
-      const rBtn = document.createElement("button"); rBtn.className = "mini-btn"; rBtn.style.color = "var(--danger)"; rBtn.textContent = T().report;
-      rBtn.onclick = async () => {
-        if (!confirm("إرسال بلاغ عن هذه الرسالة للإدارة والمراقبين؟")) return;
-        await push(ref(db, "reports"), {
-          reporterUid: currentUser.uid, reporterName: currentProfile.name,
-          targetUid: msg.uid || "", targetName: msg.senderName || "عضو",
-          roomId: roomIdOrNull || "private", msgId: msgId || "",
-          msgType: msg.type || "text", text: msg.text || "", audio: msg.audio || "", time: Date.now()
-        });
-        alert(T().reported);
+// 9) المايك
+async function rec(m){
+  if(prof.mutedMic){alert(T().mm);return;} if(mr&&mr.state==="recording")return;
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:true}); recC=false; chunks=[]; vTxt="";
+    try{ const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(SR){ sr=new SR(); sr.lang=(LANGS.find(x=>x.c===lang)||LANGS[0]).s; sr.continuous=true; sr.interimResults=true; sr.onresult=e=>{ let t=""; for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+" "; vTxt=t.trim(); }; sr.start(); } }catch{}
+    const op=MediaRecorder.isTypeSupported("audio/webm;codecs=opus")?{mimeType:"audio/webm;codecs=opus",audioBitsPerSecond:16000}:{audioBitsPerSecond:16000};
+    try{mr=new MediaRecorder(st,op);}catch{mr=new MediaRecorder(st);}
+    mr.ondataavailable=e=>{if(e.data.size>0)chunks.push(e.data);};
+    mr.onstop=()=>{
+      try{if(sr){sr.stop();sr=null;}}catch{} st.getTracks().forEach(t=>t.stop()); clearInterval(recT);
+      $(m+"Rec").classList.add("hidden"); $(m+"Mic").classList.remove("rec");
+      if(recC||!chunks.length)return;
+      const rd=new FileReader();
+      rd.onloadend=async()=>{
+        if(rd.result.length>450000)return;
+        if(vTxt){ const c=hasContact(vTxt); if(c){await violate("contact_voice","🎤 "+vTxt,m);return;} if(censor(vTxt).f){await violate("bad_word_voice","🎤 "+vTxt,m);return;} }
+        if(m==="r") sendR({type:"audio",audio:rd.result}); else sendP({type:"audio",audio:rd.result});
       };
-      actions.appendChild(rBtn);
-    }
-    foot.append(time, actions); div.appendChild(foot);
-    return div;
-  }
+      rd.readAsDataURL(new Blob(chunks,{type:mr.mimeType||"audio/webm"}));
+    };
+    mr.start(); recS=0; $(m+"Time").textContent="0:00"; $(m+"Rec").classList.remove("hidden"); $(m+"Mic").classList.add("rec");
+    recT=setInterval(()=>{ recS++; $(m+"Time").textContent=`0:${recS<10?"0":""}${recS}`; if(recS>=15)mr.stop(); },1000);
+  }catch{ alert(T().me); }
+}
+$("rMic").onclick=()=>rec("r"); $("rStp").onclick=()=>mr&&mr.stop(); $("rCan").onclick=()=>{recC=true;mr&&mr.stop();};
+$("pMic").onclick=()=>rec("p"); $("pStp").onclick=()=>mr&&mr.stop(); $("pCan").onclick=()=>{recC=true;mr&&mr.stop();};
 
-  async function leaveRoom() {
-    if (mediaRecorder && mediaRecorder.state === "recording") { recCancelled = true; mediaRecorder.stop(); }
-    if (unsubRoomMsgs) { unsubRoomMsgs(); unsubRoomMsgs = null; }
-    if (unsubRoomOnline) { unsubRoomOnline(); unsubRoomOnline = null; }
-    if (currentOnlineRef) { try { await remove(currentOnlineRef); } catch {} currentOnlineRef = null; }
-    currentRoomId = null; $("roomScreen").classList.add("hidden");
-  }
-  $("leaveRoomBtn").onclick = leaveRoom;
-  $("roomOnlineBtn").onclick = () => $("onlineModal").classList.remove("hidden");
-  $("closeOnlineModal").onclick = () => $("onlineModal").classList.add("hidden");
-
-  async function sendRoomMessage(payload) {
-    if (!currentRoomId) return;
-    await push(ref(db, `room_messages/${currentRoomId}`), {
-      uid: currentUser.uid, senderName: currentProfile.name, country: currentProfile.country || "🌍", time: Date.now(), ...payload
-    });
-  }
-
-  $("roomSendBtn").onclick = async () => {
-    if (currentProfile.mutedChat) { alert(T().mutedChatMsg); return; }
-    const raw = $("roomInput").value.trim(); if (!raw) return;
-    $("roomInput").value = "";
-    const finalText = await processOutgoingText(raw, "room:" + currentRoomId);
-    if (finalText) await sendRoomMessage({ type: "text", text: finalText });
-  };
-  $("roomInput").onkeydown = (e) => { if (e.key === "Enter") $("roomSendBtn").click(); };
-  $("roomBuzzBtn").onclick = () => { if (!currentProfile.mutedChat) sendRoomMessage({ type: "buzz" }); };
-
-  // ==================== المحادثة الخاصة ====================
-  function openPrivateChat(otherUid, otherName) {
-    currentPmTarget = { uid: otherUid, name: otherName };
-    currentPmChatId = [currentUser.uid, otherUid].sort().join("_");
-    $("pmTitle").textContent = "💬 " + otherName;
-    $("pmScreen").classList.remove("hidden"); $("pmMessages").innerHTML = "";
-    updateMuteUI();
-
-    let lastPmBuzz = Date.now();
-    if (unsubPmMsgs) unsubPmMsgs();
-    unsubPmMsgs = onValue(query(ref(db, `private_chats/${currentPmChatId}`), limitToLast(60)), (snap) => {
-      const area = $("pmMessages"); area.innerHTML = "";
-      Object.entries(snap.val() || {}).forEach(([msgId, msg]) => {
-        if (msg.type === "buzz" && msg.time > lastPmBuzz) { lastPmBuzz = msg.time; playBuzzEffect(); }
-        area.appendChild(buildMessageEl(msg, msgId, null, false));
-      });
-      area.scrollTop = area.scrollHeight;
-    });
-  }
-
-  function closePrivateChat() {
-    if (mediaRecorder && mediaRecorder.state === "recording") { recCancelled = true; mediaRecorder.stop(); }
-    if (unsubPmMsgs) { unsubPmMsgs(); unsubPmMsgs = null; }
-    currentPmChatId = null; $("pmScreen").classList.add("hidden");
-  }
-  $("closePmBtn").onclick = closePrivateChat;
-
-  async function sendPmMessage(payload) {
-    if (!currentPmChatId || !currentPmTarget) return;
-    const now = Date.now();
-    await push(ref(db, `private_chats/${currentPmChatId}`), {
-      uid: currentUser.uid, senderName: currentProfile.name, country: currentProfile.country || "🌍", time: now, ...payload
-    });
-    const preview = payload.type === "audio" ? "🎤 Voice" : (payload.type === "buzz" ? "🔔 BUZZ!!" : payload.text);
-    await set(ref(db, `user_inboxes/${currentUser.uid}/${currentPmChatId}`), { withUid: currentPmTarget.uid, withName: currentPmTarget.name, lastMsg: preview, time: now });
-    await set(ref(db, `user_inboxes/${currentPmTarget.uid}/${currentPmChatId}`), { withUid: currentUser.uid, withName: `${currentProfile.country || ""} ${currentProfile.name}`, lastMsg: preview, time: now });
-  }
-
-  $("pmSendBtn").onclick = async () => {
-    if (currentProfile.mutedChat) { alert(T().mutedChatMsg); return; }
-    const raw = $("pmInput").value.trim(); if (!raw) return;
-    $("pmInput").value = "";
-    const finalText = await processOutgoingText(raw, "private");
-    if (finalText) await sendPmMessage({ type: "text", text: finalText });
-  };
-  $("pmInput").onkeydown = (e) => { if (e.key === "Enter") $("pmSendBtn").click(); };
-  $("pmBuzzBtn").onclick = () => { if (!currentProfile.mutedChat) sendPmMessage({ type: "buzz" }); };
-
-  // ==================== المايك وفحص الصوت ====================
-  async function startRecording(mode) {
-    if (currentProfile.mutedMic) { alert(T().mutedMicMsg); return; }
-    if (mediaRecorder && mediaRecorder.state === "recording") return;
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      recCancelled = false; audioChunks = []; liveVoiceTranscript = "";
-
-      try {
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (SR) {
-          speechRec = new SR();
-          const langMeta = WORLD_LANGS.find((l) => l.code === currentLang) || WORLD_LANGS[0];
-          speechRec.lang = langMeta.speech || "ar-JO";
-          speechRec.continuous = true; speechRec.interimResults = true;
-          speechRec.onresult = (ev) => {
-            let txt = ""; for (let i = 0; i < ev.results.length; i++) txt += ev.results[i][0].transcript + " ";
-            liveVoiceTranscript = txt.trim();
-          };
-          speechRec.start();
-        }
-      } catch {}
-
-      const opts = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
-        ? { mimeType: "audio/webm;codecs=opus", audioBitsPerSecond: 16000 } : { audioBitsPerSecond: 16000 };
-      try { mediaRecorder = new MediaRecorder(stream, opts); } catch { mediaRecorder = new MediaRecorder(stream); }
-
-      mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
-      mediaRecorder.onstop = () => {
-        try { if (speechRec) { speechRec.stop(); speechRec = null; } } catch {}
-        stream.getTracks().forEach((tr) => tr.stop());
-        clearInterval(recTimerId);
-        $(mode + "RecBar").classList.add("hidden");
-        $(mode + "MicBtn").classList.remove("recording");
-        if (recCancelled || !audioChunks.length) return;
-
-        const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
-        const reader = new FileReader();
-        reader.onloadend = async () => {
-          if (reader.result.length > 450000) return;
-          const whereLbl = mode === "room" ? ("room:" + currentRoomId) : "private";
-          const safe = await checkVoiceSafety(reader.result, liveVoiceTranscript, whereLbl);
-          if (!safe) return;
-          if (mode === "room") sendRoomMessage({ type: "audio", audio: reader.result });
-          else sendPmMessage({ type: "audio", audio: reader.result });
-        };
-        reader.readAsDataURL(blob);
-      };
-
-      mediaRecorder.start();
-      recSeconds = 0;
-      $(mode + "RecTimer").textContent = "0:00";
-      $(mode + "RecBar").classList.remove("hidden");
-      $(mode + "MicBtn").classList.add("recording");
-      recTimerId = setInterval(() => {
-        recSeconds++;
-        $(mode + "RecTimer").textContent = `0:${recSeconds < 10 ? "0" : ""}${recSeconds}`;
-        if (recSeconds >= 15) mediaRecorder.stop();
-      }, 1000);
-    } catch { alert(T().micErr); }
-  }
-
-  $("roomMicBtn").onclick = () => startRecording("room");
-  $("roomStopRec").onclick = () => mediaRecorder && mediaRecorder.stop();
-  $("roomCancelRec").onclick = () => { recCancelled = true; if (mediaRecorder) mediaRecorder.stop(); };
-  $("pmMicBtn").onclick = () => startRecording("pm");
-  $("pmStopRec").onclick = () => mediaRecorder && mediaRecorder.stop();
-  $("pmCancelRec").onclick = () => { recCancelled = true; if (mediaRecorder) mediaRecorder.stop(); };
-
-  loadWorldProfanityLists();
-  populateLangSelectors();
-  setLanguage(currentLang);
+initProfanity(); setLang(lang);
 </script>
 </body>
 </html>
