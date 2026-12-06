@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <meta name="theme-color" content="#1e0a3c" />
+  <title>👑 تطبيق الإدارة والمشرفين</title>
+  <style>
+    :root{--p:#2d0b5a;--a:#6d28d9;--g:#f59e0b;--bg:#f1eff7;--r:#dc2626;--b:#2563eb;--ok:#16a34a;--m:#6b7280}
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif}
+    body{margin:0;background:var(--bg);color:#1f2937;height:100dvh;overflow:hidden}
+    .hidden{display:none!important}
+    #logS{height:100dvh;display:flex;justify-content:center;align-items:center;padding:20px;background:linear-gradient(155deg,#1a0636,#4c1d95)}
+    .lc{background:#fff;width:100%;max-width:380px;border-radius:18px;padding:22px;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+    .in{width:100%;padding:10px 12px;margin-bottom:8px;border:1.5px solid #d8d4e8;border-radius:10px;font-size:14px;outline:none;background:#faf9fc}
+    .btn{width:100%;padding:10px;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer}
+    .bp{background:var(--a);color:#fff}.bg{background:var(--g);color:#1f1400}.br{background:var(--r);color:#fff}.bo{background:var(--ok);color:#fff}.bd{background:#374151;color:#fff}
+    .sm{width:auto;padding:5px 9px;font-size:11px;border-radius:8px}
+    #admA{height:100dvh;display:flex;flex-direction:column}
+    .top{background:linear-gradient(90deg,var(--p),var(--a));color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
+    .cnt{flex:1;overflow-y:auto;padding:12px}
+    .cd{background:#fff;border-radius:14px;padding:13px;margin-bottom:11px;box-shadow:0 2px 9px rgba(0,0,0,.06)}
+    .cd h3{margin:0 0 10px;color:var(--p);font-size:15px;border-bottom:1px solid #eee;padding-bottom:6px}
+    .rw{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f1eef8;font-size:13px}
+    .rw:last-child{border:none}
+    .tl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .wt{background:#fee2e2;color:#991b1b;padding:4px 9px;border-radius:16px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px}
+    .wt button{background:0;border:none;color:#991b1b;font-weight:900;cursor:pointer}
+    .bdg{padding:2px 7px;border-radius:10px;font-size:10px;font-weight:800;display:inline-block}
+    .bsup{background:#fee2e2;color:var(--r)}.bmod{background:#dbeafe;color:var(--b)}.bok{background:#dcfce7;color:#166534}.bwn{background:#fef3c7;color:#92400e}
+    .nav{background:#fff;border-top:1px solid #e2deee;display:flex;padding:5px 2px;overflow-x:auto}
+    .ni{flex:1 0 56px;background:0;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:700;color:var(--m);cursor:pointer;padding:4px}
+    .ni.active{color:var(--a)}.ni span{font-size:18px}
+    .sg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:11px}
+    .sb{background:#fff;padding:8px 4px;border-radius:11px;text-align:center}
+    .sn{font-size:18px;font-weight:900;color:var(--a)}.sl{font-size:10px;color:var(--m);font-weight:700}
+    .chk{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;margin-bottom:7px}
+    .vi{background:#fff5f5;border-right:4px solid var(--r);padding:8px;border-radius:8px;margin-bottom:7px;font-size:12px}
+    .ri{background:#fffbeb;border-right:4px solid var(--g);padding:9px;border-radius:8px;margin-bottom:7px;font-size:12px}
+  </style>
+</head>
+<body>
+
+<div id="logS">
+  <div class="lc">
+    <div style="font-size:44px">👑</div>
+    <h2 style="margin:6px 0;color:var(--p)">تطبيق الإدارة والمشرفين</h2>
+    <p style="margin:0 0 12px;font-size:12px;color:var(--m)">المدير العام 👑 • المشرفين 🔴 • المراقبين 🔵</p>
+    <input id="lEm" class="in" type="email" value="loserhaz@gmail.com" placeholder="الإيميل" />
+    <input id="lPw" class="in" type="password" placeholder="كلمة المرور" />
+    <div id="lErr" style="color:var(--r);font-size:12px;font-weight:700;min-height:18px;margin-bottom:6px"></div>
+    <button id="lBtn" class="btn bp">دخول</button>
+  </div>
+</div>
+
+<div id="admA" class="hidden">
+  <div class="top">
+    <div><h3 id="rBan" style="margin:0;font-size:15px">👑 الإدارة</h3><div id="uLbl" style="font-size:11px;opacity:.9"></div></div>
+    <button id="oBtn" class="btn br sm">خروج</button>
+  </div>
+
+  <div class="cnt">
+    <div class="sg">
+      <div class="sb"><div id="stU" class="sn">0</div><div class="sl">الأعضاء</div></div>
+      <div class="sb"><div id="stB" class="sn" style="color:var(--r)">0</div><div class="sl">محظورون</div></div>
+      <div class="sb"><div id="stR" class="sn" style="color:var(--g)">0</div><div class="sl">البلاغات</div></div>
+      <div class="sb"><div id="stV" class="sn" style="color:#ea580c">0</div><div class="sl">المخالفات</div></div>
+    </div>
+
+    <!-- 1. الفريق (أول شاشة تفتح للمدير العام) -->
+    <div id="tStaff" class="hidden">
+      <div class="cd">
+        <h3>🛡️ إضافة مشرف (أحمر 🔴) أو مراقب (أزرق 🔵)</h3>
+        <select id="sSel" class="in"></select>
+        <input id="sEm" class="in" type="email" placeholder="أو اكتب إيميل العضو المسجل..." />
+        <select id="sRole" class="in">
+          <option value="supervisor">🔴 مشرف (لونه أحمر في الدردشة)</option>
+          <option value="moderator">🔵 مراقب (لونه أزرق في الدردشة)</option>
+        </select>
+        <label class="chk"><input id="pMute" type="checkbox" checked /> 🔇 صلاحية كتم الكتابة وسحب المايك</label>
+        <label class="chk"><input id="pBan" type="checkbox" checked /> 🚫 صلاحية حظر الأعضاء وحذف الرسائل</label>
+        <label class="chk"><input id="pAds" type="checkbox" checked /> 📢 صلاحية إضافة وحذف الإعلانات</label>
+        <button id="addSBtn" class="btn bp">حفظ وتعيين في الفريق</button>
+        <div id="sList" style="margin-top:10px"></div>
+      </div>
+      <div class="cd">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 style="margin:0;border:none">🕵️ سجل نشاط الفريق</h3><button id="clLogs" class="btn br sm">مسح</button></div>
+        <div id="logsL"></div>
+      </div>
+    </div>
+
+    <!-- 2. القارات والقوائم -->
+    <div id="tMenus" class="hidden">
+      <div class="cd">
+        <h3>🌍 القارات الـ 6 وجميع الدول</h3>
+        <button id="seedBtn" class="btn bg">حفظ القارات الـ 6 وجميع الدول للتحكم بها 🌍</button>
+      </div>
+      <div class="cd">
+        <h3>⚙️ الإعدادات العامة</h3>
+        <input id="cName" class="in" placeholder="اسم التطبيق" />
+        <input id="cWa" class="in" placeholder="رقم واتساب الإعلانات" />
+        <button id="svCfg" class="btn bp">حفظ الإعدادات</button>
+      </div>
+      <div class="cd">
+        <h3>📂 إضافة قارة أو قسم جديد (مثل VIP)</h3>
+        <input id="ctN" class="in" placeholder="اسم القسم" />
+        <div style="display:flex;gap:6px"><input id="ctI" class="in" placeholder="أيقونة ✨" style="flex:1"/><input id="ctO" class="in" type="number" placeholder="الترتيب" style="flex:1"/></div>
+        <button id="addCt" class="btn bp">إضافة</button>
+        <div id="ctL" style="margin-top:8px"></div>
+      </div>
+      <div class="cd">
+        <h3>📌 قوائم إضافية بالشريط السفلي للمستخدمين</h3>
+        <input id="mT" class="in" placeholder="اسم القائمة (مثال: القوانين)" />
+        <input id="mI" class="in" placeholder="أيقونة 📜" />
+        <textarea id="mC" class="in" rows="2" placeholder="المحتوى..."></textarea>
+        <input id="mL" class="in" placeholder="رابط خارجي (اختياري)" />
+        <button id="addM" class="btn bg">إضافة القائمة</button>
+        <div id="mList" style="margin-top:8px"></div>
+      </div>
+    </div>
+
+    <!-- 3. الدول والغرف -->
+    <div id="tRooms" class="hidden">
+      <div id="crCard" class="cd">
+        <h3>🏳️ إضافة غرفة دولة داخل أي قارة</h3>
+        <select id="rCat" class="in"></select>
+        <input id="rNm" class="in" placeholder="اسم الدولة أو الغرفة" />
+        <div style="display:flex;gap:6px"><input id="rIc" class="in" placeholder="العلم 🇯🇴" style="flex:1"/><input id="rCd" class="in" placeholder="الرمز للترجمة (JO)" style="flex:1"/></div>
+        <button id="addRm" class="btn bp">إضافة الغرفة</button>
+        <div id="rmL" style="margin-top:8px;max-height:200px;overflow-y:auto"></div>
+      </div>
+      <div class="cd">
+        <h3>👁️ مراقبة وحذف رسائل الغرف</h3>
+        <select id="monSel" class="in"></select>
+        <div id="monL" style="max-height:300px;overflow-y:auto"></div>
+      </div>
+    </div>
+
+    <!-- 4. الحماية والبلاغات -->
+    <div id="tMod" class="hidden">
+      <div class="cd"><h3>🚩 البلاغات الواردة (نص + صوت 🎤)</h3><div id="repL"></div></div>
+      <div id="supMod" class="cd">
+        <h3>🤬 كلمات إضافية للحجب (-> ****)</h3>
+        <input id="mxW" class="in" type="number" value="3" placeholder="عدد التنبيهات قبل الحظر" />
+        <label class="chk"><input id="banBw" type="checkbox" checked /> احتساب الكلمات البذيئة ضمن الـ 3 تنبيهات</label>
+        <button id="svMod" class="btn bp" style="margin-bottom:10px">حفظ القواعد</button>
+        <input id="bwIn" class="in" placeholder="أضف كلمات مفصولة بفاصلة..." />
+        <button id="addBw" class="btn br">إضافة للحجب</button>
+        <div id="bwL" class="tl"></div>
+      </div>
+      <div class="cd">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 style="margin:0;border:none">🚨 سجل المخالفات</h3><button id="clVi" class="btn br sm hidden">مسح</button></div>
+        <div id="viL"></div>
+      </div>
+    </div>
+
+    <!-- 5. الأعضاء -->
+    <div id="tUsers" class="hidden">
+      <div class="cd"><h3>👥 إدارة الأعضاء (كتم / مايك / حظر)</h3><input id="uSr" class="in" placeholder="ابحث بالاسم أو الإيميل..." /><div id="uL"></div></div>
+    </div>
+
+    <!-- 6. الإعلانات -->
+    <div id="tAds" class="hidden">
+      <div class="cd">
+        <h3>📢 الإعلانات الممولة</h3>
+        <input id="adT" class="in" placeholder="عنوان الإعلان" />
+        <textarea id="adD" class="in" rows="2" placeholder="التفاصيل..."></textarea>
+        <input id="adI" class="in" placeholder="رابط صورة (اختياري)" />
+        <input id="adL" class="in" placeholder="رابط واتساب أو موقع" />
+        <select id="adP" class="in"><option value="both">الساحة + الشريط العلوي</option><option value="plaza">الساحة فقط</option><option value="banner">الشريط العلوي فقط</option></select>
+        <button id="addAd" class="btn bg">نشر الإعلان</button>
+        <div id="adList" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </div>
+  <div id="bNav" class="nav"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, set, push, onValue, remove, update, get, query, limitToLast } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const SUPER = "loserhaz@gmail.com";
+const app = initializeApp({
+  apiKey: "AIzaSyAy5JXByESDQ-CftjUqiNSvWh8Zy0fNMDM",
+  authDomain: "worldchat-36bfc.firebaseapp.com",
+  databaseURL: "https://worldchat-36bfc-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "worldchat-36bfc",
+  storageBucket: "worldchat-36bfc.firebasestorage.app",
+  messagingSenderId: "929273712718",
+  appId: "1:929273712718:web:a61cdb81e68c2dfa9a731f"
+});
+const auth = getAuth(app), db = getDatabase(app), $ = id => document.getElementById(id);
+let me=null, isSupAdm=false, perms={m:0,b:0,a:0,r:""}, staff={}, cats=[], rms=[], users=[], uMon=null;
+
+const logAct = (ac, dt) => push(ref(db,"staff_logs"),{actorEmail:me.email,actorRole:isSupAdm?"👑 المدير":(perms.r==="supervisor"?"🔴 مشرف":"🔵 مراقب"),action:ac,details:dt,time:Date.now()}).catch(()=>{});
+
+$("lBtn").onclick=async()=>{ $("lErr").textContent=""; try{ await signInWithEmailAndPassword(auth,$("lEm").value.trim(),$("lPw").value); }catch{ $("lErr").textContent="خطأ بالإيميل أو كلمة المرور"; } };
+$("oBtn").onclick=()=>signOut(auth);
+
+onAuthStateChanged(auth, async u=>{
+  me=u; if(!u){ $("logS").classList.remove("hidden"); $("admA").classList.add("hidden"); return; }
+  isSupAdm = u.email.toLowerCase()===SUPER;
+  if(isSupAdm) perms={m:1,b:1,a:1,r:"admin"};
+  else{
+    const s=await get(ref(db,"staff/"+u.uid));
+    if(!s.exists()){ await signOut(auth); $("lErr").textContent="⛔ غير مصرح! يجب تعيينك من المدير العام."; return; }
+    const v=s.val(); perms={m:!!v.canMute,b:!!v.canBan,a:!!v.canAds,r:v.role||"moderator"};
+  }
+  $("logS").classList.add("hidden"); $("admA").classList.remove("hidden");
+  $("rBan").textContent=isSupAdm?"👑 المدير العام":(perms.r==="supervisor"?"🔴 لوحة المشرف":"🔵 لوحة المراقب");
+  $("uLbl").textContent=u.email;
+  buildTabs(); listen();
+});
+
+function buildTabs(){
+  const ts=[];
+  if(isSupAdm){ ts.push(["Staff","🛡️","الفريق"],["Menus","🌍","القارات"]); }
+  if(isSupAdm||perms.b||perms.m){ ts.push(["Rooms","🏳️","الدول"],["Mod","🚩","الحماية"],["Users","👥","الأعضاء"]); }
+  if(isSupAdm||perms.a) ts.push(["Ads","📢","الإعلانات"]);
+  $("crCard").classList.toggle("hidden",!isSupAdm); $("supMod").classList.toggle("hidden",!isSupAdm); $("clVi").classList.toggle("hidden",!isSupAdm);
+  const n=$("bNav"); n.innerHTML="";
+  ts.forEach(([k,i,l],ix)=>{ const b=document.createElement("button"); b.className="ni"+(ix===0?" active":""); b.dataset.t=k; b.innerHTML=`<span>${i}</span>${l}`; b.onclick=()=>sw(k); n.appendChild(b); });
+  if(ts.length) sw(ts[0][0]);
+}
+function sw(k){ ["Staff","Menus","Rooms","Mod","Users","Ads"].forEach(x=>$("t"+x).classList.toggle("hidden",x!==k)); document.querySelectorAll(".ni").forEach(b=>b.classList.toggle("active",b.dataset.t===k)); }
+
+$("seedBtn").onclick=async()=>{
+  if(!isSupAdm||!confirm("حفظ القارات الـ 6 والدول؟")) return;
+  await set(ref(db,"ui_categories"),{
+    cont_asia:{regionCode:"142",icon:"🌏",name:"قارة آسيا",order:1,visible:true},
+    cont_africa:{regionCode:"002",icon:"🌍",name:"قارة أفريقيا",order:2,visible:true},
+    cont_europe:{regionCode:"150",icon:"🇪🇺",name:"قارة أوروبا",order:3,visible:true},
+    cont_na:{regionCode:"003",icon:"🌎",name:"أمريكا الشمالية",order:4,visible:true},
+    cont_sa:{regionCode:"005",icon:"🌎",name:"أمريكا الجنوبية",order:5,visible:true},
+    cont_oceania:{regionCode:"009",icon:"🌏",name:"قارة أوقيانوسيا",order:6,visible:true}
+  });
+  const arr=[["jo","cont_asia","JO","🇯🇴","الأردن"],["sa","cont_asia","SA","🇸🇦","السعودية"],["ps","cont_asia","PS","🇵🇸","فلسطين"],["iq","cont_asia","IQ","🇮🇶","العراق"],["sy","cont_asia","SY","🇸🇾","سوريا"],["lb","cont_asia","LB","🇱🇧","لبنان"],["ae","cont_asia","AE","🇦🇪","الإمارات"],["kw","cont_asia","KW","🇰🇼","الكويت"],["qa","cont_asia","QA","🇶🇦","قطر"],["tr","cont_asia","TR","🇹🇷","تركيا"],["in","cont_asia","IN","🇮🇳","الهند"],["jp","cont_asia","JP","🇯🇵","اليابان"],["eg","cont_africa","EG","🇪🇬","مصر"],["ma","cont_africa","MA","🇲🇦","المغرب"],["dz","cont_africa","DZ","🇩🇿","الجزائر"],["tn","cont_africa","TN","🇹🇳","تونس"],["de","cont_europe","DE","🇩🇪","ألمانيا"],["fr","cont_europe","FR","🇫🇷","فرنسا"],["gb","cont_europe","GB","🇬🇧","بريطانيا"],["es","cont_europe","ES","🇪🇸","إسبانيا"],["it","cont_europe","IT","🇮🇹","إيطاليا"],["ru","cont_europe","RU","🇷🇺","روسيا"],["us","cont_na","US","🇺🇸","أمريكا"],["ca","cont_na","CA","🇨🇦","كندا"],["br","cont_sa","BR","🇧🇷","البرازيل"],["ar","cont_sa","AR","🇦🇷","الأرجنتين"],["au","cont_oceania","AU","🇦🇺","أستراليا"]];
+  const o={}; arr.forEach(([k,catId,countryCode,icon,name])=>o["c_"+k]={catId,countryCode,icon,name,visible:true});
+  await set(ref(db,"rooms"),o); alert("تم الحفظ بنجاح! 🌍");
+};
+
+let go=0;
+function listen(){
+  if(go)return; go=1;
+  onValue(ref(db,"app_settings"),s=>{ const v=s.val()||{}; $("cName").value=v.appName||"عالم الدردشة"; $("cWa").value=v.whatsapp||"962799033446"; $("mxW").value=v.maxWarnings||3; $("banBw").checked=v.banOnBadWords!==false; });
+  onValue(ref(db,"ui_categories"),s=>{ cats=Object.entries(s.val()||{}).map(([id,v])=>({id,...v})).sort((a,b)=>(a.order||99)-(b.order||99)); drawCats(); });
+  onValue(ref(db,"ui_custom_menus"),s=>{
+    const l=$("mList"); l.innerHTML="";
+    Object.entries(s.val()||{}).forEach(([id,m])=>{
+      const r=document.createElement("div"); r.className="rw";
+      r.innerHTML=`<strong></strong><div><button class="btn bp sm"></button> <button class="btn br sm">حذف</button></div>`;
+      r.querySelector("strong").textContent=`${m.icon||"📌"} ${m.title}`;
+      const bs=r.querySelectorAll("button"); bs[0].textContent=m.visible===false?"إظهار":"إخفاء";
+      bs[0].onclick=()=>update(ref(db,"ui_custom_menus/"+id),{visible:m.visible===false});
+      bs[1].onclick=()=>remove(ref(db,"ui_custom_menus/"+id)); l.appendChild(r);
+    });
+  });
+  onValue(ref(db,"rooms"),s=>{ rms=Object.entries(s.val()||{}).map(([id,v])=>({id,...v})); drawRms(); });
+  onValue(ref(db,"blocked_words"),s=>{
+    const b=$("bwL"); b.innerHTML="";
+    Object.entries(s.val()||{}).forEach(([id,w])=>{ const t=document.createElement("span"); t.className="wt"; t.append(document.createTextNode(w.word)); const x=document.createElement("button"); x.textContent="✕"; x.onclick=()=>remove(ref(db,"blocked_words/"+id)); t.appendChild(x); b.appendChild(t); });
+  });
+  onValue(query(ref(db,"reports"),limitToLast(35)),s=>{
+    const a=Object.entries(s.val()||{}).map(([id,v])=>({id,...v})).sort((x,y)=>(y.time||0)-(x.time||0)); $("stR").textContent=a.length;
+    const b=$("repL"); b.innerHTML=""; if(!a.length){b.innerHTML='<p style="color:var(--m);font-size:12px">لا توجد بلاغات ✅</p>';return;}
+    a.forEach(rp=>{
+      const d=document.createElement("div"); d.className="ri";
+      const h=document.createElement("b"); h.textContent=`🚩 ضد: ${rp.targetName} (من ${rp.reporterName})`; d.appendChild(h);
+      if(rp.msgType==="audio"&&rp.audio){ const au=document.createElement("audio"); au.controls=true; au.src=rp.audio; au.style.width="100%"; d.appendChild(au); }
+      else{ const tx=document.createElement("div"); tx.textContent=rp.text; d.appendChild(tx); }
+      const br=document.createElement("div"); br.style.marginTop="5px"; br.style.display="flex"; br.style.gap="5px";
+      if(perms.m&&rp.targetUid){ const x=document.createElement("button"); x.className="btn bd sm"; x.textContent="🔇 مايك"; x.onclick=async()=>{ await update(ref(db,"users/"+rp.targetUid),{mutedMic:true}); logAct("سحب مايك",rp.targetName); }; br.appendChild(x); }
+      if(perms.b&&rp.targetUid){ const x=document.createElement("button"); x.className="btn br sm"; x.textContent="🚫 حظر"; x.onclick=async()=>{ if(confirm("حظر؟")){ await update(ref(db,"users/"+rp.targetUid),{banned:true,banReason:"حظر ببلاغ"}); logAct("حظر ببلاغ",rp.targetName); } }; br.appendChild(x); }
+      const c=document.createElement("button"); c.className="btn bo sm"; c.textContent="✓ إغلاق"; c.onclick=()=>remove(ref(db,"reports/"+rp.id)); br.appendChild(c);
+      d.appendChild(br); b.appendChild(d);
+    });
+  });
+  onValue(query(ref(db,"violations"),limitToLast(40)),s=>{
+    const a=Object.values(s.val()||{}).sort((x,y)=>(y.time||0)-(x.time||0)); $("stV").textContent=a.length;
+    const b=$("viL"); b.innerHTML=""; if(!a.length){b.innerHTML='<p style="color:var(--m);font-size:12px">لا مخالفات ✅</p>';return;}
+    a.forEach(v=>{ const d=document.createElement("div"); d.className="vi"; d.innerHTML="<b></b><div></div>"; d.querySelector("b").textContent=`${v.userName} (${v.email}) [${v.warningNumber}]`; d.querySelector("div").textContent=`${v.type}: ${v.content}`; b.appendChild(d); });
+  });
+  onValue(ref(db,"users"),s=>{
+    users=Object.entries(s.val()||{}).map(([uid,v])=>({uid,...v}));
+    $("stU").textContent=users.length; $("stB").textContent=users.filter(u=>u.banned).length;
+    drawUsers();
+    const sel=$("sSel"); sel.innerHTML='<option value="">-- اختر عضواً من المسجلين --</option>';
+    users.filter(u=>(u.email||"").toLowerCase()!==SUPER).forEach(u=>{ const o=document.createElement("option"); o.value=u.uid; o.textContent=`${u.name} (${u.email})`; sel.appendChild(o); });
+  });
+  onValue(ref(db,"sponsored_ads"),s=>{
+    const l=$("adList"); l.innerHTML="";
+    Object.entries(s.val()||{}).forEach(([id,a])=>{
+      const r=document.createElement("div"); r.className="rw";
+      r.innerHTML=`<div><b></b><div style="font-size:11px;color:var(--m)"></div></div><button class="btn br sm">حذف</button>`;
+      r.querySelector("b").textContent=a.title; r.querySelectorAll("div")[1].textContent=`أضافه: ${a.addedBy||"الإدارة"}`;
+      r.querySelector("button").onclick=async()=>{ await remove(ref(db,"sponsored_ads/"+id)); logAct("حذف إعلان",a.title); }; l.appendChild(r);
+    });
+  });
+  onValue(ref(db,"staff"),s=>{ staff=s.val()||{}; drawStaff(); drawUsers(); });
+  if(isSupAdm) onValue(query(ref(db,"staff_logs"),limitToLast(35)),s=>{
+    const l=$("logsL"); l.innerHTML=""; const a=Object.values(s.val()||{}).sort((x,y)=>(y.time||0)-(x.time||0));
+    a.forEach(x=>{ const r=document.createElement("div"); r.className="rw"; r.innerHTML=`<div><b></b><div style="font-size:11px;color:var(--m)"></div></div>`; r.querySelector("b").textContent=`${x.action}: ${x.details}`; r.querySelectorAll("div")[1].textContent=`${x.actorRole} (${x.actorEmail})`; l.appendChild(r); });
+  });
+}
+
+function drawCats(){
+  const l=$("ctL"), sel=$("rCat"); l.innerHTML=""; sel.innerHTML="";
+  cats.forEach(c=>{
+    const o=document.createElement("option"); o.value=c.id; o.textContent=`${c.icon||""} ${c.name}`; sel.appendChild(o);
+    const r=document.createElement("div"); r.className="rw"; r.innerHTML=`<b></b><div><button class="btn bp sm"></button> <button class="btn br sm">حذف</button></div>`;
+    r.querySelector("b").textContent=`${c.icon||""} ${c.name}`; const bs=r.querySelectorAll("button");
+    bs[0].textContent=c.visible===false?"إظهار":"إخفاء"; bs[0].onclick=()=>update(ref(db,"ui_categories/"+c.id),{visible:c.visible===false});
+    bs[1].onclick=()=>confirm("حذف؟")&&remove(ref(db,"ui_categories/"+c.id)); l.appendChild(r);
+  });
+}
+function drawRms(){
+  const l=$("rmL"), ms=$("monSel"), pv=ms.value; l.innerHTML=""; ms.innerHTML='<option value="">-- اختر غرفة لمراقبتها --</option>';
+  rms.forEach(x=>{
+    const o=document.createElement("option"); o.value=x.id; o.textContent=`${x.icon||"🏳️"} ${x.name}`; if(x.id===pv)o.selected=true; ms.appendChild(o);
+    const r=document.createElement("div"); r.className="rw"; r.innerHTML=`<b></b><button class="btn br sm">حذف</button>`;
+    r.querySelector("b").textContent=`${x.icon||"🏳️"} ${x.name}`; r.querySelector("button").onclick=()=>confirm("حذف؟")&&remove(ref(db,"rooms/"+x.id)); l.appendChild(r);
+  });
+}
+$("monSel").onchange=()=>{
+  if(uMon){uMon();uMon=null;} const id=$("monSel").value, bx=$("monL"); bx.innerHTML=""; if(!id)return;
+  uMon=onValue(query(ref(db,`room_messages/${id}`),limitToLast(25)),s=>{
+    bx.innerHTML=""; Object.entries(s.val()||{}).reverse().forEach(([mid,m])=>{
+      const r=document.createElement("div"); r.className="rw"; const lf=document.createElement("div"); lf.style.flex="1";
+      const b=document.createElement("b"); b.textContent=m.senderName||"عضو"; lf.appendChild(b);
+      if(m.type==="audio"&&m.audio){ const a=document.createElement("audio"); a.controls=true; a.src=m.audio; a.style.width="100%"; a.style.height="30px"; lf.appendChild(a); }
+      else{ const d=document.createElement("div"); d.style.fontSize="12px"; d.textContent=m.text||"🔔"; lf.appendChild(d); }
+      r.appendChild(lf);
+      if(perms.b){ const x=document.createElement("button"); x.className="btn br sm"; x.textContent="🗑️"; x.onclick=()=>remove(ref(db,`room_messages/${id}/${mid}`)); r.appendChild(x); }
+      bx.appendChild(r);
+    });
+  });
+};
+
+$("uSr").oninput=drawUsers;
+function drawUsers(){
+  const q=$("uSr").value.trim().toLowerCase(), l=$("uL"); l.innerHTML="";
+  users.filter(u=>!q||(u.name||"").toLowerCase().includes(q)||(u.email||"").toLowerCase().includes(q)).forEach(u=>{
+    const supA=(u.email||"").toLowerCase()===SUPER, st=staff[u.uid], isS=st&&(st.role==="supervisor"||st.role==="مشرف");
+    const r=document.createElement("div"); r.className="rw";
+    const i=document.createElement("div"); i.style.flex="1";
+    i.innerHTML=`<b></b> ${st?`<span class="bdg ${isS?'bsup':'bmod'}">${isS?'🔴 مشرف':'🔵 مراقب'}</span>`:''} <span class="bdg ${u.banned?'bsup':'bok'}">${u.banned?'محظور':'نشط'}</span><div style="font-size:11px;color:var(--m)"></div><div style="font-size:11px;color:#b45309">تنبيهات: ${u.warnings||0}/3 ${u.mutedChat?'• مكتوم':''} ${u.mutedMic?'• بلا مايك':''}</div>`;
+    const b=i.querySelector("b"); b.textContent=`${u.country||""} ${u.name||"عضو"}`; if(isS)b.style.color="var(--r)"; else if(st)b.style.color="var(--b)";
+    i.querySelectorAll("div")[0].textContent=u.email||"";
+    const bs=document.createElement("div"); bs.style.display="flex"; bs.style.flexDirection="column"; bs.style.gap="3px";
+    if(!supA&&(isSupAdm||!st)){
+      if(perms.m){
+        const mc=document.createElement("button"); mc.className="btn bd sm"; mc.textContent=u.mutedChat?"فك الكتم":"🔇 كتم";
+        mc.onclick=async()=>{ await update(ref(db,"users/"+u.uid),{mutedChat:!u.mutedChat}); logAct("كتم كتابة",u.email); };
+        const mm=document.createElement("button"); mm.className="btn bg sm"; mm.textContent=u.mutedMic?"إرجاع مايك":"🎤 سحب مايك";
+        mm.onclick=async()=>{ await update(ref(db,"users/"+u.uid),{mutedMic:!u.mutedMic}); logAct("سحب مايك",u.email); };
+        bs.append(mc,mm);
+      }
+      if(perms.b){
+        const bn=document.createElement("button"); bn.className="btn "+(u.banned?"bo":"br")+" sm"; bn.textContent=u.banned?"فك الحظر ✅":"حظر 🚫";
+        bn.onclick=async()=>{ await update(ref(db,"users/"+u.uid),u.banned?{banned:false,warnings:0,banReason:""}:{banned:true,banReason:"حظر من الإدارة"}); logAct(u.banned?"فك حظر":"حظر نهائي",u.email); };
+        bs.appendChild(bn);
+      }
+    }
+    r.append(i,bs); l.appendChild(r);
+  });
+}
+
+function drawStaff(){
+  const l=$("sList"); l.innerHTML="";
+  Object.entries(staff).forEach(([uid,s])=>{
+    const isS=s.role==="supervisor"||s.role==="مشرف";
+    const r=document.createElement("div"); r.className="rw";
+    const p=[s.canMute?"🔇كتم":"",s.canBan?"🚫حظر":"",s.canAds?"📢إعلانات":""].filter(Boolean).join(" • ");
+    r.innerHTML=`<div><b style="color:${isS?'var(--r)':'var(--b)'}"></b> <span class="bdg ${isS?'bsup':'bmod'}">${isS?'🔴 مشرف':'🔵 مراقب'}</span><div style="font-size:11px;color:var(--m)"></div><div style="font-size:11px;font-weight:700">${p}</div></div><button class="btn br sm">إزالة</button>`;
+    r.querySelector("b").textContent=s.name; r.querySelectorAll("div")[1].textContent=s.email;
+    r.querySelector("button").onclick=()=>confirm("إزالة؟")&&remove(ref(db,"staff/"+uid)); l.appendChild(r);
+  });
+}
+
+$("addSBtn").onclick=async()=>{
+  if(!isSupAdm)return;
+  const uid=$("sSel").value, em=$("sEm").value.trim().toLowerCase();
+  const u=uid?users.find(x=>x.uid===uid):users.find(x=>(x.email||"").toLowerCase()===em);
+  if(!u){ alert("يجب أن يسجل هذا الشخص حساباً في تطبيق المستخدمين أولاً!"); return; }
+  const rl=$("sRole").value;
+  await set(ref(db,"staff/"+u.uid),{uid:u.uid,email:u.email,name:u.name,role:rl,canMute:$("pMute").checked,canBan:$("pBan").checked,canAds:$("pAds").checked,addedAt:Date.now()});
+  $("sEm").value=""; alert(`تم تعيين ${u.name} كـ ${rl==="supervisor"?"🔴 مشرف (أحمر)":"🔵 مراقب (أزرق)"}!`);
+};
+$("svCfg").onclick=async()=>{ await update(ref(db,"app_settings"),{appName:$("cName").value.trim()||"عالم الدردشة",whatsapp:$("cWa").value.trim()}); alert("تم الحفظ ✅"); };
+$("svMod").onclick=async()=>{ await update(ref(db,"app_settings"),{maxWarnings:Math.max(1,+$("mxW").value||3),banOnBadWords:$("banBw").checked}); alert("تم الحفظ ✅"); };
+$("addCt").onclick=async()=>{ const n=$("ctN").value.trim(); if(!n)return; await push(ref(db,"ui_categories"),{name:n,icon:$("ctI").value.trim()||"🌍",order:+$("ctO").value||(cats.length+1),visible:true}); $("ctN").value=""; $("ctI").value=""; };
+$("addM").onclick=async()=>{ const t=$("mT").value.trim(); if(!t)return; await push(ref(db,"ui_custom_menus"),{title:t,icon:$("mI").value.trim()||"📌",content:$("mC").value.trim(),link:$("mL").value.trim(),visible:true,order:Date.now()}); $("mT").value=""; $("mC").value=""; $("mL").value=""; alert("تمت الإضافة ✅"); };
+$("addRm").onclick=async()=>{ const n=$("rNm").value.trim(); if(!n)return; await push(ref(db,"rooms"),{catId:$("rCat").value,name:n,icon:$("rIc").value.trim()||"🏳️",countryCode:$("rCd").value.trim().toUpperCase(),visible:true}); $("rNm").value=""; $("rIc").value=""; $("rCd").value=""; };
+$("addBw").onclick=async()=>{ for(const w of $("bwIn").value.trim().split(/[،,]+/).map(s=>s.trim()).filter(s=>s.length>=2)) await push(ref(db,"blocked_words"),{word:w}); $("bwIn").value=""; };
+$("addAd").onclick=async()=>{ if(!perms.a)return; const t=$("adT").value.trim(),d=$("adD").value.trim(); if(!t||!d)return; await push(ref(db,"sponsored_ads"),{title:t,desc:d,img:$("adI").value.trim(),link:$("adL").value.trim(),place:$("adP").value,addedBy:me.email,time:Date.now()}); logAct("إضافة إعلان",t); $("adT").value=""; $("adD").value=""; $("adI").value=""; $("adL").value=""; alert("تم النشر 🎉"); };
+$("clVi").onclick=()=>confirm("مسح؟")&&remove(ref(db,"violations"));
+$("clLogs").onclick=()=>confirm("مسح؟")&&remove(ref(db,"staff_logs"));
+</script>
+</body>
+</html>
