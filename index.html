@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <meta name="theme-color" content="#410093" />
+  <title>WorldChat</title>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;700;800&family=Changa:wght@400;700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root{--p:#410093;--pl:#6001d2;--g:#ffb703;--bg:#f3f0f8;--t:#1f192e;--m:#6c657d;--r:#dc2626;--b:#2563eb;--ok:#16a34a;--pk:#ec4899;--uf:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;--fs:14px}
+    *{box-sizing:border-box;font-family:var(--uf)}
+    body{margin:0;background:var(--bg);color:var(--t);height:100dvh;overflow:hidden}
+    .hidden{display:none!important}
+    @keyframes sh{0%,100%{transform:translate(0,0)}25%{transform:translate(-10px,5px)}50%{transform:translate(10px,-5px)}75%{transform:translate(-8px,4px)}}
+    .shake{animation:sh .5s!important;box-shadow:inset 0 0 0 5px #f59e0b}
+    #toast{position:fixed;bottom:74px;left:50%;transform:translateX(-50%);background:rgba(24,16,42,.95);color:#fff;padding:10px 18px;border-radius:24px;font-size:13px;font-weight:700;z-index:260;max-width:92%;text-align:center}
+    #authScreen,#bannedScreen{height:100dvh;display:flex;justify-content:center;align-items:center;padding:18px;background:linear-gradient(155deg,var(--p),#1d004a);overflow-y:auto}
+    #bannedScreen{background:linear-gradient(155deg,#7f1d1d,#2b0707)}
+    .card{background:#fff;width:100%;max-width:390px;border-radius:18px;padding:20px;box-shadow:0 12px 32px rgba(0,0,0,.3);text-align:center}
+    .in{width:100%;padding:10px 12px;margin-bottom:8px;border:1.5px solid #ddd6ea;border-radius:11px;font-size:14px;outline:none;background:#faf9fc}
+    .btn{width:100%;padding:10px;border:none;border-radius:11px;font-size:14px;font-weight:700;cursor:pointer}
+    .bp{background:linear-gradient(90deg,var(--p),var(--pl));color:#fff}.bg{background:var(--g);color:#2b0066}.br{background:var(--r);color:#fff}.bok{background:var(--ok);color:#fff}.bd{background:#374151;color:#fff}
+    .bo{background:0;color:var(--p);border:1.5px solid var(--p);margin-top:8px}
+    .lnk{background:0;border:none;color:var(--pl);font-size:12px;font-weight:700;cursor:pointer;margin-top:7px;text-decoration:underline}
+    #mainApp{height:100dvh;display:flex;flex-direction:column}
+    .top{background:linear-gradient(90deg,var(--p),var(--pl));color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+    .tt{font-weight:800;font-size:15px}.ts{font-size:11px;opacity:.95}
+    .ib{background:rgba(255,255,255,.22);border:none;color:#fff;padding:6px 10px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+    .ls{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:5px;font-size:12px;font-weight:700}
+    .ls option{color:#000}
+    .adb{background:linear-gradient(90deg,#fff4d2,#ffe599);border-bottom:2px solid var(--g);padding:7px 12px;display:flex;align-items:center;gap:8px;font-size:13px;color:#3a2600;cursor:pointer}
+    .tag{background:#d97706;color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;white-space:nowrap}
+    .adb-t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+    .cnt{flex:1;overflow-y:auto;padding:12px}
+    .bk{background:#ede6fa;color:var(--p);padding:10px 12px;border-radius:12px;margin-bottom:10px;font-weight:800;font-size:14px;cursor:pointer;display:flex;justify-content:space-between;border:1.5px solid #d5c5f5}
+    .cc,.rc{background:#fff;border-radius:13px;padding:12px;margin-bottom:9px;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 2px 8px rgba(65,0,147,.07);cursor:pointer}
+    .cc{border-inline-start:5px solid var(--p)}.rc{border-inline-start:4px solid var(--g)}
+    .rl{display:flex;align-items:center;gap:10px;min-width:0}
+    .ri{font-size:27px;width:44px;height:44px;background:#f3edff;border-radius:11px;display:grid;place-items:center;flex-shrink:0}
+    .rn{font-weight:800;font-size:15px}.rd{font-size:12px;color:var(--m)}
+    .on{background:#e6f9f2;color:#0f7a5c;padding:4px 9px;border-radius:20px;font-size:12px;font-weight:800;white-space:nowrap}
+    .ac,.scard,.vipc{background:#fff;border-radius:14px;overflow:hidden;margin-bottom:11px;box-shadow:0 2px 10px rgba(0,0,0,.07);border:1.5px solid #e6def5}
+    .scard,.vipc{padding:13px}.vipc.pk{border-color:#fbcfe8;background:#fdf2f8}.vipc.gr{border-color:#bbf7d0;background:#f0fdf4}
+    .ac img{width:100%;max-height:190px;object-fit:cover;display:block}
+    .nav{background:#fff;border-top:1px solid #e3dcef;display:flex;padding:5px 2px;overflow-x:auto}
+    .ni{flex:1 0 56px;background:0;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:700;color:var(--m);cursor:pointer;padding:4px;white-space:nowrap;position:relative}
+    .ni.active{color:var(--p)}.ni span{font-size:18px}
+    .dot{position:absolute;top:2px;right:10px;background:var(--r);color:#fff;font-size:10px;font-weight:900;padding:1px 5px;border-radius:10px}
+    .ov{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;flex-direction:column}
+    .lmb{background:#23094a;color:#fff;padding:6px 9px;display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:11px;font-weight:700;flex-wrap:wrap}
+    .ms{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+    .fn{text-align:center;font-size:11px;color:var(--m);background:#ebe5f7;padding:5px 10px;border-radius:12px;align-self:center}
+    .mb{max-width:86%;padding:9px 12px;border-radius:14px;background:#fff;align-self:flex-start;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+    .mb.me{background:#e8ddff;align-self:flex-end}
+    .mb.rsup{border-inline-start:4px solid var(--r);background:#fff5f5}.mb.rmod{border-inline-start:4px solid var(--b);background:#f2f7ff}
+    .mb.radm{border-inline-start:4px solid var(--g);background:#fffdf2}.mb.rpk{border-inline-start:4px solid var(--pk);background:#fdf2f8}.mb.rgr{border-inline-start:4px solid var(--ok);background:#f0fdf4}
+    .mb.bz{background:#fff3cd;border:2px solid #f59e0b;align-self:center;text-align:center;font-weight:800;color:#92400e;max-width:92%}
+    .sn{font-size:12px;font-weight:800;margin-bottom:3px;display:flex;align-items:center;flex-wrap:wrap;gap:5px;cursor:pointer}
+    .rp{font-size:10px;padding:1px 7px;border-radius:10px;font-weight:800}
+    .psup{background:#fee2e2;color:var(--r)}.pmod{background:#dbeafe;color:var(--b)}.padm{background:#fef3c7;color:#92400e}.ppk{background:#fce7f3;color:#be185d}.pgr{background:#dcfce7;color:#15803d}
+    .cam-b{background:var(--r);color:#fff;font-size:10px;padding:1px 6px;border-radius:8px;font-weight:800;cursor:pointer}
+    .mt{font-size:var(--fs);line-height:1.5;word-break:break-word;white-space:pre-wrap}
+    .tr{margin-top:5px;padding:5px 8px;background:#f3ecff;border-radius:8px;font-size:13px;color:#2b0066;border-inline-start:3px solid var(--pl)}
+    .mf{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+    .tm{font-size:10px;color:var(--m)}.mn{background:0;border:none;color:var(--pl);font-size:11px;font-weight:700;cursor:pointer;padding:0 3px}
+    .au{width:220px;max-width:100%;height:36px;margin-top:4px}
+    .mu{background:#fee2e2;color:#991b1b;padding:7px 12px;text-align:center;font-size:12px;font-weight:800}
+    .rb{background:#ffe3e6;color:#b91c1c;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:13px}
+    .emo{background:#fff;border-top:1px solid #e2daf0;padding:7px;display:flex;flex-wrap:wrap;gap:4px;max-height:135px;overflow-y:auto;justify-content:center}
+    .emo button{background:#f7f3ff;border:none;border-radius:8px;font-size:20px;padding:4px 7px;cursor:pointer}
+    .ib2{background:#fff;padding:7px;display:flex;align-items:center;gap:5px;border-top:1px solid #dfd8ee}
+    .ib2 input{flex:1;padding:10px 12px;border:1.5px solid #dcd4eb;border-radius:22px;font-size:14px;outline:none;min-width:0}
+    .cb{width:38px;height:38px;border-radius:50%;border:none;display:grid;place-items:center;font-size:16px;font-weight:800;cursor:pointer;flex-shrink:0}
+    .mc{background:#f3e8ff;color:var(--p)}.mc.rec{background:var(--r);color:#fff}.sd{background:var(--p);color:#fff}
+    .md{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:120;display:flex;justify-content:center;align-items:center;padding:16px}
+    .mx{background:#fff;width:100%;max-width:360px;max-height:78dvh;border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
+    .mh{background:var(--p);color:#fff;padding:12px 15px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+    .mh.d{background:var(--r)}.my{padding:14px;overflow-y:auto}
+    .ur{display:flex;justify-content:space-between;align-items:center;padding:9px 4px;border-bottom:1px solid #f0ebf8;gap:6px}
+    .reqc{background:#fdf2f8;border:1.5px solid #f9a8d4;border-radius:12px;padding:11px;margin-bottom:9px}
+    .chk{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin:8px 0}
+    #mySelfCamBox{position:fixed;top:112px;left:12px;width:94px;height:126px;border-radius:12px;overflow:hidden;border:2.5px solid var(--r);z-index:70;background:#000}
+    #mySelfCamVid{width:100%;height:100%;object-fit:cover}
+    #callScreen{position:fixed;inset:0;background:#120826;color:#fff;z-index:160;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:24px 16px}
+    #remoteVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;background:#000}
+    #localVid{position:absolute;top:16px;left:16px;width:106px;height:146px;object-fit:cover;border-radius:14px;border:2px solid #fff;z-index:2;background:#111}
+    .call-info{position:relative;z-index:2;text-align:center;margin-top:34px;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+    .call-ctrls{position:relative;z-index:2;display:flex;gap:14px;margin-bottom:18px}
+    .cbtn{width:56px;height:56px;border-radius:50%;border:none;font-size:22px;display:grid;place-items:center;cursor:pointer;color:#fff;background:rgba(255,255,255,.22)}
+    .cbtn.end{background:var(--r)}
+  </style>
+</head>
+<body>
+
+<div id="toast" class="hidden"></div>
+
+<div id="authScreen">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span id="authBadge" style="background:var(--g);color:#2b0066;padding:4px 12px;border-radius:16px;font-weight:800;font-size:12px">✨ WorldChat</span>
+      <select id="langAuth" class="ls" style="background:#f2ebff;color:#410093;border-color:#d8c8f5"></select>
+    </div>
+    <h2 id="authTitle" style="margin:6px 0;color:var(--p)"></h2>
+    <p id="authSub" style="margin:0 0 12px;color:var(--m);font-size:13px"></p>
+    <div id="regBox" class="hidden">
+      <input id="aName" class="in" />
+      <select id="aGender" class="in"><option id="optMale" value="male"></option><option id="optFemale" value="female"></option></select>
+      <select id="aCountry" class="in"></select>
+    </div>
+    <input id="aEmail" class="in" type="email" />
+    <input id="aPass" class="in" type="password" />
+    <div id="aErr" style="color:var(--r);font-size:12px;font-weight:700;min-height:18px;margin-bottom:6px"></div>
+    <button id="aBtn" class="btn bp"></button>
+    <button id="aForgot" class="lnk" data-i18n="forgot"></button>
+    <button id="aTog" class="btn bo"></button>
+  </div>
+</div>
+
+<div id="bannedScreen" class="hidden">
+  <div class="card">
+    <div style="font-size:50px">🚫</div>
+    <h2 id="banTitle" style="color:var(--r)" data-i18n="bt"></h2>
+    <p id="banReason" style="font-weight:700;font-size:13px"></p>
+    <div id="banTimerTxt" style="font-size:13px;color:#b45309;font-weight:800;margin-bottom:12px"></div>
+    <button id="banOut" class="btn br" data-i18n="out"></button>
+  </div>
+</div>
+
+<div id="mainApp" class="hidden">
+  <div class="top">
+    <div><div id="appTitle" class="tt">🌐 WorldChat</div><div id="hdrUser" class="ts"></div></div>
+    <div style="display:flex;align-items:center;gap:5px"><select id="langMain" class="ls"></select><button id="outBtn" class="ib" data-i18n="out"></button></div>
+  </div>
+  <div id="topAd"></div>
+  <div class="cnt">
+    <div id="tRooms"><div id="dirHead" style="font-weight:800;font-size:15px;color:var(--p);margin-bottom:10px"></div><div id="backCont" class="bk hidden"></div><div id="dirList"></div></div>
+    <div id="tPrivate" class="hidden"><div id="pmReqBox"></div><h3 id="pmH" style="margin:0 0 10px;color:var(--p)" data-i18n="ph"></h3><div id="pmList"></div></div>
+    <div id="tAds" class="hidden"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 id="adsH" style="margin:0;color:var(--p)" data-i18n="ah"></h3><button id="advBtn" class="btn bg" style="width:auto;padding:7px 12px;font-size:12px" data-i18n="av"></button></div><div id="adsList"></div></div>
+    <div id="tVip" class="hidden"><h3 style="margin:0 0 10px;color:var(--p)" data-i18n="vipH"></h3><div id="vipStatusBox" class="vipc"></div><div id="vipPlansBox"></div></div>
+    <div id="tSettings" class="hidden">
+      <h3 style="margin:0 0 10px;color:var(--p)" data-i18n="setH"></h3>
+      <div class="scard">
+        <label style="font-size:12px;font-weight:700" data-i18n="lblName"></label><input id="setMyName" class="in" />
+        <label style="font-size:12px;font-weight:700" data-i18n="lblCty"></label><select id="setMyCountry" class="in"></select>
+        <label style="font-size:12px;font-weight:700" data-i18n="lblFont"></label>
+        <select id="setMyFont" class="in">
+          <option value="system" id="fOpt0"></option><option value="Cairo">1) Cairo</option>
+          <option value="Tajawal">2) Tajawal</option><option value="Amiri">3) Amiri</option>
+          <option value="Changa">4) Changa</option><option value="Aref Ruqaa">5) Aref Ruqaa</option>
+        </select>
+        <label style="font-size:12px;font-weight:700" data-i18n="lblFSize"></label>
+        <select id="setMyFSize" class="in"><option value="13px" id="fsOpt0"></option><option value="14px" id="fsOpt1" selected></option><option value="16px" id="fsOpt2"></option><option value="18px" id="fsOpt3"></option></select>
+        <div id="fontPreview" style="padding:10px;background:#f5f1fc;border-radius:10px;margin-bottom:10px;text-align:center" data-i18n="fontPrev"></div>
+        <div class="vipc pk" style="margin:10px 0">
+          <div style="font-weight:900;color:#be185d;font-size:14px" data-i18n="pkTitle"></div>
+          <div id="pinkLockNote" style="font-size:11px;color:var(--m);margin:4px 0"></div>
+          <label class="chk"><input id="setBlockNormPm" type="checkbox" /><span data-i18n="pkNoPm"></span></label>
+          <label class="chk"><input id="setBlockNormCall" type="checkbox" /><span data-i18n="pkNoCall"></span></label>
+        </div>
+        <button id="saveMySetBtn" class="btn bp" data-i18n="saveSet"></button>
+      </div>
+    </div>
+    <div id="tCustom" class="hidden"></div>
+  </div>
+  <div id="botNav" class="nav"></div>
+</div>
+
+<div id="roomScreen" class="ov hidden">
+  <div class="top">
+    <div style="display:flex;align-items:center;gap:6px;min-width:0"><button id="lvRoom" class="ib" data-i18n="backBtn"></button><div style="min-width:0"><div id="rTitle" class="tt"></div><div id="rHint" style="font-size:10px;opacity:.85" data-i18n="rh"></div></div></div>
+    <div style="display:flex;gap:4px"><button id="rBuzz" class="ib" style="background:var(--g);color:#2b0066">🔔 BUZZ</button><button id="rOnBtn" class="ib">👥 0</button></div>
+  </div>
+  <div id="roomAd"></div>
+  <div class="lmb">
+    <div id="liveMicStatus" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
+    <div style="display:flex;gap:4px"><button id="liveMicTake" class="ib" style="background:var(--ok)"></button><button id="selfCamBtn" class="ib" style="background:#be185d"></button><button id="liveMicKick" class="ib hidden" style="background:var(--r)" data-i18n="kickMic"></button><button id="liveSpkTog" class="ib">🔊</button></div>
+  </div>
+  <audio id="remoteAudio" autoplay playsinline class="hidden"></audio>
+  <div id="mySelfCamBox" class="hidden"><video id="mySelfCamVid" autoplay playsinline muted></video></div>
+  <div id="rMute" class="mu hidden"></div>
+  <div id="rMsgs" class="ms"></div>
+  <div id="rRec" class="rb hidden"><span>🔴 <span data-i18n="recTxt"></span> <span id="rTime">0:00</span></span><div style="display:flex;gap:6px"><button id="rCan" class="ib" style="background:#666" data-i18n="cancel"></button><button id="rStp" class="ib" style="background:var(--ok)" data-i18n="sendOk"></button></div></div>
+  <div id="rEmo" class="emo hidden"></div>
+  <div class="ib2"><button id="rEmoBtn" class="cb mc">😊</button><button id="rMic" class="cb mc">🎤</button><input id="rIn" /><button id="rSnd" class="cb sd">➤</button></div>
+</div>
+
+<div id="pmScreen" class="ov hidden">
+  <div class="top">
+    <div style="display:flex;align-items:center;gap:6px;min-width:0"><button id="clPm" class="ib" data-i18n="backBtn"></button><div id="pTitle" class="tt" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div></div>
+    <div style="display:flex;gap:4px"><button id="pmCallAud" class="ib" style="background:var(--ok)">📞</button><button id="pmCallVid" class="ib" style="background:var(--b)">📹</button><button id="pBuzz" class="ib" style="background:var(--g);color:#2b0066">🔔</button></div>
+  </div>
+  <div id="pMute" class="mu hidden"></div>
+  <div id="pMsgs" class="ms"></div>
+  <div id="pRec" class="rb hidden"><span>🔴 <span data-i18n="recTxt"></span> <span id="pTime">0:00</span></span><div style="display:flex;gap:6px"><button id="pCan" class="ib" style="background:#666" data-i18n="cancel"></button><button id="pStp" class="ib" style="background:var(--ok)" data-i18n="sendOk"></button></div></div>
+  <div id="pEmo" class="emo hidden"></div>
+  <div class="ib2"><button id="pEmoBtn" class="cb mc">😊</button><button id="pMic" class="cb mc">🎤</button><input id="pIn" /><button id="pSnd" class="cb sd">➤</button></div>
+</div>
+
+<div id="callScreen" class="hidden">
+  <video id="remoteVid" autoplay playsinline class="hidden"></video>
+  <video id="localVid" autoplay playsinline muted class="hidden"></video>
+  <audio id="callAudio" autoplay playsinline class="hidden"></audio>
+  <div class="call-info"><div id="callAvatar" style="font-size:64px">📞</div><h2 id="callPeerName" style="margin:8px 0 4px"></h2><div id="callStatusTxt" style="font-size:14px;opacity:.9"></div></div>
+  <div class="call-ctrls"><button id="callMuteBtn" class="cbtn">🎤</button><button id="callCamBtn" class="cbtn hidden">📷</button><button id="callFlipBtn" class="cbtn hidden">🔄</button><button id="callEndBtn" class="cbtn end">✕</button></div>
+</div>
+
+<div id="incCallMod" class="md hidden"><div class="mx"><div class="mh" style="background:#16a34a"><span id="incCallTitle"></span></div><div class="my" style="text-align:center"><div id="incCallIcon" style="font-size:48px;margin-bottom:6px">📞</div><div id="incCallFrom" style="font-weight:800;font-size:17px;margin-bottom:16px"></div><div style="display:flex;gap:10px"><button id="incAnsBtn" class="btn bok" data-i18n="ansBtn"></button><button id="incDecBtn" class="btn br" data-i18n="decBtn"></button></div></div></div></div>
+<div id="camWatchMod" class="md hidden"><div class="mx" style="background:#111;color:#fff"><div class="mh"><span id="camWatchTitle">📹</span><button id="clCamWatch" class="ib">✕</button></div><video id="camWatchVid" autoplay playsinline style="width:100%;max-height:55dvh;background:#000"></video></div></div>
+<div id="modActMod" class="md hidden"><div class="mx"><div class="mh"><span id="modActName">⚡</span><button id="clModAct" class="ib">✕</button></div><div id="modActBody" class="my" style="display:flex;flex-direction:column;gap:8px"></div></div></div>
+<div id="onMod" class="md hidden"><div class="mx"><div class="mh"><span id="onTitle" data-i18n="ot"></span><button id="clOn" class="ib">✕</button></div><div id="onList" class="my"></div></div></div>
+<div id="wMod" class="md hidden"><div class="mx"><div class="mh d"><span id="wTit" data-i18n="wt"></span><button id="clW" class="ib">✕</button></div><div class="my" style="text-align:center"><div id="wCnt" style="display:inline-block;background:#fee2e2;color:#b91c1c;padding:4px 12px;border-radius:16px;font-weight:800;font-size:13px;margin-bottom:8px"></div><p id="wTxt" style="font-weight:700;font-size:13px"></p><button id="okW" class="btn br">OK</button></div></div></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, set, push, onValue, remove, onDisconnect, query, limitToLast, update, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const SUPER_ADMIN = "loserhaz@gmail.com";
+const app = initializeApp({
+  apiKey: "AIzaSyAy5JXByESDQ-CftjUqiNSvWh8Zy0fNMDM",
+  authDomain: "worldchat-36bfc.firebaseapp.com",
+  databaseURL: "https://worldchat-36bfc-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "worldchat-36bfc",
+  storageBucket: "worldchat-36bfc.firebasestorage.app",
+  messagingSenderId: "929273712718",
+  appId: "1:929273712718:web:a61cdb81e68c2dfa9a731f"
+});
+const auth = getAuth(app), db = getDatabase(app), $ = id => document.getElementById(id);
+
+let toastT = null;
+const toast = (m, ms = 2600) => { const e=$("toast"); e.textContent=m; e.classList.remove("hidden"); clearTimeout(toastT); toastT=setTimeout(()=>e.classList.add("hidden"),ms); };
+
+// نظام الترجمة الكامل 100% لجميع لغات العالم (16 لغة مع كاش فوري)
+const LANGS=[{c:"ar",l:"🇸🇦 العربية",r:1},{c:"en",l:"🇺🇸 English",r:0},{c:"fr",l:"🇫🇷 Français",r:0},{c:"es",l:"🇪🇸 Español",r:0},{c:"tr",l:"🇹🇷 Türkçe",r:0},{c:"de",l:"🇩🇪 Deutsch",r:0},{c:"ru",l:"🇷🇺 Русский",r:0},{c:"ur",l:"🇵🇰 اردو",r:1},{c:"fa",l:"🇮🇷 فارسی",r:1},{c:"hi",l:"🇮🇳 हिन्दी",r:0},{c:"zh-CN",l:"🇨🇳 中文",r:0},{c:"pt",l:"🇧🇷 Português",r:0},{c:"id",l:"🇮🇩 Indonesia",r:0},{c:"ja",l:"🇯🇵 日本語",r:0},{c:"ko",l:"🇰🇷 한국어",r:0},{c:"it",l:"🇮🇹 Italiano",r:0}];
+
+const DICT = {
+  ar: {
+    appName:"عالم الدردشة", li:"تسجيل الدخول", rg:"حساب جديد", sb:"دردشة عالمية بالصوت والفيديو وبجميع اللغات",
+    np:"الاسم المستعار", ep:"البريد الإلكتروني", pp:"كلمة المرور", eb:"دخول", cb:"إنشاء الحساب",
+    tr:"حساب جديد؟ سجّل الآن", tl:"لديك حساب؟ دخول", forgot:"نسيت كلمة المرور؟",
+    male:"👨 شاب", female:"👩 بنت (الخاص بموافقة)", out:"خروج", backBtn:"↩ رجوع",
+    rm:"القارات", pr:"الخاص", ad:"الإعلانات", vp:"VIP", st:"إعداداتي",
+    ch:"🌍 اختر القارة لتصفح دولها:", bk:"↩ العودة للقارات", ctyRoom:"دولة / غرفة", cd:"اضغط للدخول لغرفة الدولة",
+    ph:"💬 محادثاتك الخاصة", ah:"📢 ساحة الإعلانات", av:"+ أعلن معنا", np2:"لا توجد محادثات خاصة بعد", na:"لا توجد إعلانات حالياً",
+    vipH:"💎 اشتراكات الأسماء الملونة VIP", vipIntro:"مزايا VIP: اسم ملون + 🔔 BUZZ + 🎙️ المايك العام + خواص الخصوصية!",
+    vipActive:"✅ اشتراكك فعّال:", vipUntil:"حتى", vipPkM:"اسم زهري للبنات — شهري (+ منع الخاص + Buzz + مايك)",
+    vipPkY:"اسم زهري للبنات — سنوي (+ منع الخاص + Buzz + مايك)", vipGrM:"اسم أخضر للشباب — شهري (+ Buzz + المايك العام)",
+    vipGrY:"اسم أخضر للشباب — سنوي (+ Buzz + المايك العام)", vipSub:"اشترك عبر واتساب 💬", price:"السعر:", perM:"/ شهر", perY:"/ سنة",
+    setH:"⚙️ إعدادات حسابك والخطوط", lblName:"الاسم المستعار:", lblCty:"الدولة / العلم:", lblFont:"✍️ نوع الخط (5 خطوط مميزة):",
+    fDef:"الخط الافتراضي", lblFSize:"حجم الخط:", fs0:"صغير", fs1:"متوسط", fs2:"كبير", fs3:"كبير جداً",
+    fontPrev:"معاينة شكل الخط ✨ أهلاً بك في عالم الدردشة!", pkTitle:"💖 خواص الاشتراك الزهري الحصرية",
+    pkOk:"✅ اشتراكك الزهري فعّال — تحكمي بخصوصيتك!", pkLock:"🔒 متاحة لمشتركات اللون الزهري 💖 فقط (تبويب VIP)",
+    pkNoPm:"🛡️ منع الخاص عن العاديين (للإداريين فقط)", pkNoCall:"📵 منع المكالمات من غير الإداريين",
+    saveSet:"حفظ إعداداتي ✅", savedOk:"تم حفظ إعداداتك بنجاح ✅",
+    rh:"كل 3 ثواني رسالة • الكلمات البذيئة -> ****", tm:"اكتب رسالتك...", tp:"رسالة خاصة...",
+    fresh:"✨ انضممت الآن — تظهر المحادثات الجديدة فقط",
+    micAvail:"🎙️ المايك العام (للإداريين و VIP)", micLive:"🎙️ مباشر:", micBtn:"🎙️ مايك", micLock:"🔒 مايك", micBusy:"🎙️ مشغول", micEnd:"🔴 إنهاء",
+    camBtn:"📹 كام", camEnd:"🔴 إغلاق", kickMic:"🔇 سحب", recTxt:"تسجيل...", cancel:"إلغاء", sendOk:"إرسال ✓",
+    ot:"👥 المتصلون", pb:"خاص 💬", yu:"(أنت)", trb:"🌐 ترجمة", rp:"🚩 إبلاغ", rpd:"تم الإبلاغ ✅",
+    at:"إعلان ممول", va:"فتح الإعلان 🔗", wt:"⚠️ تنبيه أمني",
+    wc:"يمنع كتابة الإيميل أو رقم الهاتف! عند 3 تنبيهات يُحظر حسابك نهائياً.",
+    wb:"تم استبدال الكلام البذيء بـ ****! عند 3 تنبيهات يُحظر حسابك نهائياً.",
+    bt:"أنت محظور من التطبيق", bd:"تم حظر حسابك أو الـ IP.",
+    me:"اسمح بصلاحية المايكروفون/الكاميرا 🎤", mm:"🔇 تم سحب المايك منك",
+    sup:"مشرف", mod:"مراقب", adm:"المدير", ex:"اضغط رجوع مرة أخرى للخروج من التطبيق",
+    buzzOnly:"🔒 ميزة BUZZ للإداريين ومشتركي VIP فقط!", micOnly:"🔒 المايك العام للإداريين و VIP أو بإذن المشرف فقط!",
+    incAud:"📞 مكالمة صوتية واردة", incVid:"📹 مكالمة فيديو واردة", ansBtn:"✅ رد", decBtn:"❌ رفض",
+    calling:"جاري الاتصال...", connected:"متصل", callEnded:"انتهت المكالمة", callDec:"❌ تم رفض المكالمة",
+    pmReqsH:"💌 طلبات دردشة خاصة:", approve:"✅ موافقة", ignore:"❌ تجاهل", wantsPm:"يريد دردشة خاصة معك",
+    noRooms:"لا توجد غرف هنا", otherCty:"أخرى", waitCd:"⏳ انتظر قبل الإرسال مجدداً على العام",
+    pinkBlocked:"💖 هذه العضوة VIP زهري ومنعت الخاص عن العاديين (للإداريين فقط)!"
+  },
+  en: {
+    appName:"WorldChat", li:"Sign In", rg:"Create Account", sb:"Global Voice, Video & Text Chat in All Languages",
+    np:"Nickname", ep:"Email Address", pp:"Password", eb:"Login", cb:"Create Account",
+    tr:"New user? Create Account", tl:"Have an account? Sign In", forgot:"Forgot Password?",
+    male:"👨 Male", female:"👩 Female (PM requires approval)", out:"Logout", backBtn:"↩ Back",
+    rm:"Continents", pr:"Private", ad:"Ads", vp:"VIP", st:"Settings",
+    ch:"🌍 Select a Continent:", bk:"↩ Back to Continents", ctyRoom:"Countries / Rooms", cd:"Tap to enter country room",
+    ph:"💬 Private Chats", ah:"📢 Sponsored Ads", av:"+ Advertise", np2:"No private chats yet", na:"No ads right now",
+    vipH:"💎 VIP Colored Names Store", vipIntro:"VIP Perks: Colored Name + 🔔 BUZZ + 🎙️ Public Mic + Privacy Controls!",
+    vipActive:"✅ Active Subscription:", vipUntil:"Until", vipPkM:"Pink Name for Girls — Monthly (+ Block Normal PM + Buzz + Mic)",
+    vipPkY:"Pink Name for Girls — Yearly (+ Block Normal PM + Buzz + Mic)", vipGrM:"Green Name for Guys — Monthly (+ Buzz + Public Mic)",
+    vipGrY:"Green Name for Guys — Yearly (+ Buzz + Public Mic)", vipSub:"Subscribe via WhatsApp 💬", price:"Price:", perM:"/ month", perY:"/ year",
+    setH:"⚙️ Account & Font Settings", lblName:"Nickname:", lblCty:"Country / Flag:", lblFont:"✍️ Font Style (5 Fonts):",
+    fDef:"Default Font", lblFSize:"Font Size:", fs0:"Small", fs1:"Medium", fs2:"Large", fs3:"Extra Large",
+    fontPrev:"Font preview ✨ Welcome to WorldChat!", pkTitle:"💖 Exclusive Pink VIP Features",
+    pkOk:"✅ Your Pink VIP is active — customize your privacy!", pkLock:"🔒 Available for Pink VIP 💖 members only (VIP tab)",
+    pkNoPm:"🛡️ Block Private Chat from normal users (Admins only)", pkNoCall:"📵 Block incoming calls from non-admins",
+    saveSet:"Save My Settings ✅", savedOk:"Settings saved successfully ✅",
+    rh:"3s cooldown • Bad words -> ****", tm:"Type a message...", tp:"Private message...",
+    fresh:"✨ You just joined — only new messages are shown",
+    micAvail:"🎙️ Public Mic (Admins & VIP)", micLive:"🎙️ Live:", micBtn:"🎙️ Mic", micLock:"🔒 Mic", micBusy:"🎙️ Busy", micEnd:"🔴 Stop",
+    camBtn:"📹 Cam", camEnd:"🔴 Off", kickMic:"🔇 Kick", recTxt:"Recording...", cancel:"Cancel", sendOk:"Send ✓",
+    ot:"👥 Online Users", pb:"PM 💬", yu:"(You)", trb:"🌐 Translate", rp:"🚩 Report", rpd:"Reported ✅",
+    at:"Sponsored", va:"Open Ad 🔗", wt:"⚠️ Security Warning",
+    wc:"Sharing emails or phone numbers is forbidden! 3 warnings = permanent ban.",
+    wb:"Profanity was replaced with ****! 3 warnings = permanent ban.",
+    bt:"Banned from App", bd:"Your account or IP has been banned.",
+    me:"Please allow microphone/camera permission 🎤", mm:"🔇 Your microphone is muted",
+    sup:"Supervisor", mod:"Moderator", adm:"Admin", ex:"Press back again to exit app",
+    buzzOnly:"🔒 BUZZ is for Admins and VIP members only!", micOnly:"🔒 Public Mic is for Admins, VIP, or approved users only!",
+    incAud:"📞 Incoming Voice Call", incVid:"📹 Incoming Video Call", ansBtn:"✅ Answer", decBtn:"❌ Decline",
+    calling:"Calling...", connected:"Connected", callEnded:"Call ended", callDec:"❌ Call declined",
+    pmReqsH:"💌 Private Chat Requests:", approve:"✅ Approve", ignore:"❌ Ignore", wantsPm:"wants to chat privately",
+    noRooms:"No rooms here", otherCty:"Other", waitCd:"⏳ Please wait 3s before sending again in public room",
+    pinkBlocked:"💖 This Pink VIP user only accepts private messages from Admins!"
+  }
+};
+
+function detectLang(){ const s=localStorage.getItem("wc_lang"); if(s)return s; const n=(navigator.language||"ar").toLowerCase(); const m=LANGS.find(x=>n===x.c.toLowerCase()||n.startsWith(x.c.split("-")[0]+"-")||n===x.c.split("-")[0]); return m?m.c:"en"; }
+let lang = detectLang();
+let activeDict = { ...(DICT[lang] || DICT.en) };
+const T = () => activeDict;
+
+// ترجمة كامل واجهة التطبيق تلقائياً لأي لغة عالمية (فرنسي، تركي، ألماني، إسباني، روسي، هندي، صيني...) وحفظها بالكاش!
+async function loadDictForLang(code){
+  if(DICT[code]){ activeDict = { ...DICT[code] }; return; }
+  const cacheKey = "wc_full_i18n_v1_" + code;
+  try{
+    const cached = localStorage.getItem(cacheKey);
+    if(cached){ activeDict = { ...DICT.en, ...JSON.parse(cached) }; return; }
+  }catch{}
+
+  activeDict = { ...DICT.en };
+  toast("🌐 Translating interface...", 1800);
+  const keys = Object.keys(DICT.en);
+  const translatedObj = {};
+  const chunkSize = 25;
+  for(let i = 0; i < keys.length; i += chunkSize){
+    const subKeys = keys.slice(i, i + chunkSize);
+    const joined = subKeys.map(k => DICT.en[k].replace(/\n/g, " ")).join("\n");
+    try{
+      const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(code)}&dt=t&q=${encodeURIComponent(joined)}`);
+      if(res.ok){
+        const data = await res.json();
+        const full = (data[0] || []).map(x => x[0]).join("");
+        const lines = full.split("\n");
+        if(lines.length === subKeys.length){
+          subKeys.forEach((k, idx) => { translatedObj[k] = (lines[idx] || DICT.en[k]).trim(); });
+        }
+      }
+    }catch{}
+  }
+  if(Object.keys(translatedObj).length > 10){
+    activeDict = { ...DICT.en, ...translatedObj };
+    try{ localStorage.setItem(cacheKey, JSON.stringify(translatedObj)); }catch{}
+  }
+}
+
+// الخطوط الـ 5
+const FONTS={system:"system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif",Cairo:"'Cairo',sans-serif",Tajawal:"'Tajawal',sans-serif",Amiri:"'Amiri',serif",Changa:"'Changa',sans-serif","Aref Ruqaa":"'Aref Ruqaa',serif"};
+const applyFont=(f,sz)=>{ document.documentElement.style.setProperty("--uf",FONTS[f]||FONTS.system); if(sz)document.documentElement.style.setProperty("--fs",sz); $("fontPreview").style.fontFamily=FONTS[f]||FONTS.system; };
+applyFont(localStorage.getItem("wc_font")||"system", localStorage.getItem("wc_fsize")||"14px");
+
+const EMOJIS=["😀","😂","🤣","😊","😍","🥰","😘","😎","🤩","🥳","😢","😭","😡","😱","🤔","😴","👍","👏","🙌","🤝","🙏","💪","❤️","🧡","💛","💚","💙","💜","💖","💔","🔥","✨","⭐","🌟","🎉","🎊","🎁","🌹","🌺","🌸","💐","👑","💎","☕","⚽","🎮","🎵","🎤","🕊️","🌙","☀️","🇯🇴","🇸🇦","🇪🇬","🇵🇸","🇮🇶","🇸🇾","🇱🇧","🇦🇪","🇲🇦","🌍","★","♥","♪","✿"];
+[["rEmo","rIn"],["pEmo","pIn"]].forEach(([p,i])=>{ EMOJIS.forEach(e=>{ const b=document.createElement("button"); b.type="button"; b.textContent=e; b.onclick=()=>{ $(i).value+=e; $(i).focus(); }; $(p).appendChild(b); }); });
+$("rEmoBtn").onclick=()=>$("rEmo").classList.toggle("hidden"); $("pEmoBtn").onclick=()=>$("pEmo").classList.toggle("hidden");
+
+const flagOf = cc => [...cc].map(c=>String.fromCodePoint(127397+c.charCodeAt(0))).join("");
+const CONT_AR = {"142":"قارة آسيا","002":"قارة أفريقيا","150":"قارة أوروبا","003":"أمريكا الشمالية","005":"أمريكا الجنوبية","009":"قارة أوقيانوسيا"};
+const DEF_CONT=[{id:"cont_asia",regionCode:"142",icon:"🌏",name:"قارة آسيا",order:1},{id:"cont_africa",regionCode:"002",icon:"🌍",name:"قارة أفريقيا",order:2},{id:"cont_europe",regionCode:"150",icon:"🇪🇺",name:"قارة أوروبا",order:3},{id:"cont_na",regionCode:"003",icon:"🌎",name:"أمريكا الشمالية",order:4},{id:"cont_sa",regionCode:"005",icon:"🌎",name:"أمريكا الجنوبية",order:5},{id:"cont_oceania",regionCode:"009",icon:"🌏",name:"قارة أوقيانوسيا",order:6}];
+const C_MAP={cont_asia:"JO,SA,PS,IQ,SY,LB,AE,KW,QA,OM,BH,YE,TR,IN,PK,CN,JP,KR,ID,MY,PH",cont_africa:"EG,MA,DZ,TN,LY,SD,NG,ZA,KE",cont_europe:"DE,FR,GB,ES,IT,NL,SE,CH,RU,PL,GR",cont_na:"US,CA,MX",cont_sa:"BR,AR,CO,CL,PE",cont_oceania:"AU,NZ"};
+const DEF_ROOMS=Object.entries(C_MAP).flatMap(([catId,ls])=>ls.split(",").map(cc=>({id:"c_"+cc.toLowerCase(),catId,countryCode:cc,icon:flagOf(cc),name:cc,visible:true})));
+const PICK_COUNTRIES=["JO","SA","EG","PS","IQ","SY","LB","AE","KW","QA","MA","DZ","TN","TR","DE","FR","GB","US","CA","BR"];
+
+function locName(code,fb){
+  if(!code)return fb||"";
+  if(lang==="ar"&&CONT_AR[code])return CONT_AR[code];
+  try{ return new Intl.DisplayNames([lang],{type:"region"}).of(code.toUpperCase())||fb; }catch{ return fb; }
+}
+function fillCountryPickers(){
+  [$("aCountry"),$("setMyCountry")].forEach(sel=>{
+    const prev=sel.value; sel.innerHTML="";
+    PICK_COUNTRIES.forEach(cc=>{ const o=document.createElement("option"); o.value=flagOf(cc); o.textContent=flagOf(cc)+" "+locName(cc,cc); sel.appendChild(o); });
+    const wo=document.createElement("option"); wo.value="🌍"; wo.textContent="🌍 "+T().otherCty; sel.appendChild(wo);
+    if(prev) sel.value=prev;
+  });
+}
+
+// فلتر 24+ لغة -> ****
+const PLANGS=["ar","en","fr","es","tr","de","ru","it","pt","hi","fa","zh","ja","ko","nl","pl","sv","th","fil","cs","da","fi","hu","no"];
+const BASE_BAD=["كلب","حمار","غبي","تافه","حقير","سافل","منحط","وسخ","وقح","زبالة","خرا","خرة","طيز","كس","زب","شرموط","شرموطة","قحبة","منيوك","عرص","خول","يلعن","لعنة","كسمك","ابن الكلب","fuck","fucking","shit","bitch","asshole","bastard","dick","pussy","cunt","whore","slut","motherfucker","puta","mierda","cabron","merde","putain","salope","scheisse","arschloch","siktir","orospu","amk","blyat","suka","nahuy","stronzo","vaffanculo","caralho","porra","kutta","harami","madarchod","kooni","koskesh"];
+const badSet=new Set(), badPhr=new Set(); let customBad=[];
+const norm=s=>(s||"").toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/(.)\1{2,}/g,"$1");
+const addBad=arr=>{ for(const r of arr){ const w=norm((r||"").trim()); if(w.length<2)continue; if(w.includes(" ")||/[\u4E00-\u9FFF\u3040-\u30FF\uAC00-\uD7AF\u0E00-\u0E7F]/.test(w))badPhr.add(w); else badSet.add(w); } };
+async function initProfanity(){
+  addBad(BASE_BAD);
+  try{ const c=localStorage.getItem("wc_bad_v3"); if(c){addBad(JSON.parse(c));return;} }catch{}
+  try{ const all=[]; await Promise.allSettled(PLANGS.map(async l=>{ const r=await fetch(`https://cdn.jsdelivr.net/npm/naughty-words@1.2.0/${l}.json`); if(r.ok){ const j=await r.json(); if(Array.isArray(j))all.push(...j); } })); if(all.length){addBad(all);try{localStorage.setItem("wc_bad_v3",JSON.stringify(all));}catch{}} }catch{}
+}
+function badTok(tok){
+  const cl=norm(tok.replace(/[^\w\u0600-\u06FF\u0400-\u04FF\u0900-\u097F\u4E00-\u9FFF]/g,"")); if(cl.length<2)return false;
+  if(badSet.has(cl))return true;
+  for(const cw of customBad){ const n=norm(cw); if(n.length>=2&&(cl===n||(n.length>=3&&cl.includes(n))))return true; }
+  for(const p of ["وال","بال","كال","لل","ال","و","ب","ف","يا"]) if(cl.startsWith(p)&&cl.length-p.length>=2){ const st=cl.slice(p.length); if(badSet.has(st))return true; for(const cw of customBad)if(norm(cw)===st)return true; }
+  return false;
+}
+function censor(raw){
+  if(!raw)return{t:"",f:false}; let f=false;
+  let out=raw.split(/(\s+)/).map(tk=>/^\s+$/.test(tk)?tk:(badTok(tk)?(f=true,"****"):tk)).join("");
+  const nr=norm(out);
+  for(const ph of [...badPhr,...customBad.map(norm).filter(w=>w.includes(" "))]) if(ph.length>=2&&nr.includes(ph)){ f=true; try{ out=out.replace(new RegExp(ph.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"),"****"); }catch{} }
+  if(f&&out===raw)out="****"; return{t:out,f};
+}
+function hasContact(raw){
+  const s=(raw||"").replace(/[٠-٩]/g,d=>"0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(d)]).replace(/[۰-۹]/g,d=>"0123456789"["۰۱۲۳۴۵۶۷۸۹".indexOf(d)]);
+  if(/[a-z0-9._%+-]+\s*(@|\(at\)|\[at\])\s*[a-z0-9.-]+/i.test(s)||/\b(gmail|hotmail|yahoo|outlook|icloud)\b/i.test(s))return"email";
+  const ms=s.match(/(?:\+?\d[\s\-._()]*){7,}/g); if(ms)for(const m of ms)if(m.replace(/\D/g,"").length>=7)return"phone";
+  return null;
+}
+
+// الحالة + IP
+let myIp="", myIpKey="", ipBanData=null, isReg=false, user=null;
+let prof={name:"User",country:"🇯🇴",gender:"male",warnings:0,banned:false,bannedUntil:0,mutedChat:false,mutedUntil:0,mutedMic:false,vipColor:"",vipExpiresAt:0,font:"system",blockNormalPm:false,blockNormalCall:false};
+let cfg={appName:"عالم الدردشة",whatsapp:"962799033446",banOnBadWords:true,maxWarnings:3,vipMonthly:"5$",vipYearly:"40$"};
+let staffMap={}, pubProfs={}, pmReqs={}, pmApprovals={}, superUid=null, roomPen={mutes:{},kicks:{},mic_allow:{}}, onlineCache={};
+let conts=[...DEF_CONT], rooms=[...DEF_ROOMS], menus=[], ads=[], onMap={}, adIdx=0;
+let selCont=null, tab="Rooms", selMenu=null, curRoom=null, roomJoinedAt=0, curPm=null, pmTarget=null;
+let uProf=null, uInb=null, uReqs=null, uRing=null, uRMsg=null, uROn=null, uRPen=null, onRef=null, uPMsg=null;
+let mr=null, chunks=[], recT=null, recS=0, recC=false, lastPubSend=0, cdInt=null, lastBackAt=0, audioCtx=null;
+
+fetch("https://api.ipify.org?format=json").then(r=>r.json()).then(j=>{
+  if(j&&j.ip){ myIp=j.ip; myIpKey=myIp.replace(/[^a-zA-Z0-9]/g,"_"); onValue(ref(db,"banned_ips/"+myIpKey),s=>{ ipBanData=s.val(); enforceBan(); }); if(user) update(ref(db,"users/"+user.uid),{lastIp:myIp,ipKey:myIpKey}).catch(()=>{}); }
+}).catch(()=>{});
+
+const fmtRem = ms => { const m=Math.ceil(ms/60000); return m>=60?`${Math.floor(m/60)}h ${m%60}m`:`${m}m`; };
+const isStaff = (uid,em) => (em&&em.toLowerCase()===SUPER_ADMIN)||(superUid&&uid===superUid)||!!staffMap[uid];
+const isVip = p => !!(p && p.vipColor && Number(p.vipExpiresAt||0)>Date.now());
+const isPink = p => isVip(p) && p.vipColor==="pink";
+const canBuzz = () => !!(user && (isStaff(user.uid,user.email) || isVip(prof)));
+const canPubMic = () => !!(user && !prof.mutedMic && (isStaff(user.uid,user.email) || isVip(prof) || (roomPen.mic_allow && roomPen.mic_allow[user.uid])));
+function muteReason(rid){
+  const n=Date.now();
+  if(prof.mutedChat) return "🔇 Muted";
+  if(prof.mutedUntil && prof.mutedUntil>n) return `🔇 Muted (${fmtRem(prof.mutedUntil-n)})`;
+  if(rid && roomPen.mutes && roomPen.mutes[user?.uid]>n) return `🔇 Room Muted (${fmtRem(roomPen.mutes[user.uid]-n)})`;
+  return "";
+}
+
+async function enforceBan(){
+  const n=Date.now(); if(user && user.email.toLowerCase()===SUPER_ADMIN) return false;
+  let b=false, rs="", un=0;
+  if(ipBanData && (ipBanData.until===0||ipBanData.until>n)){ b=true; rs=ipBanData.reason||T().bd; un=ipBanData.until||0; }
+  else if(prof && (prof.banned || (prof.bannedUntil && prof.bannedUntil>n))){ b=true; rs=prof.banReason||T().bd; un=prof.banned?0:prof.bannedUntil; }
+  if(b){
+    endCall(true); await leaveRoom(); closePm();
+    $("authScreen").classList.add("hidden"); $("mainApp").classList.add("hidden"); $("bannedScreen").classList.remove("hidden");
+    $("banReason").textContent=rs; $("banTimerTxt").textContent=un>0?`⏳ ${fmtRem(un-n)}`:"🚫";
+    return true;
+  }
+  if(!$("bannedScreen").classList.contains("hidden")){ $("bannedScreen").classList.add("hidden"); $(user?"mainApp":"authScreen").classList.remove("hidden"); }
+  return false;
+}
+setInterval(()=>{ enforceBan(); drawMute(); }, 10000);
+
+function unlockAudio(){ try{ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==="suspended") audioCtx.resume(); }catch{} }
+function playTone(f1,f2,d){ unlockAudio(); try{ if(!audioCtx)return; const o=audioCtx.createOscillator(),g=audioCtx.createGain(); o.type="sawtooth"; o.frequency.setValueAtTime(f1,audioCtx.currentTime); o.frequency.linearRampToValueAtTime(f2,audioCtx.currentTime+d); g.gain.setValueAtTime(.2,audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d); o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+d+.02); }catch{} }
+function fireBuzz(){
+  ["roomScreen","pmScreen"].forEach(id=>{ const e=$(id); if(!e.classList.contains("hidden")){ e.classList.remove("shake"); void e.offsetWidth; e.classList.add("shake"); setTimeout(()=>e.classList.remove("shake"),600); } });
+  try{ navigator.vibrate&&navigator.vibrate([220,90,220]); }catch{}
+  playTone(190,135,.18); setTimeout(()=>playTone(190,135,.18),220);
+}
+
+function roleInfo(uid,em){
+  const t=T();
+  if((em&&em.toLowerCase()===SUPER_ADMIN)||(superUid&&uid===superUid)) return{k:"adm",col:"#b45309",pc:"padm",bc:"radm",bg:"👑 "+t.adm,rk:1};
+  const st=staffMap[uid];
+  if(st){ const s=st.role==="supervisor"||st.role==="مشرف"; return s?{k:"sup",col:"#dc2626",pc:"psup",bc:"rsup",bg:"🔴 "+t.sup,rk:2}:{k:"mod",col:"#2563eb",pc:"pmod",bc:"rmod",bg:"🔵 "+t.mod,rk:3}; }
+  const pp=pubProfs[uid]||(user&&uid===user.uid?prof:null);
+  if(isVip(pp)) return pp.vipColor==="pink"?{k:"vip",col:"#ec4899",pc:"ppk",bc:"rpk",bg:"💖 VIP",rk:4}:{k:"vip",col:"#16a34a",pc:"pgr",bc:"rgr",bg:"💚 VIP",rk:4};
+  return{k:"u",col:"#410093",pc:"",bc:"",bg:"",rk:9};
+}
+const myMod = () => !user?{m:0,b:0}:(user.email.toLowerCase()===SUPER_ADMIN?{m:1,b:1}:{m:!!staffMap[user.uid]?.canMute,b:!!staffMap[user.uid]?.canBan});
+const safeU = u => { if(!u)return""; const x=u.trim(); return /^https?:\/\//i.test(x)?x:(!x.includes(":")&&x.includes(".")?"https://"+x:""); };
+const fmtT = ts => ts?new Date(ts).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
+
+// تطبيق اللغة على 100% من عناصر الشاشة!
+async function setLang(code){
+  lang = code;
+  const meta = LANGS.find(x=>x.c===code)||LANGS[1];
+  document.documentElement.lang = code;
+  document.documentElement.dir = meta.r ? "rtl" : "ltr";
+  $("langAuth").value = code; $("langMain").value = code;
+
+  await loadDictForLang(code);
+  const t = T();
+
+  // ترجمة كل العناصر التي تحمل data-i18n
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.dataset.i18n;
+    if(t[k]) el.textContent = t[k];
+  });
+
+  // ترجمة اسم التطبيق (إذا كان الافتراضي) + حقول الدخول + خيارات الإعدادات + شريط المايك
+  const showName = (!cfg.appName || cfg.appName==="عالم الدردشة" || cfg.appName==="WorldChat") ? t.appName : cfg.appName;
+  $("appTitle").textContent = "🌐 " + showName;
+  $("authBadge").textContent = "✨ " + showName;
+  $("authTitle").textContent = isReg ? t.rg : t.li;
+  $("authSub").textContent = t.sb;
+  $("aName").placeholder = t.np; $("aEmail").placeholder = t.ep; $("aPass").placeholder = t.pp;
+  $("aBtn").textContent = isReg ? t.cb : t.eb; $("aTog").textContent = isReg ? t.tl : t.tr;
+  $("optMale").textContent = t.male; $("optFemale").textContent = t.female;
+  $("fOpt0").textContent = t.fDef;
+  $("fsOpt0").textContent = t.fs0; $("fsOpt1").textContent = t.fs1; $("fsOpt2").textContent = t.fs2; $("fsOpt3").textContent = t.fs3;
+  $("rIn").placeholder = t.tm; $("pIn").placeholder = t.tp;
+  $("selfCamBtn").textContent = selfCamOn ? t.camEnd : t.camBtn;
+
+  fillCountryPickers();
+  drawNav(); drawDir(); drawAds(); drawBanners(); drawHdr(); drawVipTab(); fillSettings(); drawMicUI(); drawPmRequests();
+}
+[$("langAuth"),$("langMain")].forEach(s=>{ LANGS.forEach(x=>{ const o=document.createElement("option"); o.value=x.c; o.textContent=x.l; s.appendChild(o); }); s.onchange=e=>{ localStorage.setItem("wc_lang",e.target.value); setLang(e.target.value); }; });
+
+// زر الرجوع
+async function handleBack(hw){
+  for(const [id,fn] of [["callScreen",()=>endCall(true)],["camWatchMod",closeCamWatch],["modActMod",()=>$("modActMod").classList.add("hidden")],["incCallMod",declineIncoming],["rEmo",()=>$("rEmo").classList.add("hidden")],["pEmo",()=>$("pEmo").classList.add("hidden")],["onMod",()=>$("onMod").classList.add("hidden")],["wMod",()=>$("wMod").classList.add("hidden")],["pmScreen",closePm],["roomScreen",leaveRoom]]){
+    if(!$(id).classList.contains("hidden")){ await fn(); return; }
+  }
+  if(tab!=="Rooms"){ swTab("Rooms"); return; }
+  if(selCont!==null){ selCont=null; drawDir(); return; }
+  if(hw){
+    if(Date.now()-lastBackAt<2500){ try{window.Capacitor?.Plugins?.App?.exitApp();}catch{} }
+    else { lastBackAt=Date.now(); toast(T().ex,2400); }
+  }
+}
+try{ window.Capacitor?.Plugins?.App?.addListener("backButton",()=>handleBack(true)); }catch{}
+$("lvRoom").onclick=()=>handleBack(false); $("clPm").onclick=()=>handleBack(false);
+$("clOn").onclick=()=>$("onMod").classList.add("hidden"); $("clW").onclick=$("okW").onclick=()=>$("wMod").classList.add("hidden"); $("clModAct").onclick=()=>$("modActMod").classList.add("hidden");
+
+function showW(n,m,txt){ $("wTit").textContent=T().wt; $("wCnt").textContent=`${n} / ${m}`; $("wTxt").textContent=txt; $("wMod").classList.remove("hidden"); }
+async function violate(type, raw, where){
+  const t=T(), mx=Number(cfg.maxWarnings)||3, isC=type.startsWith("contact"), msg=isC?t.wc:t.wb, strike=isC?true:(cfg.banOnBadWords!==false);
+  const nw=strike?((prof.warnings||0)+1):(prof.warnings||0);
+  try{ await push(ref(db,"violations"),{uid:user.uid,userName:prof.name,email:user.email,type,where,content:(raw||"").slice(0,200),warningNumber:nw,time:Date.now()}); }catch{}
+  if(user.email.toLowerCase()===SUPER_ADMIN){ showW(nw,mx,"👑 "+msg); return false; }
+  if(strike){
+    const up={warnings:nw};
+    if(nw>=mx){ up.banned=true; up.banReason=msg; if(myIpKey) set(ref(db,"banned_ips/"+myIpKey),{ip:myIp,until:0,reason:msg,by:"auto",time:Date.now()}).catch(()=>{}); }
+    try{ await update(ref(db,"users/"+user.uid),up); }catch{}
+    if(nw>=mx){ await leaveRoom(); closePm(); return true; }
+  }
+  showW(nw,mx,msg); return false;
+}
+async function checkOut(raw, where){
+  const c=hasContact(raw); if(c){ await violate("contact_"+c,raw,where); return null; }
+  const x=censor(raw); if(x.f){ if(await violate("bad_word",raw,where)) return null; return x.t; }
+  return raw;
+}
+
+// الدخول والتسجيل
+$("aTog").onclick=()=>{ isReg=!isReg; $("regBox").classList.toggle("hidden",!isReg); $("aErr").textContent=""; $("authTitle").textContent=isReg?T().rg:T().li; $("aBtn").textContent=isReg?T().cb:T().eb; $("aTog").textContent=isReg?T().tl:T().tr; };
+$("aForgot").onclick=async()=>{ const em=$("aEmail").value.trim(); if(!em){$("aErr").textContent=T().ep;return;} try{await sendPasswordResetEmail(auth,em);toast("📧 Sent!");}catch(e){$("aErr").textContent=e.message;} };
+$("aBtn").onclick=async()=>{
+  unlockAudio(); if(await enforceBan()) return;
+  const em=$("aEmail").value.trim(), pw=$("aPass").value; $("aErr").textContent="";
+  if(!em||!pw){$("aErr").textContent=T().ep;return;}
+  $("aBtn").disabled=true; $("aBtn").textContent="...";
+  try{
+    if(isReg){
+      const nm=$("aName").value.trim(), co=$("aCountry").value, gd=$("aGender").value;
+      if(nm.length<2){$("aErr").textContent=T().np;return;}
+      const cr=await createUserWithEmailAndPassword(auth,em,pw);
+      await set(ref(db,"users/"+cr.user.uid),{uid:cr.user.uid,name:nm,country:co,gender:gd,email:em,warnings:0,banned:false,bannedUntil:0,mutedChat:false,mutedUntil:0,mutedMic:false,vipColor:"",vipExpiresAt:0,font:"system",blockNormalPm:false,blockNormalCall:false,lastIp:myIp,ipKey:myIpKey,banReason:"",createdAt:Date.now()});
+      await set(ref(db,"public_profiles/"+cr.user.uid),{uid:cr.user.uid,name:nm,country:co,gender:gd,vipColor:"",vipExpiresAt:0,blockNormalPm:false,blockNormalCall:false});
+    } else await signInWithEmailAndPassword(auth,em,pw);
+  }catch(e){ $("aErr").textContent=e.message; }
+  finally{ $("aBtn").disabled=false; $("aBtn").textContent=isReg?T().cb:T().eb; }
+};
+const doOut = async()=>{ endCall(true); await leaveRoom(); closePm(); await signOut(auth); };
+$("outBtn").onclick=doOut; $("banOut").onclick=doOut;
+
+// الإعدادات
+function fillSettings(){
+  $("setMyName").value=prof.name||""; if(prof.country) $("setMyCountry").value=prof.country;
+  $("setMyFont").value=prof.font||localStorage.getItem("wc_font")||"system";
+  $("setMyFSize").value=localStorage.getItem("wc_fsize")||"14px";
+  const pk=isPink(prof);
+  $("setBlockNormPm").checked=!!prof.blockNormalPm; $("setBlockNormCall").checked=!!prof.blockNormalCall;
+  $("setBlockNormPm").disabled=!pk; $("setBlockNormCall").disabled=!pk;
+  $("pinkLockNote").textContent = pk ? T().pkOk : T().pkLock;
+}
+$("setMyFont").onchange=()=>$("fontPreview").style.fontFamily=FONTS[$("setMyFont").value]||FONTS.system;
+$("saveMySetBtn").onclick=async()=>{
+  const nm=$("setMyName").value.trim(), co=$("setMyCountry").value, fn=$("setMyFont").value, fs=$("setMyFSize").value;
+  if(nm.length<2) return;
+  const pk=isPink(prof), bPm=pk?$("setBlockNormPm").checked:false, bCl=pk?$("setBlockNormCall").checked:false;
+  localStorage.setItem("wc_font",fn); localStorage.setItem("wc_fsize",fs); applyFont(fn,fs);
+  await update(ref(db,"users/"+user.uid),{name:nm,country:co,font:fn,blockNormalPm:bPm,blockNormalCall:bCl});
+  await update(ref(db,"public_profiles/"+user.uid),{name:nm,country:co,blockNormalPm:bPm,blockNormalCall:bCl});
+  toast(T().savedOk);
+};
+
+function drawHdr(){
+  if(!user)return; const st=roleInfo(user.uid,user.email);
+  $("hdrUser").innerHTML=""; $("hdrUser").append(document.createTextNode(`${prof.country||""} ${prof.name} `));
+  if(st.bg){ const sp=document.createElement("span"); sp.className="rp "+st.pc; sp.textContent=st.bg; $("hdrUser").appendChild(sp); }
+}
+function drawMute(){
+  const rm=muteReason(curRoom), pm=muteReason(null);
+  $("rMute").textContent=rm; $("rMute").classList.toggle("hidden",!rm);
+  $("pMute").textContent=pm; $("pMute").classList.toggle("hidden",!pm);
+  $("rIn").disabled=!!rm; $("pIn").disabled=!!pm;
+  $("rBuzz").textContent=canBuzz()?"🔔 BUZZ":"🔒 BUZZ"; $("pBuzz").textContent=canBuzz()?"🔔":"🔒🔔";
+}
+
+onAuthStateChanged(auth, u=>{
+  user=u;
+  if(uProf){uProf();uProf=null;} if(uInb){uInb();uInb=null;} if(uReqs){uReqs();uReqs=null;} if(uRing){uRing();uRing=null;}
+  if(!u){ $("authScreen").classList.remove("hidden"); ["mainApp","bannedScreen","roomScreen","pmScreen","callScreen","incCallMod"].forEach(i=>$(i).classList.add("hidden")); enforceBan(); return; }
+  if(u.email.toLowerCase()===SUPER_ADMIN) superUid=u.uid;
+  startLive();
+
+  uProf=onValue(ref(db,"users/"+u.uid), async s=>{
+    if(!s.exists()){
+      const d={uid:u.uid,name:u.email.split("@")[0],country:"🇯🇴",gender:"male",email:u.email,warnings:0,banned:false,bannedUntil:0,mutedChat:false,mutedUntil:0,mutedMic:false,vipColor:"",vipExpiresAt:0,font:"system",blockNormalPm:false,blockNormalCall:false,lastIp:myIp,ipKey:myIpKey,banReason:"",createdAt:Date.now()};
+      try{ await set(ref(db,"users/"+u.uid),d); await set(ref(db,"public_profiles/"+u.uid),{uid:u.uid,name:d.name,country:d.country,gender:d.gender,vipColor:"",vipExpiresAt:0,blockNormalPm:false,blockNormalCall:false}); }catch{}
+      prof=d;
+    } else {
+      prof=s.val();
+      if(prof.font) applyFont(prof.font, localStorage.getItem("wc_fsize")||"14px");
+      if(myIp && prof.lastIp!==myIp) update(ref(db,"users/"+u.uid),{lastIp:myIp,ipKey:myIpKey}).catch(()=>{});
+      update(ref(db,"public_profiles/"+u.uid),{uid:u.uid,name:prof.name||"User",country:prof.country||"🌍",gender:prof.gender||"male",vipColor:prof.vipColor||"",vipExpiresAt:prof.vipExpiresAt||0,blockNormalPm:!!prof.blockNormalPm,blockNormalCall:!!prof.blockNormalCall}).catch(()=>{});
+    }
+    if(await enforceBan()) return;
+    $("bannedScreen").classList.add("hidden"); $("authScreen").classList.add("hidden"); $("mainApp").classList.remove("hidden");
+    drawHdr(); drawMute(); drawVipTab(); fillSettings();
+  });
+
+  uReqs=onValue(ref(db,"pm_requests/"+u.uid), s=>{ pmReqs=s.val()||{}; drawPmRequests(); drawNav(); });
+  uRing=onValue(ref(db,"voice_rooms/ring_"+u.uid), s=>handleIncomingRing(s.val()));
+  uInb=onValue(ref(db,"user_inboxes/"+u.uid), s=>{
+    const l=$("pmList"); l.innerHTML=""; const d=s.val();
+    if(!d){ l.innerHTML=`<p style="text-align:center;color:var(--m);margin-top:24px">${T().np2}</p>`; return; }
+    Object.values(d).sort((a,b)=>(b.time||0)-(a.time||0)).forEach(it=>{
+      const c=document.createElement("div"); c.className="rc";
+      c.innerHTML=`<div class="rl"><div class="ri">💬</div><div><div class="rn"></div><div class="rd"></div></div></div><div style="font-size:11px;color:var(--m)">${fmtT(it.time)}</div>`;
+      c.querySelector(".rn").textContent=it.withName; c.querySelector(".rd").textContent=censor(it.lastMsg).t;
+      c.onclick=()=>openPmDirect(it.withUid,it.withName); l.appendChild(c);
+    });
+  });
+});
+
+let live=0;
+function startLive(){
+  if(live)return; live=1;
+  onValue(ref(db,"app_settings"), s=>{ if(s.exists()){ cfg={...cfg,...s.val()}; const nm=(!cfg.appName||cfg.appName==="عالم الدردشة"||cfg.appName==="WorldChat")?T().appName:cfg.appName; $("appTitle").textContent="🌐 "+nm; $("authBadge").textContent="✨ "+nm; drawVipTab(); } });
+  onValue(ref(db,"staff"), s=>{ staffMap=s.val()||{}; drawHdr(); drawMute(); });
+  onValue(ref(db,"public_profiles"), s=>{ pubProfs=s.val()||{}; drawHdr(); });
+  onValue(ref(db,"pm_approvals"), s=>{ pmApprovals=s.val()||{}; });
+  onValue(ref(db,"ui_categories"), s=>{
+    const arr=Object.entries(s.val()||{}).map(([id,v])=>({id,...v}));
+    conts=arr.some(c=>c.regionCode||c.id.startsWith("cont_"))?arr.filter(c=>c.visible!==false).sort((a,b)=>(a.order||99)-(b.order||99)):[...DEF_CONT,...arr.filter(c=>c.visible!==false&&!["cat_countries","cat_interests","asia","africa","europe","americas"].includes(c.id))];
+    drawDir();
+  },()=>drawDir());
+  onValue(ref(db,"rooms"), s=>{
+    const arr=Object.entries(s.val()||{}).map(([id,v])=>({id,...v}));
+    rooms=arr.some(r=>r.countryCode||(r.catId&&r.catId.startsWith("cont_")))?arr.filter(r=>r.visible!==false):[...DEF_ROOMS,...arr.filter(r=>r.visible!==false&&!["cat_countries","cat_interests","asia","africa","europe","americas"].includes(r.catId))];
+    drawDir();
+  },()=>drawDir());
+  onValue(ref(db,"ui_custom_menus"), s=>{ menus=Object.entries(s.val()||{}).map(([id,v])=>({id,...v})).filter(m=>m.visible!==false).sort((a,b)=>(a.order||99)-(b.order||99)); drawNav(); if(tab==="Custom")drawCustom(); });
+  onValue(ref(db,"blocked_words"), s=>{ customBad=Object.values(s.val()||{}).map(x=>x.word).filter(Boolean); });
+  onValue(ref(db,"rooms_online"), s=>{ const d=s.val()||{}; onMap={}; Object.keys(d).forEach(k=>onMap[k]=Object.keys(d[k]||{}).length); drawDir(); });
+  onValue(ref(db,"sponsored_ads"), s=>{ ads=Object.entries(s.val()||{}).map(([id,v])=>({id,...v})).sort((a,b)=>(b.time||0)-(a.time||0)); drawAds(); drawBanners(); });
+  setInterval(()=>{ adIdx++; drawBanners(); }, 7000);
+}
+
+function drawDir(){
+  const t=T(), l=$("dirList"), h=$("dirHead"), b=$("backCont"); l.innerHTML="";
+  if(!selCont){
+    h.classList.remove("hidden"); h.textContent=t.ch; b.classList.add("hidden");
+    conts.forEach(c=>{
+      const rs=rooms.filter(r=>r.catId===c.id), tot=rs.reduce((a,r)=>a+(onMap[r.id]||0),0);
+      const d=document.createElement("div"); d.className="cc";
+      d.innerHTML=`<div class="rl"><div class="ri" style="font-size:30px"></div><div><div class="rn"></div><div class="rd"></div></div></div><div class="on">🟢 ${tot}</div>`;
+      d.querySelector(".ri").textContent=c.icon||"🌍"; d.querySelector(".rn").textContent=locName(c.regionCode,c.name); d.querySelector(".rd").textContent=`${rs.length} ${t.ctyRoom}`;
+      d.onclick=()=>{ selCont=c.id; drawDir(); }; l.appendChild(d);
+    });
+    return;
+  }
+  const ct=conts.find(x=>x.id===selCont);
+  h.classList.add("hidden"); b.classList.remove("hidden");
+  b.innerHTML=`<span>${t.bk}</span><span>${ct?(ct.icon||"🌍")+" "+locName(ct.regionCode,ct.name):""}</span>`;
+  b.onclick=()=>handleBack(false);
+  const rs=rooms.filter(r=>r.catId===selCont);
+  if(!rs.length){ l.innerHTML=`<p style="text-align:center;color:var(--m);margin-top:30px">${t.noRooms}</p>`; return; }
+  rs.forEach(r=>{
+    const nm=locName(r.countryCode,r.name), d=document.createElement("div"); d.className="rc";
+    d.innerHTML=`<div class="rl"><div class="ri"></div><div><div class="rn"></div><div class="rd"></div></div></div><div class="on">🟢 ${onMap[r.id]||0}</div>`;
+    d.querySelector(".ri").textContent=r.icon||"🏳️"; d.querySelector(".rn").textContent=nm; d.querySelector(".rd").textContent=r.desc||t.cd;
+    d.onclick=()=>tryEnterRoom({...r,dn:nm}); l.appendChild(d);
+  });
+}
+
+function drawVipTab(){
+  const t=T(), sb=$("vipStatusBox"), pb=$("vipPlansBox"); if(!sb||!pb)return;
+  sb.innerHTML = isVip(prof)
+    ? `<div style="font-weight:800;color:${prof.vipColor==='pink'?'#be185d':'#15803d'}">${t.vipActive} ${prof.vipColor==='pink'?'💖':'💚'} (${t.vipUntil} ${new Date(prof.vipExpiresAt).toLocaleDateString()})</div>`
+    : `<div style="font-weight:800;color:var(--p)">${t.vipIntro}</div>`;
+  const mp=cfg.vipMonthly||"5$", yp=cfg.vipYearly||"40$", wa=(cfg.whatsapp||"962799033446").replace(/\D/g,"");
+  pb.innerHTML="";
+  [["pk","💖",t.vipPkM,mp+" "+t.perM],["pk","💖",t.vipPkY,yp+" "+t.perY],["gr","💚",t.vipGrM,mp+" "+t.perM],["gr","💚",t.vipGrY,yp+" "+t.perY]].forEach(([cls,ic,tt,pr])=>{
+    const d=document.createElement("div"); d.className="vipc "+cls;
+    d.innerHTML=`<div style="font-weight:900;font-size:14px;color:${cls==='pk'?'#be185d':'#15803d'}">${ic} ${tt}</div><div style="font-size:13px;font-weight:700;margin:5px 0 9px">${t.price} ${pr}</div><button class="btn ${cls==='pk'?'br':'bok'}" style="${cls==='pk'?'background:#ec4899':''}">${t.vipSub}</button>`;
+    d.querySelector("button").onclick=()=>window.open(`https://wa.me/${wa}?text=${encodeURIComponent(`${tt} (${pr}) - ${prof.name} (${user?.email||""})`)}`,"_blank");
+    pb.appendChild(d);
+  });
+}
+
+function drawNav(){
+  const t=T(), n=$("botNav"); n.innerHTML=""; const rc=Object.keys(pmReqs||{}).length;
+  [["Rooms","🌍",t.rm],["Private","💬",t.pr],["Vip","💎",t.vp],["Ads","📢",t.ad],["Settings","⚙️",t.st]].forEach(([k,i,lb])=>{
+    const b=document.createElement("button"); b.className="ni"+(tab===k?" active":"");
+    b.innerHTML=`<span>${i}</span>`; b.append(document.createTextNode(lb));
+    if(k==="Private"&&rc>0){ const dt=document.createElement("div"); dt.className="dot"; dt.textContent=rc; b.appendChild(dt); }
+    b.onclick=()=>swTab(k); n.appendChild(b);
+  });
+  menus.forEach(m=>{ const b=document.createElement("button"); b.className="ni"+(tab==="Custom"&&selMenu===m.id?" active":""); const sp=document.createElement("span"); sp.textContent=m.icon||"📌"; b.append(sp,document.createTextNode(m.title)); b.onclick=()=>{selMenu=m.id;swTab("Custom");}; n.appendChild(b); });
+}
+function swTab(k){ tab=k; ["Rooms","Private","Ads","Vip","Settings","Custom"].forEach(x=>$("t"+x).classList.toggle("hidden",x!==k)); if(k==="Custom")drawCustom(); if(k==="Settings")fillSettings(); drawNav(); }
+function drawCustom(){
+  const bx=$("tCustom"); bx.innerHTML=""; const m=menus.find(x=>x.id===selMenu); if(!m){swTab("Rooms");return;}
+  const c=document.createElement("div"); c.className="ac"; c.style.padding="14px"; const im=safeU(m.img), lk=safeU(m.link);
+  c.innerHTML=`${im?`<img src="${im}" style="border-radius:10px;margin-bottom:8px"/>`:""}<h3 style="margin:0 0 8px;color:var(--p)"></h3><div style="white-space:pre-wrap;font-size:13px;line-height:1.6"></div>${lk?`<button class="btn bp" style="margin-top:10px">🔗 Open</button>`:""}`;
+  c.querySelector("h3").textContent=`${m.icon||"📌"} ${m.title}`; c.querySelector("div").textContent=m.content||"";
+  if(lk) c.querySelector("button").onclick=()=>window.open(lk,"_blank"); bx.appendChild(c);
+}
+
+$("advBtn").onclick=()=>window.open(`https://wa.me/${(cfg.whatsapp||"962799033446").replace(/\D/g,"")}?text=${encodeURIComponent("Ad request")}`,"_blank");
+function drawBanners(){
+  const bs=ads.filter(a=>a.place==="banner"||a.place==="both");
+  ["topAd","roomAd"].forEach(id=>{ const s=$(id); s.innerHTML=""; if(!bs.length)return; const a=bs[adIdx%bs.length], d=document.createElement("div"); d.className="adb"; d.innerHTML=`<span class="tag">${T().at}</span><span class="adb-t"></span><span>⬅️</span>`; d.querySelector(".adb-t").textContent=`${a.title} — ${a.desc}`; d.onclick=()=>{const l=safeU(a.link);if(l)window.open(l,"_blank");else swTab("Ads");}; s.appendChild(d); });
+}
+function drawAds(){
+  const t=T(), bx=$("adsList"); bx.innerHTML=""; const ps=ads.filter(a=>a.place==="plaza"||a.place==="both");
+  if(!ps.length){bx.innerHTML=`<p style="text-align:center;color:var(--m);margin-top:30px">${t.na}</p>`;return;}
+  ps.forEach(a=>{ const c=document.createElement("div"); c.className="ac"; const im=safeU(a.img), lk=safeU(a.link); c.innerHTML=`${im?`<img src="${im}"/>`:""}<div style="padding:12px"><span class="tag">${t.at} ✨</span><h4 style="margin:6px 0;color:var(--p)"></h4><p style="margin:0 0 10px;font-size:13px;white-space:pre-wrap"></p>${lk?`<button class="btn bp" style="padding:9px;font-size:13px">${t.va}</button>`:""}</div>`; c.querySelector("h4").textContent=a.title; c.querySelector("p").textContent=a.desc; if(lk)c.querySelector("button").onclick=()=>window.open(lk,"_blank"); bx.appendChild(c); });
+}
+
+function drawPmRequests(){
+  const t=T(), box=$("pmReqBox"); box.innerHTML=""; const arr=Object.values(pmReqs||{}); if(!arr.length)return;
+  const h=document.createElement("h4"); h.style.margin="0 0 8px"; h.style.color="#be185d"; h.textContent=`${t.pmReqsH} (${arr.length})`; box.appendChild(h);
+  arr.forEach(rq=>{
+    const d=document.createElement("div"); d.className="reqc";
+    d.innerHTML=`<div style="font-weight:800;font-size:14px;margin-bottom:8px"></div><div style="display:flex;gap:8px"><button class="btn bok" style="padding:8px">${t.approve}</button><button class="btn br" style="padding:8px">${t.ignore}</button></div>`;
+    d.querySelector("div").textContent=`${rq.fromCountry||""} ${rq.fromName} — ${t.wantsPm}`;
+    const bs=d.querySelectorAll("button");
+    bs[0].onclick=async()=>{ await set(ref(db,"pm_approvals/"+[user.uid,rq.fromUid].sort().join("_")),true); await remove(ref(db,`pm_requests/${user.uid}/${rq.fromUid}`)); openPmDirect(rq.fromUid,`${rq.fromCountry||""} ${rq.fromName}`); };
+    bs[1].onclick=async()=>{ await set(ref(db,`pm_ignored/${user.uid}/${rq.fromUid}`),true); await remove(ref(db,`pm_requests/${user.uid}/${rq.fromUid}`)); };
+    box.appendChild(d);
+  });
+}
+async function requestOrOpenPm(otherUid, otherName){
+  if(!otherUid||otherUid===user.uid)return;
+  const mut=muteReason(null); if(mut){ toast(mut); return; }
+  const tp=pubProfs[otherUid]||{}, adm=isStaff(user.uid,user.email);
+  if(isPink(tp) && tp.blockNormalPm && !adm){ toast(T().pinkBlocked,3200); return; }
+  const cid=[user.uid,otherUid].sort().join("_");
+  if(tp.gender==="female" && !pmApprovals[cid] && !adm){
+    if((await get(ref(db,`pm_ignored/${otherUid}/${user.uid}`))).exists()){ toast("❌"); return; }
+    if(!confirm(`👩 ${otherName} — ${T().wantsPm}?`)) return;
+    await set(ref(db,`pm_requests/${otherUid}/${user.uid}`),{fromUid:user.uid,fromName:prof.name,fromCountry:prof.country||"🌍",time:Date.now()});
+    toast("💌 ✅",2800); return;
+  }
+  openPmDirect(otherUid, otherName);
+}
+
+// المكالمات (خلفية + PiP + مكالمة عادية)
+const ICE={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]};
+let callPC=null, callStream=null, activeCallId=null, activeCallPeer=null, callIsVideo=false, callMuted=false, callCamOff=false, callFacing="user", uCallDoc=null, callTimerInt=null, callSecs=0, ringInt=null, pendingRing=null;
+window.__onCellularCall = () => { if(activeCallId){ toast("📲 "+T().callEnded,3200); endCall(true); } };
+
+function stopRing(){ if(ringInt){clearInterval(ringInt);ringInt=null;} $("incCallMod").classList.add("hidden"); }
+function handleIncomingRing(r){
+  if(!r||!r.callId||activeCallId||(Date.now()-(r.time||0)>45000)){ if(!r)stopRing(); return; }
+  if(isPink(prof) && prof.blockNormalCall && !isStaff(r.fromUid,"")){ update(ref(db,`voice_rooms/call_${r.callId}`),{status:"declined"}).catch(()=>{}); remove(ref(db,`voice_rooms/ring_${user.uid}`)).catch(()=>{}); return; }
+  pendingRing=r; $("incCallTitle").textContent=r.isVideo?T().incVid:T().incAud; $("incCallIcon").textContent=r.isVideo?"📹":"📞"; $("incCallFrom").textContent=`${r.fromCountry||""} ${r.fromName}`; $("incCallMod").classList.remove("hidden");
+  if(!ringInt){ const bp=()=>{ playTone(520,660,.22); try{navigator.vibrate&&navigator.vibrate([300,200,300]);}catch{} }; bp(); ringInt=setInterval(bp,2200); }
+}
+async function declineIncoming(){ stopRing(); if(pendingRing){ update(ref(db,`voice_rooms/call_${pendingRing.callId}`),{status:"declined"}).catch(()=>{}); remove(ref(db,`voice_rooms/ring_${user.uid}`)).catch(()=>{}); pendingRing=null; } }
+$("incDecBtn").onclick=declineIncoming;
+
+function openCallUI(nm, vid, st){
+  callIsVideo=vid; callMuted=false; callCamOff=false;
+  $("callPeerName").textContent=nm; $("callStatusTxt").textContent=st;
+  $("callAvatar").textContent=vid?"📹":"📞"; $("callAvatar").classList.toggle("hidden",vid);
+  $("remoteVid").classList.toggle("hidden",!vid); $("localVid").classList.toggle("hidden",!vid);
+  $("callCamBtn").classList.toggle("hidden",!vid); $("callFlipBtn").classList.toggle("hidden",!vid);
+  $("callMuteBtn").textContent="🎤"; $("callCamBtn").textContent="📷"; $("callScreen").classList.remove("hidden");
+  try{ window.AndroidCall?.startCall(!!vid); }catch{}
+}
+function startCallTimer(){ clearInterval(callTimerInt); callSecs=0; callTimerInt=setInterval(()=>{ callSecs++; $("callStatusTxt").textContent=`${T().connected} • ${String(Math.floor(callSecs/60)).padStart(2,"0")}:${String(callSecs%60).padStart(2,"0")}`; },1000); }
+
+async function startPrivateCall(vid){
+  unlockAudio(); if(!curPm||!pmTarget)return; if(prof.mutedMic){toast(T().mm);return;} if(activeCallId)return;
+  try{ callStream=await navigator.mediaDevices.getUserMedia({audio:true,video:vid?{facingMode:"user"}:false}); }catch{ toast(T().me,3200); return; }
+  activeCallId=curPm+"_"+Date.now(); activeCallPeer=pmTarget.uid; callFacing="user";
+  openCallUI(pmTarget.nm, vid, T().calling); if(vid) $("localVid").srcObject=callStream;
+  callPC=new RTCPeerConnection(ICE); callStream.getTracks().forEach(tr=>callPC.addTrack(tr,callStream));
+  callPC.ontrack=ev=>{ if(vid){$("remoteVid").srcObject=ev.streams[0];$("remoteVid").play().catch(()=>{});} $("callAudio").srcObject=ev.streams[0]; $("callAudio").play().catch(()=>{}); };
+  callPC.onicecandidate=ev=>{ if(ev.candidate&&activeCallId) push(ref(db,`voice_rooms/call_${activeCallId}/callerIce`),ev.candidate.toJSON()); };
+  const off=await callPC.createOffer(); await callPC.setLocalDescription(off);
+  const cRef=ref(db,`voice_rooms/call_${activeCallId}`); await set(cRef,{offer:{type:off.type,sdp:off.sdp},callerUid:user.uid,calleeUid:pmTarget.uid,isVideo:vid,status:"ringing",time:Date.now()}); onDisconnect(cRef).remove();
+  const rRef=ref(db,`voice_rooms/ring_${pmTarget.uid}`); await set(rRef,{callId:activeCallId,fromUid:user.uid,fromName:prof.name,fromCountry:prof.country||"🌍",isVideo:vid,time:Date.now()}); onDisconnect(rRef).remove();
+  const seen=new Set();
+  uCallDoc=onValue(cRef, async s=>{
+    const d=s.val(); if(!d)return;
+    if(d.status==="declined"){ toast(T().callDec); endCall(false); return; }
+    if(d.status==="ended"){ toast(T().callEnded); endCall(false); return; }
+    if(d.answer&&callPC&&!callPC.currentRemoteDescription){ try{await callPC.setRemoteDescription(new RTCSessionDescription(d.answer)); startCallTimer();}catch{} }
+    if(d.calleeIce&&callPC) for(const [k,ice] of Object.entries(d.calleeIce)) if(!seen.has(k)){ seen.add(k); try{await callPC.addIceCandidate(new RTCIceCandidate(ice));}catch{} }
+  });
+}
+$("incAnsBtn").onclick=async()=>{
+  unlockAudio(); const r=pendingRing; stopRing(); pendingRing=null; if(!r)return;
+  remove(ref(db,`voice_rooms/ring_${user.uid}`)).catch(()=>{});
+  try{ callStream=await navigator.mediaDevices.getUserMedia({audio:true,video:r.isVideo?{facingMode:"user"}:false}); }catch{ toast(T().me,3200); update(ref(db,`voice_rooms/call_${r.callId}`),{status:"declined"}).catch(()=>{}); return; }
+  activeCallId=r.callId; activeCallPeer=r.fromUid; callFacing="user";
+  openCallUI(`${r.fromCountry||""} ${r.fromName}`, r.isVideo, "..."); if(r.isVideo) $("localVid").srcObject=callStream;
+  const cRef=ref(db,`voice_rooms/call_${r.callId}`), snap=await get(cRef);
+  if(!snap.exists()||!snap.val().offer){ endCall(false); return; }
+  callPC=new RTCPeerConnection(ICE); callStream.getTracks().forEach(tr=>callPC.addTrack(tr,callStream));
+  callPC.ontrack=ev=>{ if(r.isVideo){$("remoteVid").srcObject=ev.streams[0];$("remoteVid").play().catch(()=>{});} $("callAudio").srcObject=ev.streams[0]; $("callAudio").play().catch(()=>{}); };
+  callPC.onicecandidate=ev=>{ if(ev.candidate&&activeCallId) push(ref(db,`voice_rooms/call_${activeCallId}/calleeIce`),ev.candidate.toJSON()); };
+  await callPC.setRemoteDescription(new RTCSessionDescription(snap.val().offer));
+  const ans=await callPC.createAnswer(); await callPC.setLocalDescription(ans);
+  await update(cRef,{answer:{type:ans.type,sdp:ans.sdp},status:"connected"}); startCallTimer();
+  const seen=new Set();
+  uCallDoc=onValue(cRef, async s=>{
+    const d=s.val(); if(!d||d.status==="ended"){ toast(T().callEnded); endCall(false); return; }
+    if(d.callerIce&&callPC) for(const [k,ice] of Object.entries(d.callerIce)) if(!seen.has(k)){ seen.add(k); try{await callPC.addIceCandidate(new RTCIceCandidate(ice));}catch{} }
+  });
+};
+function endCall(notify){
+  clearInterval(callTimerInt); try{ window.AndroidCall?.stopCall(); }catch{}
+  if(uCallDoc){ uCallDoc(); uCallDoc=null; }
+  if(notify&&activeCallId){ update(ref(db,`voice_rooms/call_${activeCallId}`),{status:"ended"}).catch(()=>{}); if(activeCallPeer) remove(ref(db,`voice_rooms/ring_${activeCallPeer}`)).catch(()=>{}); }
+  if(callPC){ try{callPC.close();}catch{} callPC=null; }
+  if(callStream){ callStream.getTracks().forEach(t=>t.stop()); callStream=null; }
+  $("remoteVid").srcObject=null; $("localVid").srcObject=null; $("callAudio").srcObject=null;
+  activeCallId=null; activeCallPeer=null; $("callScreen").classList.add("hidden");
+}
+$("callEndBtn").onclick=()=>endCall(true);
+$("callMuteBtn").onclick=()=>{ if(!callStream)return; callMuted=!callMuted; callStream.getAudioTracks().forEach(t=>t.enabled=!callMuted); $("callMuteBtn").textContent=callMuted?"🔇":"🎤"; };
+$("callCamBtn").onclick=()=>{ if(!callStream)return; callCamOff=!callCamOff; callStream.getVideoTracks().forEach(t=>t.enabled=!callCamOff); $("callCamBtn").textContent=callCamOff?"🚫":"📷"; };
+$("callFlipBtn").onclick=async()=>{
+  if(!callStream||!callPC||!callIsVideo)return; callFacing=callFacing==="user"?"environment":"user";
+  try{ const ns=await navigator.mediaDevices.getUserMedia({video:{facingMode:callFacing}}); const nt=ns.getVideoTracks()[0]; const sd=callPC.getSenders().find(s=>s.track&&s.track.kind==="video"); if(sd)await sd.replaceTrack(nt); callStream.getVideoTracks().forEach(t=>{t.stop();callStream.removeTrack(t);}); callStream.addTrack(nt); $("localVid").srcObject=callStream; }catch{}
+};
+$("pmCallAud").onclick=()=>startPrivateCall(false); $("pmCallVid").onclick=()=>startPrivateCall(true);
+
+// الكام الشخصي بجانب الاسم
+let selfCamStream=null, selfCamOn=false, camHostPCs={}, uCamReqs=null, camWatchPC=null, uCamWatchSig=null;
+async function toggleSelfCam(){
+  if(selfCamOn){ stopSelfCam(); return; } if(!curRoom)return;
+  try{
+    selfCamStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:320}},audio:false});
+    selfCamOn=true; $("mySelfCamVid").srcObject=selfCamStream; $("mySelfCamBox").classList.remove("hidden");
+    $("selfCamBtn").textContent=T().camEnd; $("selfCamBtn").style.background="var(--r)";
+    update(ref(db,`rooms_online/${curRoom}/${user.uid}`),{camOn:true}).catch(()=>{});
+    uCamReqs=onValue(ref(db,`voice_rooms/cam_${curRoom}_${user.uid}/viewers`), async s=>{
+      for(const [vUid,v] of Object.entries(s.val()||{})){
+        if(v.req && !camHostPCs[vUid] && selfCamStream){
+          try{ const pc=new RTCPeerConnection(ICE); camHostPCs[vUid]=pc; selfCamStream.getTracks().forEach(tr=>pc.addTrack(tr,selfCamStream)); pc.onicecandidate=ev=>{ if(ev.candidate&&curRoom) push(ref(db,`voice_rooms/cam_${curRoom}_${user.uid}/viewers/${vUid}/hIce`),ev.candidate.toJSON()); }; const off=await pc.createOffer(); await pc.setLocalDescription(off); update(ref(db,`voice_rooms/cam_${curRoom}_${user.uid}/viewers/${vUid}`),{offer:{type:off.type,sdp:off.sdp}}).catch(()=>{}); }catch{}
+        }
+        if(v.answer && camHostPCs[vUid] && !camHostPCs[vUid].currentRemoteDescription) try{await camHostPCs[vUid].setRemoteDescription(new RTCSessionDescription(v.answer));}catch{}
+        if(v.vIce && camHostPCs[vUid]) for(const ice of Object.values(v.vIce)) try{await camHostPCs[vUid].addIceCandidate(new RTCIceCandidate(ice));}catch{}
+      }
+    });
+  }catch{ toast(T().me); }
+}
+function stopSelfCam(){
+  selfCamOn=false; if(uCamReqs){uCamReqs();uCamReqs=null;}
+  Object.values(camHostPCs).forEach(pc=>{try{pc.close();}catch{}}); camHostPCs={};
+  if(selfCamStream){selfCamStream.getTracks().forEach(t=>t.stop());selfCamStream=null;}
+  $("mySelfCamVid").srcObject=null; $("mySelfCamBox").classList.add("hidden"); $("selfCamBtn").textContent=T().camBtn; $("selfCamBtn").style.background="#be185d";
+  if(curRoom&&user){ update(ref(db,`rooms_online/${curRoom}/${user.uid}`),{camOn:false}).catch(()=>{}); remove(ref(db,`voice_rooms/cam_${curRoom}_${user.uid}`)).catch(()=>{}); }
+}
+$("selfCamBtn").onclick=toggleSelfCam;
+async function watchCam(ownerUid, ownerName){
+  if(!curRoom||ownerUid===user.uid)return; closeCamWatch();
+  $("camWatchTitle").textContent="📹 "+ownerName; $("camWatchMod").classList.remove("hidden");
+  const vRef=ref(db,`voice_rooms/cam_${curRoom}_${ownerUid}/viewers/${user.uid}`); await set(vRef,{req:true,at:Date.now()}); onDisconnect(vRef).remove();
+  camWatchPC=new RTCPeerConnection(ICE);
+  camWatchPC.ontrack=ev=>{ $("camWatchVid").srcObject=ev.streams[0]; $("camWatchVid").play().catch(()=>{}); };
+  camWatchPC.onicecandidate=ev=>{ if(ev.candidate&&curRoom) push(ref(db,`voice_rooms/cam_${curRoom}_${ownerUid}/viewers/${user.uid}/vIce`),ev.candidate.toJSON()); };
+  const seen=new Set();
+  uCamWatchSig=onValue(vRef, async s=>{
+    const d=s.val(); if(!d)return;
+    if(d.offer&&camWatchPC&&!camWatchPC.currentRemoteDescription){ try{await camWatchPC.setRemoteDescription(new RTCSessionDescription(d.offer)); const a=await camWatchPC.createAnswer(); await camWatchPC.setLocalDescription(a); update(vRef,{answer:{type:a.type,sdp:a.sdp}}).catch(()=>{});}catch{} }
+    if(d.hIce&&camWatchPC) for(const [k,ice] of Object.entries(d.hIce)) if(!seen.has(k)){ seen.add(k); try{await camWatchPC.addIceCandidate(new RTCIceCandidate(ice));}catch{} }
+  });
+}
+function closeCamWatch(){ if(uCamWatchSig){uCamWatchSig();uCamWatchSig=null;} if(camWatchPC){try{camWatchPC.close();}catch{} camWatchPC=null;} $("camWatchVid").srcObject=null; $("camWatchMod").classList.add("hidden"); }
+$("clCamWatch").onclick=closeCamWatch;
+
+// المايك العام المقيد
+let liveSpkStream=null, liveIsSpeaker=false, liveAudioMuted=false, spkPCs={}, listenPC=null, uVoiceSpk=null, uVoiceLst=null, uVoiceSig=null, curVoiceSpeaker=null;
+function drawMicUI(){
+  const t=T();
+  if(curVoiceSpeaker){
+    $("liveMicStatus").textContent=`${t.micLive} ${curVoiceSpeaker.country||""} ${curVoiceSpeaker.name}`;
+    $("liveMicTake").textContent=curVoiceSpeaker.uid===user?.uid?t.micEnd:t.micBusy;
+    $("liveMicTake").style.background=curVoiceSpeaker.uid===user?.uid?"var(--r)":"#555";
+  } else {
+    $("liveMicStatus").textContent=t.micAvail;
+    const ok=canPubMic(); $("liveMicTake").textContent=ok?t.micBtn:t.micLock; $("liveMicTake").style.background=ok?"var(--ok)":"#555";
+  }
+}
+function startRoomVoice(rid){
+  stopRoomVoice();
+  const lr=ref(db,`voice_rooms/${rid}/listeners/${user.uid}`); set(lr,{uid:user.uid,at:Date.now()}); onDisconnect(lr).remove();
+  uVoiceSpk=onValue(ref(db,`voice_rooms/${rid}/speaker`), s=>{
+    curVoiceSpeaker=s.val(); const mm=myMod();
+    if(curVoiceSpeaker){ if(curVoiceSpeaker.uid===user.uid)$("liveMicKick").classList.add("hidden"); else{if(liveIsSpeaker)stopSpeaking(false); $("liveMicKick").classList.toggle("hidden",!mm.m);} }
+    else { if(liveIsSpeaker)stopSpeaking(false); closeListenPC(); $("liveMicKick").classList.add("hidden"); }
+    drawMicUI();
+  });
+  uVoiceSig=onValue(ref(db,`voice_rooms/${rid}/signals/${user.uid}`), async s=>{
+    for(const [sid,sig] of Object.entries(s.val()||{})){
+      remove(ref(db,`voice_rooms/${rid}/signals/${user.uid}/${sid}`)).catch(()=>{});
+      if(sig.type==="offer"&&!liveIsSpeaker&&!liveAudioMuted){
+        try{ closeListenPC(); listenPC=new RTCPeerConnection(ICE); listenPC.ontrack=ev=>{ const au=$("remoteAudio"); au.srcObject=ev.streams[0]; au.muted=liveAudioMuted; au.play().catch(()=>{}); }; listenPC.onicecandidate=ev=>{ if(ev.candidate&&curRoom) push(ref(db,`voice_rooms/${curRoom}/signals/${sig.from}`),{from:user.uid,type:"ice",data:ev.candidate.toJSON()}); }; await listenPC.setRemoteDescription(new RTCSessionDescription(sig.data)); const a=await listenPC.createAnswer(); await listenPC.setLocalDescription(a); push(ref(db,`voice_rooms/${rid}/signals/${sig.from}`),{from:user.uid,type:"answer",data:{type:a.type,sdp:a.sdp}}); }catch{}
+      } else if(sig.type==="answer"&&liveIsSpeaker&&spkPCs[sig.from]) try{await spkPCs[sig.from].setRemoteDescription(new RTCSessionDescription(sig.data));}catch{}
+      else if(sig.type==="ice"){ const pc=liveIsSpeaker?spkPCs[sig.from]:listenPC; if(pc)try{await pc.addIceCandidate(new RTCIceCandidate(sig.data));}catch{} }
+    }
+  });
+}
+function closeListenPC(){ if(listenPC){try{listenPC.close();}catch{} listenPC=null;} $("remoteAudio").srcObject=null; }
+async function startSpeaking(){
+  if(prof.mutedMic){toast(T().mm);return;}
+  if(!canPubMic()){ toast(T().micOnly,3200); return; }
+  if(curVoiceSpeaker&&curVoiceSpeaker.uid!==user.uid){toast(T().micBusy);return;}
+  try{
+    liveSpkStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}); liveIsSpeaker=true;
+    const sr=ref(db,`voice_rooms/${curRoom}/speaker`); await set(sr,{uid:user.uid,name:prof.name,country:prof.country||"🌍",at:Date.now()}); onDisconnect(sr).remove();
+    uVoiceLst=onValue(ref(db,`voice_rooms/${curRoom}/listeners`), async s=>{
+      if(!liveIsSpeaker||!liveSpkStream)return;
+      for(const lu of Object.keys(s.val()||{})){
+        if(lu===user.uid||spkPCs[lu])continue;
+        try{ const pc=new RTCPeerConnection(ICE); spkPCs[lu]=pc; liveSpkStream.getTracks().forEach(tr=>pc.addTrack(tr,liveSpkStream)); pc.onicecandidate=ev=>{ if(ev.candidate&&curRoom) push(ref(db,`voice_rooms/${curRoom}/signals/${lu}`),{from:user.uid,type:"ice",data:ev.candidate.toJSON()}); }; const off=await pc.createOffer(); await pc.setLocalDescription(off); push(ref(db,`voice_rooms/${curRoom}/signals/${lu}`),{from:user.uid,type:"offer",data:{type:off.type,sdp:off.sdp}}); }catch{}
+      }
+    });
+  }catch{ toast(T().me,3200); }
+}
+async function stopSpeaking(clr=true){
+  liveIsSpeaker=false; if(uVoiceLst){uVoiceLst();uVoiceLst=null;}
+  Object.values(spkPCs).forEach(pc=>{try{pc.close();}catch{}}); spkPCs={};
+  if(liveSpkStream){liveSpkStream.getTracks().forEach(t=>t.stop());liveSpkStream=null;}
+  if(clr&&curRoom&&curVoiceSpeaker&&curVoiceSpeaker.uid===user.uid) remove(ref(db,`voice_rooms/${curRoom}/speaker`)).catch(()=>{});
+}
+function stopRoomVoice(){ stopSpeaking(true); closeListenPC(); if(uVoiceSpk){uVoiceSpk();uVoiceSpk=null;} if(uVoiceSig){uVoiceSig();uVoiceSig=null;} if(curRoom&&user){remove(ref(db,`voice_rooms/${curRoom}/listeners/${user.uid}`)).catch(()=>{});remove(ref(db,`voice_rooms/${curRoom}/signals/${user.uid}`)).catch(()=>{});} curVoiceSpeaker=null; }
+$("liveMicTake").onclick=()=>{ unlockAudio(); if(liveIsSpeaker)stopSpeaking(true); else startSpeaking(); };
+$("liveMicKick").onclick=()=>{ if(curRoom&&myMod().m) remove(ref(db,`voice_rooms/${curRoom}/speaker`)); };
+$("liveSpkTog").onclick=()=>{ liveAudioMuted=!liveAudioMuted; $("remoteAudio").muted=liveAudioMuted; $("liveSpkTog").textContent=liveAudioMuted?"🔇":"🔊"; };
+
+// عقوبات سريعة للمشرفين
+function openModModal(tUid, tName){
+  const mm=myMod(); if(!mm.m&&!mm.b)return;
+  $("modActName").textContent="⚡ "+tName; const b=$("modActBody"); b.innerHTML="";
+  const addB=(txt,cls,fn)=>{ const x=document.createElement("button"); x.className="btn "+cls; x.textContent=txt; x.onclick=async()=>{ await fn(); $("modActMod").classList.add("hidden"); }; b.appendChild(x); };
+  if(mm.m){
+    const hm=!!(roomPen.mic_allow&&roomPen.mic_allow[tUid]);
+    addB(hm?"🔇 Revoke Mic / سحب المايك":"🎙️ Grant Mic / منح المايك","bok",async()=>{ if(hm)await remove(ref(db,`room_penalties/${curRoom}/mic_allow/${tUid}`)); else await set(ref(db,`room_penalties/${curRoom}/mic_allow/${tUid}`),true); toast("✅"); });
+    addB("🔇 Mute 5m (Room) / كتم 5د بالغرفة","bd",async()=>{ await set(ref(db,`room_penalties/${curRoom}/mutes/${tUid}`),Date.now()+5*60000); toast("🔇 5m"); });
+    addB("🔇 Mute 5m (All) / كتم 5د عام+خاص","bg",async()=>{ await update(ref(db,"users/"+tUid),{mutedUntil:Date.now()+5*60000}); toast("🔇 5m"); });
+  }
+  if(mm.b){
+    addB("🚪 Kick 10m (Room) / طرد 10د من الغرفة","bg",async()=>{ await set(ref(db,`room_penalties/${curRoom}/kicks/${tUid}`),Date.now()+10*60000); await remove(ref(db,`rooms_online/${curRoom}/${tUid}`)); toast("🚪 10m"); });
+    addB("🚫 Ban 1h + IP / حظر ساعة + IP","br",async()=>{ const u=Date.now()+60*60000; await update(ref(db,"users/"+tUid),{bannedUntil:u,banReason:"1h Ban"}); const s=await get(ref(db,"users/"+tUid)); if(s.exists()&&s.val().ipKey) await set(ref(db,"banned_ips/"+s.val().ipKey),{ip:s.val().lastIp||"",until:u,reason:"1h IP Ban",by:user.email,time:Date.now()}); toast("🚫 1h"); });
+    addB("🚫 Permanent Ban + IP / حظر نهائي","br",async()=>{ if(!confirm("Ban permanently?"))return; await update(ref(db,"users/"+tUid),{banned:true,banReason:"Permanent Ban"}); const s=await get(ref(db,"users/"+tUid)); if(s.exists()&&s.val().ipKey) await set(ref(db,"banned_ips/"+s.val().ipKey),{ip:s.val().lastIp||"",until:0,reason:"Permanent IP Ban",by:user.email,time:Date.now()}); toast("🚫"); });
+  }
+  $("modActMod").classList.remove("hidden");
+}
+
+async function tryEnterRoom(r){
+  if(user.email.toLowerCase()!==SUPER_ADMIN){
+    try{ const ks=await get(ref(db,`room_penalties/${r.id}/kicks/${user.uid}`)); if(ks.exists()&&ks.val()>Date.now()){ toast(`🚪 ${fmtRem(ks.val()-Date.now())}`,3500); return; } }catch{}
+  }
+  enterRoom(r);
+}
+
+function enterRoom(r){
+  unlockAudio(); curRoom=r.id; roomJoinedAt=Date.now()-1000; roomPen={mutes:{},kicks:{},mic_allow:{}};
+  $("rTitle").textContent=`${r.icon||"🏳️"} ${r.dn||r.name}`;
+  $("roomScreen").classList.remove("hidden"); $("rEmo").classList.add("hidden");
+  $("rMsgs").innerHTML=`<div class="fn">${T().fresh}</div>`;
+  drawMute(); drawMicUI(); startRoomVoice(r.id);
+
+  onRef=ref(db,`rooms_online/${r.id}/${user.uid}`); set(onRef,{uid:user.uid,email:user.email,name:prof.name,country:prof.country||"🌍",gender:prof.gender||"male",camOn:false}); onDisconnect(onRef).remove();
+
+  uRPen=onValue(ref(db,`room_penalties/${r.id}`), async s=>{
+    roomPen=s.val()||{mutes:{},kicks:{},mic_allow:{}};
+    if(user.email.toLowerCase()!==SUPER_ADMIN && roomPen.kicks && roomPen.kicks[user.uid]>Date.now()){
+      const rem=fmtRem(roomPen.kicks[user.uid]-Date.now()); await leaveRoom(); toast(`🚪 Kicked (${rem})`,4000); return;
+    }
+    drawMute(); drawMicUI();
+  });
+
+  uROn=onValue(ref(db,`rooms_online/${r.id}`), s=>{
+    onlineCache=s.val()||{};
+    const us=Object.values(onlineCache).sort((a,b)=>roleInfo(a.uid,a.email).rk-roleInfo(b.uid,b.email).rk);
+    $("rOnBtn").textContent=`👥 ${us.length}`; const l=$("onList"); l.innerHTML=""; const mm=myMod();
+    us.forEach(u=>{
+      const st=roleInfo(u.uid,u.email), row=document.createElement("div"); row.className="ur";
+      const lf=document.createElement("div"); lf.style.fontWeight="800"; lf.style.color=st.col; lf.style.display="flex"; lf.style.alignItems="center"; lf.style.flexWrap="wrap"; lf.style.gap="4px";
+      const spN=document.createElement("span"); spN.textContent=`${u.country||""} ${(pubProfs[u.uid]?.gender||u.gender)==="female"?"👩 ":""}${u.name}${u.uid===user.uid?" "+T().yu:""}`; lf.appendChild(spN);
+      if(st.bg){ const sp=document.createElement("span"); sp.className="rp "+st.pc; sp.textContent=st.bg; lf.appendChild(sp); }
+      if(u.camOn){ const cb=document.createElement("span"); cb.className="cam-b"; cb.textContent="📹"; cb.onclick=()=>{$("onMod").classList.add("hidden");watchCam(u.uid,u.name);}; lf.appendChild(cb); }
+      row.appendChild(lf);
+      const rbs=document.createElement("div"); rbs.style.display="flex"; rbs.style.gap="4px";
+      if(u.uid!==user.uid){
+        const b=document.createElement("button"); b.className="ib"; b.style.background="var(--p)"; b.textContent=T().pb; b.onclick=()=>{$("onMod").classList.add("hidden");requestOrOpenPm(u.uid,`${u.country||""} ${u.name}`);}; rbs.appendChild(b);
+        if((mm.m||mm.b)&&(st.k==="u"||st.k==="vip")){ const mb=document.createElement("button"); mb.className="ib"; mb.style.background="var(--r)"; mb.textContent="⚡"; mb.onclick=()=>{$("onMod").classList.add("hidden");openModModal(u.uid,u.name);}; rbs.appendChild(mb); }
+      }
+      row.appendChild(rbs); l.appendChild(row);
+    });
+  });
+
+  const seenBz=new Set();
+  uRMsg=onValue(query(ref(db,`room_messages/${r.id}`),limitToLast(60)), s=>{
+    const ar=$("rMsgs"); ar.innerHTML=`<div class="fn">${T().fresh}</div>`;
+    Object.entries(s.val()||{}).forEach(([id,m])=>{
+      if((m.time||0)<roomJoinedAt) return;
+      if(m.type==="buzz"&&!seenBz.has(id)){ seenBz.add(id); fireBuzz(); }
+      ar.appendChild(msgEl(m,id,r.id,true));
+    });
+    ar.scrollTop=ar.scrollHeight;
+  });
+}
+
+function checkPubCd(){
+  const diff=Date.now()-lastPubSend;
+  if(diff<3000){ toast(T().waitCd); return false; }
+  lastPubSend=Date.now(); clearInterval(cdInt); let left=3; $("rSnd").textContent=left;
+  cdInt=setInterval(()=>{ left--; if(left<=0){clearInterval(cdInt);$("rSnd").textContent="➤";}else $("rSnd").textContent=left; },1000);
+  return true;
+}
+
+function msgEl(m, mid, rid, allowPm){
+  const d=document.createElement("div"), me=m.uid===user.uid;
+  if(m.type==="buzz"){ d.className="mb bz"; d.textContent=`🔔 BUZZ!! ${m.senderName}`; return d; }
+  const st=roleInfo(m.uid,m.senderEmail);
+  d.className="mb"+(me?" me":"")+(st.bc?" "+st.bc:"");
+  const sn=document.createElement("div"); sn.className="sn";
+  const ns=document.createElement("span"); ns.style.color=st.col; ns.textContent=`${m.country||""} ${m.senderName}`;
+  if(allowPm&&!me) ns.onclick=()=>requestOrOpenPm(m.uid,`${m.country||""} ${m.senderName}`);
+  sn.appendChild(ns);
+  if(st.bg){ const sp=document.createElement("span"); sp.className="rp "+st.pc; sp.textContent=st.bg; sn.appendChild(sp); }
+  if(rid && onlineCache[m.uid]?.camOn){ const cb=document.createElement("span"); cb.className="cam-b"; cb.textContent="📹"; cb.onclick=ev=>{ev.stopPropagation();watchCam(m.uid,m.senderName);}; sn.appendChild(cb); }
+  d.appendChild(sn);
+
+  const tr=document.createElement("div"); tr.className="tr hidden";
+  const safeT=m.type==="text"?censor(m.text||"").t:"";
+  if(m.type==="audio"&&m.audio){ const a=document.createElement("audio"); a.className="au"; a.controls=true; a.src=m.audio; d.appendChild(a); }
+  else{ const tx=document.createElement("div"); tx.className="mt"; tx.textContent=safeT; if(m.font&&FONTS[m.font])tx.style.fontFamily=FONTS[m.font]; d.append(tx,tr); }
+
+  const ft=document.createElement("div"); ft.className="mf";
+  const tm=document.createElement("span"); tm.className="tm"; tm.textContent=fmtT(m.time);
+  const ac=document.createElement("div");
+  if(m.type==="text"&&safeT){ const tb=document.createElement("button"); tb.className="mn"; tb.textContent=T().trb; tb.onclick=async()=>{tr.textContent="...";tr.classList.remove("hidden");try{const rs=await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(lang)}&dt=t&q=${encodeURIComponent(safeT)}`);const j=await rs.json();tr.textContent=(j[0]||[]).map(x=>x[0]).join("")||safeT;}catch{tr.textContent="⚠️";}}; ac.appendChild(tb); }
+  const mm=myMod();
+  if(rid&&mm.b&&mid){ const db2=document.createElement("button"); db2.className="mn"; db2.style.color="var(--r)"; db2.textContent="🗑️"; db2.onclick=()=>remove(ref(db,`room_messages/${rid}/${mid}`)); ac.appendChild(db2); }
+  if(rid&&!me&&(st.k==="u"||st.k==="vip")&&(mm.m||mm.b)&&m.uid){ const mb=document.createElement("button"); mb.className="mn"; mb.style.color="var(--r)"; mb.textContent="⚡"; mb.onclick=()=>openModModal(m.uid,m.senderName); ac.appendChild(mb); }
+  if(!me){ const rb=document.createElement("button"); rb.className="mn"; rb.style.color="var(--r)"; rb.textContent=T().rp; rb.onclick=async()=>{if(!confirm(T().rp+"?"))return;await push(ref(db,"reports"),{reporterUid:user.uid,reporterName:prof.name,targetUid:m.uid||"",targetName:m.senderName||"",roomId:rid||"private",msgId:mid||"",msgType:m.type||"text",text:m.text||"",audio:m.audio||"",time:Date.now()});toast(T().rpd);}; ac.appendChild(rb); }
+  ft.append(tm,ac); d.appendChild(ft); return d;
+}
+
+async function leaveRoom(){
+  if(mr&&mr.state==="recording"){recC=true;mr.stop();}
+  stopRoomVoice(); stopSelfCam(); closeCamWatch();
+  if(uRMsg){uRMsg();uRMsg=null;} if(uROn){uROn();uROn=null;} if(uRPen){uRPen();uRPen=null;}
+  if(onRef){try{await remove(onRef);}catch{} onRef=null;}
+  curRoom=null; roomPen={mutes:{},kicks:{},mic_allow:{}}; $("roomScreen").classList.add("hidden");
+}
+$("rOnBtn").onclick=()=>$("onMod").classList.remove("hidden");
+const sendR=p=>curRoom&&push(ref(db,`room_messages/${curRoom}`),{uid:user.uid,senderEmail:user.email,senderName:prof.name,country:prof.country||"🌍",font:prof.font||"system",time:Date.now(),...p});
+$("rSnd").onclick=async()=>{ unlockAudio(); const mut=muteReason(curRoom); if(mut){toast(mut);return;} const r=$("rIn").value.trim(); if(!r)return; if(!checkPubCd())return; $("rIn").value=""; $("rEmo").classList.add("hidden"); const ok=await checkOut(r,"room:"+curRoom); if(ok)await sendR({type:"text",text:ok}); };
+$("rIn").onkeydown=e=>{ if(e.key==="Enter")$("rSnd").click(); };
+$("rBuzz").onclick=()=>{ unlockAudio(); if(!canBuzz()){toast(T().buzzOnly);return;} const mut=muteReason(curRoom); if(mut){toast(mut);return;} if(!checkPubCd())return; sendR({type:"buzz"}); };
+
+function openPmDirect(uid, nm){
+  unlockAudio(); pmTarget={uid,nm}; curPm=[user.uid,uid].sort().join("_");
+  $("pTitle").textContent="💬 "+nm; $("pmScreen").classList.remove("hidden"); $("pEmo").classList.add("hidden"); $("pMsgs").innerHTML=""; drawMute();
+  const seenBz=new Set(); let first=true; if(uPMsg)uPMsg();
+  uPMsg=onValue(query(ref(db,`private_chats/${curPm}`),limitToLast(60)), s=>{
+    const ar=$("pMsgs"); ar.innerHTML="";
+    Object.entries(s.val()||{}).forEach(([id,m])=>{ if(m.type==="buzz"){if(first)seenBz.add(id);else if(!seenBz.has(id)){seenBz.add(id);fireBuzz();}} ar.appendChild(msgEl(m,id,null,false)); });
+    first=false; ar.scrollTop=ar.scrollHeight;
+  });
+}
+function closePm(){ if(mr&&mr.state==="recording"){recC=true;mr.stop();} if(uPMsg){uPMsg();uPMsg=null;} curPm=null; $("pmScreen").classList.add("hidden"); }
+async function sendP(p){
+  if(!curPm||!pmTarget)return; const now=Date.now();
+  await push(ref(db,`private_chats/${curPm}`),{uid:user.uid,senderEmail:user.email,senderName:prof.name,country:prof.country||"🌍",font:prof.font||"system",time:now,...p});
+  const pv=p.type==="audio"?"🎤 Voice":(p.type==="buzz"?"🔔 BUZZ!!":p.text);
+  await set(ref(db,`user_inboxes/${user.uid}/${curPm}`),{withUid:pmTarget.uid,withName:pmTarget.nm,lastMsg:pv,time:now});
+  await set(ref(db,`user_inboxes/${pmTarget.uid}/${curPm}`),{withUid:user.uid,withName:`${prof.country||""} ${prof.name}`,lastMsg:pv,time:now});
+}
+$("pSnd").onclick=async()=>{ unlockAudio(); const mut=muteReason(null); if(mut){toast(mut);return;} const r=$("pIn").value.trim(); if(!r)return; $("pIn").value=""; $("pEmo").classList.add("hidden"); const ok=await checkOut(r,"private"); if(ok)await sendP({type:"text",text:ok}); };
+$("pIn").onkeydown=e=>{ if(e.key==="Enter")$("pSnd").click(); };
+$("pBuzz").onclick=()=>{ unlockAudio(); if(!canBuzz()){toast(T().buzzOnly);return;} const mut=muteReason(null); if(mut){toast(mut);return;} sendP({type:"buzz"}); };
+
+async function rec(m){
+  unlockAudio(); const mut=muteReason(m==="r"?curRoom:null); if(mut){toast(mut);return;}
+  if(prof.mutedMic){toast(T().mm);return;} if(liveIsSpeaker){return;}
+  if(mr&&mr.state==="recording"){mr.stop();return;}
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:true}); recC=false; chunks=[];
+    let mime=""; for(const t of ["audio/webm;codecs=opus","audio/webm","audio/mp4"]) if(window.MediaRecorder&&MediaRecorder.isTypeSupported(t)){mime=t;break;}
+    try{mr=mime?new MediaRecorder(st,{mimeType:mime,audioBitsPerSecond:16000}):new MediaRecorder(st);}catch{mr=new MediaRecorder(st);}
+    mr.ondataavailable=e=>{if(e.data&&e.data.size>0)chunks.push(e.data);};
+    mr.onstop=()=>{
+      st.getTracks().forEach(t=>t.stop()); clearInterval(recT); $(m+"Rec").classList.add("hidden"); $(m+"Mic").classList.remove("rec");
+      if(recC||!chunks.length)return;
+      const rd=new FileReader();
+      rd.onloadend=async()=>{ if(!rd.result||rd.result.length>500000)return; if(m==="r"){if(!checkPubCd())return;await sendR({type:"audio",audio:rd.result});}else await sendP({type:"audio",audio:rd.result}); };
+      rd.readAsDataURL(new Blob(chunks,{type:mr.mimeType||mime||"audio/webm"}));
+    };
+    mr.start(250); recS=0; $(m+"Time").textContent="0:00"; $(m+"Rec").classList.remove("hidden"); $(m+"Mic").classList.add("rec");
+    recT=setInterval(()=>{ recS++; $(m+"Time").textContent=`0:${recS<10?"0":""}${recS}`; if(recS>=15&&mr.state==="recording")mr.stop(); },1000);
+  }catch{ toast(T().me,3500); }
+}
+$("rMic").onclick=()=>rec("r"); $("rStp").onclick=()=>mr&&mr.state==="recording"&&mr.stop(); $("rCan").onclick=()=>{recC=true;mr&&mr.state==="recording"&&mr.stop();};
+$("pMic").onclick=()=>rec("p"); $("pStp").onclick=()=>mr&&mr.state==="recording"&&mr.stop(); $("pCan").onclick=()=>{recC=true;mr&&mr.state==="recording"&&mr.stop();};
+
+initProfanity(); setLang(lang);
+</script>
+</body>
+</html>
